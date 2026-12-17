@@ -236,7 +236,7 @@ export class Dungeon extends PixelScene {
   key(k: string) {
     const a = this.a,
       r = this.run
-    if (this.done || !a.p.hp || r?.choice) return
+    if (this.done || !a.p.hp || r?.choice || r?.victory) return
     if (k === 'Escape') {
       if (overlay.childElementCount) close()
       else this.pause()
@@ -300,8 +300,8 @@ export class Dungeon extends PixelScene {
         toast(a.message)
         a.message = ''
       }
-      if (r && (a.death >= 0.33 || r.victory)) this.finish()
-      else if (r && a.p.hp && !r.locked) {
+      if (r && (a.death >= 0.33 || (r.victory && !a.fallen.some((e) => e.boss)))) this.finish()
+      else if (r && !r.victory && a.p.hp && !r.locked) {
         const v = r.pairs()[0]
         if (v && this.prompted !== v.id) {
           this.prompted = v.id

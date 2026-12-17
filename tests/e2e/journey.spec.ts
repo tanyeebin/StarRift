@@ -33,7 +33,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
   test.setTimeout(240000)
   const extended = !!process.env.TRIAL_PATH,
     folder = extended ? 'extended' : 'production',
-    seed = extended ? '833652' : '1238356',
+    seed = extended ? '833652' : '43488',
     first = extended ? 'd' : 'w'
   const errors: string[] = [],
     route: string[] = []
@@ -215,50 +215,29 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await page.waitForTimeout(3300)
     await shot('boss3')
   } else {
-    await go('w', '雕像')
     await go('w', '首领')
     await page.waitForTimeout(1200)
     await shot('boss1')
     await exit('w')
     await pick(1)
-    await go('w', '战斗')
-    await center('w')
-    await clear()
-    await go('w', '战斗')
-    await center('w')
-    await clear()
-    await go('w', '首领')
-    await page.waitForTimeout(2500)
-    await shot('boss2')
-    await exit('w')
-    await pick(3)
-    await go('d', '战斗')
-    await center('d')
-    await clear()
-    for (let i = 0; i < 4; i++) {
-      const y = await page.locator('#game canvas').evaluate((el: HTMLCanvasElement) => {
-        const pixels = el.getContext('2d')!.getImageData(0, 0, 480, 270).data
-        for (let y = 34; y < 224; y++)
-          for (let x = 80; x < 400; x++) {
-            const i = 4 * (y * 480 + x)
-            // 天使头顶光环的连续七个金色像素
-            if (
-              pixels[i] === 255 &&
-              [0, 4, 8, 12, 16, 20, 24].every(
-                (d) => pixels[i + d] === 255 && pixels[i + d + 1] === 207 && pixels[i + d + 2] === 103,
-              )
-            )
-              return y + 17
-          }
-        return null
-      })
-      if (!y || Math.abs(y - 136) <= 5) break
-      await hold(y < 136 ? 's' : 'w', Math.abs(y - 136) * 10)
+    for (let i = 0; i < 3; i++) {
+      await go('a', '战斗')
+      await center('a')
+      await clear()
     }
-    await shot('storm-clear')
-    await go('d', '雕像')
-    await go('d', '首领')
-    await page.waitForTimeout(5500)
+    await go('a', '首领')
+    await page.waitForTimeout(2200)
+    await shot('boss2')
+    await exit('a')
+    await pick(3)
+    await go('w', '雕像')
+    for (let i = 0; i < 2; i++) {
+      await go('w', '战斗')
+      await center('w')
+      await clear()
+    }
+    await go('w', '首领')
+    await page.waitForTimeout(3200)
     await shot('boss3')
   }
   await expect(page.getByText(/星核复燃/)).toBeVisible({ timeout: 23000 })

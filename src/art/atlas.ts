@@ -1,3 +1,6 @@
+import { defeatDuration } from '../data/balance'
+import { store } from '../systems/save'
+import { bossAura, fragments, wound } from './omen'
 import { heroes } from '../data/heroes'
 import { arms } from '../data/weapons'
 import { items } from '../data/items'
@@ -37,7 +40,7 @@ const keys = [
     'hide',
   ],
 ]
-const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.2.0'
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.4.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   await Promise.all(
@@ -89,23 +92,26 @@ export function party(
   g.drawImage(sprites[0], frame * 24, keys[0].indexOf(id) * 24, 24, 24, -12, -18, 24, 24)
   g.restore()
 }
+export function enemyFrame(e: Enemy, t: number) {
+  const base = e.boss && e.phase === 2 ? 26 : 0
+  if (e.hp <= 0) return base + 14 + Math.min(3, Math.floor((e.death * 4) / defeatDuration(e.boss)))
+  if (e.boss && (e.warn > 0 || e.sequence > 0.85)) {
+    const move = Math.max(0, e.pattern) % 3
+    return base + [8, 18, 22][move] + (e.warn > 0 ? Math.min(2, Math.floor((0.701 - e.warn) * 4.28)) : 3)
+  }
+  if (e.flash > 0) return base + (e.flash > 0.055 && !store.data.settings.reduce ? 12 : 13)
+  if (e.warn > 0 || e.rush > 0 || e.burst > 0) return base + 8 + (Math.floor(t * 12) % 4)
+  return base + (e.speed && e.cd > 0 ? 4 + (Math.floor(t * 9) % 4) : Math.floor(t * 4) % 4)
+}
 export function foe(p: Pen, a: Arena, e: Enemy) {
   const x = Math.round(e.x),
     y = Math.round(e.y)
-  const n = e.boss ? 48 : 24,
+  const n = e.boss ? 64 : 24,
     r = e.boss ? a.theme : a.theme * 3 + e.type
-  const f =
-    (e.phase === 2 ? 18 : 0) +
-    (e.hp <= 0
-      ? 14 + Math.min(3, Math.floor(e.death * 15))
-      : e.flash
-        ? 12 + (Math.floor(a.time * 24) % 2)
-        : e.warn || e.rush
-          ? 8 + (Math.floor(a.time * 12) % 4)
-          : e.speed && e.cd > 0
-            ? 4 + (Math.floor(a.time * 9) % 4)
-            : Math.floor(a.time * 4) % 4)
-  p.oval(x, y + 4, n * 0.36, Math.floor(n / 7), '#09142699')
+  const f = enemyFrame(e, a.time)
+  if (e.hp > 0) p.oval(x, y + 5, e.boss ? 20 : 8, e.boss ? 7 : 3, '#09142699')
+  if (e.boss) bossAura(p, a, e)
+  else if (e.hp <= 0) fragments(p, a.theme, e)
   if (e.elite) {
     p.glow(x, y - 4, 23, '#ff9d2d99')
     p.star(x, y - 23, 2, '#ffd452')
@@ -129,7 +135,19 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
       )
     return
   }
-  p.g.drawImage(sprites[e.boss ? 2 : 1], n * f, r * n, n, n, x - n / 2, y - n / 2 - 4 + u, n, n)
+  const recoil = !store.data.settings.reduce && e.flash > 0 && e.hp > 0 ? Math.round(e.flash * 20) : 0
+  p.g.drawImage(
+    sprites[e.boss ? 2 : 1],
+    n * f,
+    r * n,
+    n,
+    n,
+    x - n / 2 + recoil,
+    y - n / 2 - (e.boss ? 9 : 4) + u,
+    n,
+    n,
+  )
+  if (e.boss && e.hp > 0 && e.flash > 0) wound(p, e, a.theme)
   if (e.mode === 'crystal') {
     p.star(x, y - 4, 6, '#beffff')
     p.glow(x, y - 4, 22, '#8beaffaa')

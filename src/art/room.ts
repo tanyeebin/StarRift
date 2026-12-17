@@ -1,3 +1,4 @@
+import { hostileShot } from './omen'
 import { missile, impact, wards } from './effects'
 import { store } from '../systems/save'
 import { party, foe, held, lifeBar } from './atlas'
@@ -84,7 +85,19 @@ export function drawArena(p: Pen, a: Arena) {
       const v = at(q, t + j * 0.196, 36)
       p.r(v.x, v.y, 2, 2, '#7cf4ff')
     }
-  for (const e of [...a.enemies, q].sort((l, r) => l.y - r.y)) {
+  // Draw the player above large silhouettes, even on the north side of a boss.
+  for (const e of a.enemies)
+    if (e.boss) {
+      if (e.warn > 0) p.glow(e.x, e.y, 35, '#ff593a99')
+      foe(p, a, e)
+      if (e.warn > 0) {
+        const y = Math.max(39, e.y - 44)
+        p.r(e.x - 2, y - 1, 5, 10, '#37142a')
+        p.r(e.x - 1, y, 3, 5, '#ffcb52')
+        p.r(e.x - 1, y + 6, 3, 2, '#ffcb52')
+      }
+    }
+  for (const e of [...a.enemies.filter((e) => !e.boss), q].sort((l, r) => l.y - r.y)) {
     if (!('mode' in e)) {
       drawPlayer(p, a)
       continue
@@ -95,8 +108,7 @@ export function drawArena(p: Pen, a: Arena) {
       p.g.rect(80, 48, 320, 176)
       p.g.clip()
       const end = at(e, e.angle, e.type === 1 ? 180 : 110)
-      if (e.boss) p.glow(e.x, e.y, 35, '#ff593a99')
-      else if (e.type === 0) p.oval(e.x, e.y, 20, 20, '#fb4f4144')
+      if (e.type === 0) p.oval(e.x, e.y, 20, 20, '#fb4f4144')
       else p.line(e.x, e.y, end.x, end.y, '#ff755699', 2)
       p.r(e.x - 1, e.y - 25, 3, 5, '#ffcb52')
       p.r(e.x - 1, e.y - 19, 3, 2, '#ffcb52')
@@ -144,11 +156,15 @@ function drawPlayer(p: Pen, a: Arena) {
 function drawShots(p: Pen, a: Arena) {
   for (const e of a.enemies) lifeBar(p, e)
   for (const b of a.bullets) {
-    if (!b.source && b.gun) {
+    if (b.source) {
+      hostileShot(p, b, a.theme, a.time)
+      continue
+    }
+    if (b.gun) {
       missile(p, b, b.gun.id, a.time)
       continue
     }
-    const color = b.source ? '#ff4e36' : '#43fffb',
+    const color = '#43fffb',
       tail = at(b, b.dir, -6)
     p.line(tail.x, tail.y, b.x, b.y, color + '90', 2)
     p.glow(b.x, b.y, 8, color + '88')

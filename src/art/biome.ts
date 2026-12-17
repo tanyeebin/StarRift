@@ -1,3 +1,4 @@
+import { spell } from './omen'
 import { Pen } from './pixel'
 import type { Arena } from '../systems/arena'
 import { at } from '../core/math'
@@ -24,8 +25,7 @@ export function hazards(p: Pen, a: Arena) {
     p.star(v.x + 6, v.y + 5, 3)
   }
   for (const h of a.dangers) {
-    const c = h.wait > 0 ? '#ff653c' : '#ffb443',
-      v = at(h, h.angle, h.length)
+    const c = h.wait > 0 ? '#ff653c' : '#ffb443'
     if (h.length) {
       const g = p.g
       g.save()
@@ -42,5 +42,6 @@ export function hazards(p: Pen, a: Arena) {
       }
       if (h.wait > 0) p.star(h.x, h.y, 3, '#ffdb9a')
     }
+    spell(p, h, a.theme, t)
   }
 }

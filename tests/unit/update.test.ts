@@ -25,7 +25,12 @@ it('击败独立回蓝、可重现、不会重复或溢出', () => {
   expect(hits).toBeLessThan(285)
 })
 it('四档商店抽样符合设定', () => {
-  expect(weaponWeights[1]).toEqual([50, 35, 15])
+  expect(weaponWeights).toEqual([
+    [70, 27, 3],
+    [70, 27, 3],
+    [50, 40, 10],
+    [35, 50, 15],
+  ])
   weaponWeights.forEach((row, f) => {
     const counts = [0, 0, 0],
       rng = new Random(77)

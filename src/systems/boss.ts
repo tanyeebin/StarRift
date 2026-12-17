@@ -32,6 +32,7 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
     angle = dir(e, p)
   if (e.hp < e.max * 0.5 && e.phase === 1) {
     e.phase = 2
+    e.awakened = a.time
     e.warn = 0
     e.cd = 0.8
     e.sequence = 0

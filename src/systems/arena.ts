@@ -1,4 +1,4 @@
-import { combat } from '../data/balance'
+import { combat, defeatDuration } from '../data/balance'
 import { type Point, type Box, dir, dist, move, round, clamp, center } from '../core/math'
 import { CombatLog } from './statistics'
 import { Random } from '../core/random'
@@ -36,6 +36,7 @@ export function mob(
 ) {
   return {
     death: 0,
+    awakened: -1,
     mode: ['touch', 'thorn', 'charge'][type],
     target: { x, y },
     sequence: 0,
@@ -320,10 +321,13 @@ export class Arena extends Inventory {
     this.heal(0, 0.5)
     this.message = '林地肃清　+1 金　·　北门已开启'
   }
+  tickFallen(dt: number) {
+    this.fallen = this.fallen.filter((e) => (e.death += dt) < defeatDuration(e.boss))
+  }
   step(c: Controls, dt: number) {
     const p = this.p
     if (!p.hp) return
-    this.fallen = this.fallen.filter((e) => (e.death += dt) < 0.27)
+    this.tickFallen(dt)
     this.time += dt
     this.still = c.x || c.y || c.dash || p.dash > 0 ? 0 : this.still + dt
     tickItems(this, dt)

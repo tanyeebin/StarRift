@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
   test.skip(!!process.env.PREVIEW, '仅开发模式')
+  test.setTimeout(90000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/?train')
@@ -40,12 +41,16 @@ test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
       a.hit(a.enemies[0], a.enemies[0].max * 0.6)
     })
     await expect(page.locator('.boss')).toContainText('阶段 2')
+    await page.waitForTimeout(380)
+    await page.screenshot({ path: 'artifacts/awakened/' + i + '.png' })
     await page.evaluate(() => {
       const a = (window as any).riftLab
       a.floor = 1
       a.hit(a.enemies[0], 9999)
     })
     await expect(page.locator('.boss')).toHaveCount(0)
+    await page.waitForTimeout(240)
+    await page.screenshot({ path: 'artifacts/defeated/' + i + '.png' })
   }
   expect(errors).toEqual([])
 })

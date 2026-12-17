@@ -149,6 +149,8 @@ export class Run extends Arena {
       this.delay = 0.6
       return
     }
+    // A trial returns to a different scene. Let the defeated boss disperse before leaving.
+    if (this.trial && this.fallen.some((e) => e.boss)) return
     this.room.cleared = true
     this.clearedCount++
     this.dangers = []
@@ -172,7 +174,16 @@ export class Run extends Arena {
     } else if (boss && this.floor === 3) this.victory = true
   }
   step(c: Controls, dt: number) {
-    if (this.choice || this.victory || !this.p.hp) return
+    if (this.victory) {
+      this.tickFallen(dt)
+      return
+    }
+    if (this.choice || !this.p.hp) return
+    if (this.trial && !this.enemies.length && this.fallen.some((e) => e.boss)) {
+      this.tickFallen(dt)
+      this.cleared()
+      return
+    }
     this.gate -= dt
     if (this.delay > 0 && (this.delay -= dt) <= 0) this.spawn()
     super.step(c, dt)
