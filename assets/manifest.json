@@ -50,7 +50,7 @@
     "cols": 18
   },
   "bosses/lords": {
-    "size": 48,
+    "size": 64,
     "keys": [
       "forest",
       "sea",
@@ -62,7 +62,7 @@
       "ice",
       "storm"
     ],
-    "cols": 36
+    "cols": 52
   },
   "weapons/gear": {
     "size": 24,
