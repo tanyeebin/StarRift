@@ -3,39 +3,45 @@ import { heroes } from '../data/heroes'
 import { arms } from '../data/weapons'
 import { buffs } from '../data/rewards'
 import { store, training } from '../systems/save'
-import { button, modal, tag, ui } from './menu'
+import { button, modal, tag, drawUI, localize } from './menu'
 import { clock } from './hud'
-export function home() {
+export function home(seated = false) {
   const s = store.data
-  ui.innerHTML =
+  drawUI(
     tag(56, 14, '星港据点') +
-    tag(426, 14, '余款　' + s.metaGold + ' 金') +
-    tag(240, 86, button('go', '进入裂隙', true)) +
-    tag(124, 151, button('weapon', '工匠商店')) +
-    tag(350, 151, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
-    tag(350, 210, button('board', '战绩布告栏')) +
-    '<div class="prep">' +
-    [s.prepWeaponId ? arms[s.prepWeaponId].name : '', s.prepBuffId ? buffs[s.prepBuffId].name : '']
-      .filter(Boolean)
-      .join('　·　') +
-    '</div><div class="hubnav">' +
-    button('back', '返回标题') +
-    button('book:0', '星港图鉴') +
-    button('seed', '指定种子') +
-    (training ? button('train', '森林演练') : '') +
-    '</div>'
+      tag(426, 14, '余款　' + s.metaGold + ' 金') +
+      tag(240, 86, button('go', '进入裂隙', true)) +
+      tag(124, 151, button('weapon', '工匠商店')) +
+      tag(350, 151, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
+      tag(125, 216, button('seat', seated ? '起身' : '入座')) +
+      tag(350, 210, button('board', '战绩布告栏')) +
+      '<div class="prep">' +
+      [s.prepWeaponId ? arms[s.prepWeaponId].name : '', s.prepBuffId ? buffs[s.prepBuffId].name : '']
+        .filter(Boolean)
+        .join('　·　') +
+      '</div><div class="hubnav">' +
+      button('back', '返回标题') +
+      button('book:0', '星港图鉴') +
+      button('seed', '指定种子') +
+      (training ? button('train', '森林演练') : '') +
+      '</div>',
+  )
 }
 export function board() {
   modal(
-    '最快通关',
-    store.data.topRuns
-      .map(
-        (r, i) =>
-          `<p>第 ${i + 1} 名　${clock(r.elapsedMs / 1000)}　${heroes[r.characterId].name}　${new Date(r.timestamp).toLocaleDateString()}　种子 ${r.seed}<br>终局　${r.weaponsAtEnd.map((k) => arms[k].name).join(' / ')}　·　使用　${r.usedWeaponIds.map((k) => arms[k].name).join('、')}</p>`,
-      )
-      .join('') || '<p>还没有通关记录</p>',
+    '公会委托　·　最快通关',
+    '<div class="notice"><strong>潮核讨伐令</strong><br>种子 92　·　挑战潮核巨蟹　' +
+      button('contract', '接受并出发', true) +
+      '</div>' +
+      (store.data.topRuns
+        .map(
+          (r, i) =>
+            `<p>第 ${i + 1} 名　${clock(r.elapsedMs / 1000)}　${heroes[r.characterId].name}　${new Date(r.timestamp).toLocaleDateString()}　种子 ${r.seed}<br>终局　${r.weaponsAtEnd.map((k) => arms[k].name).join(' / ')}　·　使用　${r.usedWeaponIds.map((k) => arms[k].name).join('、')}</p>`,
+        )
+        .join('') || '<p>还没有通关记录</p>'),
+    74,
   )
-  document.querySelector('.panel')!.insertAdjacentHTML('beforeend', button('close', '返回'))
+  document.querySelector('.panel')!.insertAdjacentHTML('beforeend', localize(button('close', '返回')))
 }
 export function desc(id: string) {
   const w = arms[id]
@@ -61,7 +67,8 @@ export function market(tab: 'weapon' | 'buff') {
       button('roll:' + tab, '共享刷新　' + s.sharedRerolls + ' / 3', false, done || s.sharedRerolls === 0) +
       button('close', '返回') +
       '</div>',
-    79,
+    78,
+    8,
   )
 }
 export function backup() {

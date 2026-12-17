@@ -1,9 +1,9 @@
 import { music, play } from '../systems/audio'
 import { PixelScene } from './PixelScene'
-import { harbor, portal, core } from '../art/port'
+import { harbor, portal, core, capsule } from '../art/port'
 import { party } from '../art/atlas'
 import { arms } from '../data/weapons'
-import { ui, button, modal, close, toast, overlay } from '../ui/menu'
+import { ui, button, modal, close, toast, overlay, localize } from '../ui/menu'
 import { board, market, home, backup } from '../ui/hub'
 import { journal } from '../ui/journal'
 import { roster } from '../ui/inventory'
@@ -17,13 +17,15 @@ export class Hub extends PixelScene {
   bg!: HTMLCanvasElement
   io!: ReturnType<typeof input>
   pos = { x: 240, y: 181 }
+  seated = false
   busy = false
   enter() {
     void music('harbor')
     this.bg = harbor()
+    this.seated = false
     this.busy = false
     this.pos = { x: 240, y: 181 }
-    home()
+    home(this.seated)
     this.io = input(
       this.abort.signal,
       () => !overlay.childElementCount,
@@ -31,6 +33,7 @@ export class Hub extends PixelScene {
         if (k === 'Escape' && !store.error) this.click('close')
         if (k === 'KeyE' && !overlay.childElementCount) {
           const target = [
+            { x: 125, y: 196, id: 'seat' },
             { x: 240, y: 65, id: 'go' },
             { x: 125, y: 126, id: 'weapon' },
             { x: 348, y: 121, id: 'roster' },
@@ -56,12 +59,17 @@ export class Hub extends PixelScene {
   click(id: string) {
     if (this.busy) return
     this.io.clear()
+    if (id === 'seat') {
+      this.seated = !this.seated
+      this.pos = this.seated ? { x: 125, y: 199 } : { x: 162, y: 203 }
+      document.querySelector('[data-action="seat"]')!.textContent = localize(this.seated ? '起身' : '入座')
+    }
     if (id === 'backup') backup()
     if (id === 'reset') modal('确认重置？', button('resetYes', '清除并重建') + button('back', '取消'))
     if (id === 'resetYes') {
       if (store.replace(fresh())) {
         close()
-        home()
+        home(this.seated)
       } else toast(store.error)
     }
     if (id === 'back') this.scene.start('Title')
@@ -79,7 +87,7 @@ export class Hub extends PixelScene {
     if (id.startsWith('train:') && training) this.scene.start('Dungeon', { weapon: id.split(':')[1] })
     if (id === 'close') {
       close()
-      home()
+      home(this.seated)
     }
     if (id === 'board') board()
     if (id.startsWith('book:')) {
@@ -90,7 +98,7 @@ export class Hub extends PixelScene {
       roster(id.split(':')[1] || store.data.selectedCharacterId)
     if (id.startsWith('join:')) {
       if (store.change((s) => recruit(s, id.split(':')[1]))) {
-        home()
+        home(this.seated)
         close()
       } else toast(store.error || '金币不足')
     }
@@ -100,7 +108,7 @@ export class Hub extends PixelScene {
         tab = t === 'weapon' ? 'weapon' : 'buff'
       if (!store.change((s) => (action === 'buy' ? buy(s, tab, k) : reroll(s, tab))))
         toast(store.error || '交易未生效')
-      home()
+      home(this.seated)
       market(tab)
     }
     if (id === 'seed')
@@ -112,8 +120,9 @@ export class Hub extends PixelScene {
           '</div>',
         47,
       )
-    if (id === 'go' || id === 'launch') {
-      const seed = id === 'go' ? randomSeed() : document.querySelector('input')!.valueAsNumber
+    if (id === 'go' || id === 'launch' || id === 'contract') {
+      const seed =
+        id === 'contract' ? 92 : id === 'go' ? randomSeed() : document.querySelector('input')!.valueAsNumber
       if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
         toast('种子无效')
         return
@@ -136,24 +145,31 @@ export class Hub extends PixelScene {
   }
   update(t: number, dt: number) {
     const c = this.io.c
+    if (this.seated && !overlay.childElementCount && (c.x || c.y)) this.click('seat')
     if (!overlay.childElementCount && (c.x || c.y))
       move(this.pos, Math.atan2(c.y, c.x), Math.min(dt * 0.1, 6), [
         { x: 220, y: 113, w: 40, h: 21 },
-        { x: 95, y: 99, w: 55, h: 30 },
-        { x: 325, y: 99, w: 55, h: 30 },
-        { x: 325, y: 176, w: 50, h: 21 },
+        { x: 85, y: 97, w: 78, h: 42 },
+        { x: 89, y: 168, w: 72, h: 22 },
+        { x: 321, y: 83, w: 58, h: 53 },
+        { x: 318, y: 163, w: 65, h: 34 },
       ])
     this.pen.g.drawImage(this.bg, 0, 0)
     portal(this.pen, 240, 46, t / 1000)
     core(this.pen, t / 1000)
+    capsule(this.pen, store.data.selectedCharacterId, t / 1000)
     party(
       this.pen,
       store.data.selectedCharacterId,
       this.pos.x,
       this.pos.y,
-      c.x || c.y ? Math.atan2(c.y, c.x) : 0,
+      c.x || c.y ? Math.atan2(c.y, c.x) : this.seated ? -1.57 : 0,
       t / 1000,
       c.x || c.y ? t / 1000 : 0,
     )
+    if (this.seated) {
+      this.pen.r(115, 197, 21, 6, '#5a2c34')
+      this.pen.r(115, 197, 21, 2, '#ebaa5c')
+    }
   }
 }

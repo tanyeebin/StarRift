@@ -1,17 +1,79 @@
+import { store } from '../systems/save'
+import { english } from './english'
+import { portrait } from '../art/venues'
 import { play, unlock } from '../systems/audio'
 export const ui = document.querySelector<HTMLElement>('#ui')!,
   overlay = document.querySelector<HTMLElement>('#overlay')!
+let original = ''
+export const localize = (s: string) => (store.data.settings.language === 'en' ? english(s) : s)
+export function drawUI(s = original) {
+  original = s
+  const en = store.data.settings.language === 'en'
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  if (document.documentElement.dataset.locale !== document.documentElement.lang) {
+    document.documentElement.dataset.locale = document.documentElement.lang
+    document.title = en ? 'Rift Company · Ember Halls' : '裂隙旅团 · 星火回廊'
+  }
+  ui.innerHTML = localize(s)
+}
 export function button(id: string, label: string, gold = false, disabled = false) {
   return `<button data-action="${id}" class="${gold ? 'gold' : ''}" ${disabled ? 'disabled' : ''}>${label}</button>`
 }
 export function tag(x: number, y: number, s: string) {
   return `<div class="tag" style="left:${x / 4.8}%;top:${y / 2.7}%">${s}</div>`
 }
-export function modal(title: string, content: string, width = 60) {
+let chatter = 0
+function silence() {
+  window.clearInterval(chatter)
+  overlay.onpointermove = null
+}
+export function modal(title: string, content: string, width = 60, venue = -1) {
+  silence()
+  const shop = venue === 8
+  const theme = shop
+    ? 'market'
+    : venue >= 5
+      ? 'oracle'
+      : venue >= 0
+        ? 'vault'
+        : title.includes('选择星火')
+          ? 'spark'
+          : title.includes('设置')
+            ? 'settings'
+            : content.includes('pockets')
+              ? 'bag'
+              : title.includes('最快通关')
+                ? 'board'
+                : title.includes('旅团成员')
+                  ? 'tank'
+                  : 'default'
+  const badge = venue < 0 ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
+  const guide = shop ? '<aside class="dealer"><span>欢迎光临！</span>' + badge + '</aside>' : ''
   ui.inert = true
-  overlay.innerHTML = `<div class="shade"><section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${content}</section></div>`
+  overlay.innerHTML = localize(
+    `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${shop ? '' : badge}${content}</section></div>`,
+  )
+  if (shop) {
+    const guide = overlay.querySelector<HTMLElement>('.dealer')!,
+      bubble = guide.querySelector('span')!
+    let index = 0
+    const lines = ['欢迎光临！', '请尽情购买！', '祝你一路顺风。', '想看看我的珍藏吗？']
+    overlay.onpointermove = (e) => {
+      const box = overlay.getBoundingClientRect()
+      guide.style.top = 18 + 62 * Math.max(0, Math.min(1, (e.clientY - box.top) / box.height)) + '%'
+      guide.style.left = 7 + (4 * (e.clientX - box.left)) / box.width + '%'
+    }
+    chatter = window.setInterval(() => {
+      if (!guide.isConnected) {
+        silence()
+        return
+      }
+      bubble.textContent = localize(lines[++index % lines.length])
+    }, 4200)
+  }
 }
 export function close() {
+  silence()
   ui.inert = false
   overlay.replaceChildren()
 }
@@ -20,7 +82,7 @@ export const help =
 let timer = 0
 export function toast(msg: string) {
   const e = document.getElementById('toast')!
-  e.textContent = msg
+  e.textContent = localize(msg)
   clearTimeout(timer)
   timer = window.setTimeout(() => (e.textContent = ''), 1900)
 }

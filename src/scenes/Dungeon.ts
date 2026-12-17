@@ -1,3 +1,5 @@
+import { drawUI } from '../ui/menu'
+import { venue, venueMap } from '../art/venues'
 import { laboratory, command } from '../ui/lab'
 import { music, play } from '../systems/audio'
 import { configure } from '../ui/settings'
@@ -225,6 +227,8 @@ export class Dungeon extends PixelScene {
             button('pray', ['祈祷', '确认献祭', '接受试炼'][r.statue], true) +
             button('close', '拒绝') +
             '</div>',
+          58,
+          5 + r.statue,
         )
       } else reward(a)
     }
@@ -321,7 +325,7 @@ export class Dungeon extends PixelScene {
       this.version = r.version
       void play('door')
       if (!r.trials) toast('')
-      this.bg = woodland(r.boxes, r.room.seed, r.theme)
+      this.bg = venue(r.room) >= 0 ? venueMap(r) : woodland(r.boxes, r.room.seed, r.theme)
     }
     g.save()
     if (!store.data.settings.reduce && a.p.iframe > 0.34 && a.p.iframe <= 0.45)
@@ -401,7 +405,7 @@ export class Dungeon extends PixelScene {
           : undefined,
       ) + extra
     if (h !== this.previous) {
-      ui.innerHTML = h
+      drawUI(h)
       this.previous = h
     }
   }

@@ -1,3 +1,4 @@
+import { combat } from '../data/balance'
 import { difference, type Snapshot } from './statistics'
 import { layout, spawnSites } from '../world/layout'
 import { biomes, biomeFor } from '../data/biomes'
@@ -86,6 +87,11 @@ export class Run extends Arena {
     this.waves = r.kind === 'elite' ? 2 : 1
     const template = layout(r, this.theme)
     this.boxes = template.boxes
+    if (door < 0 && ['shop', 'event', 'chest'].includes(r.kind)) {
+      this.p.y = 157
+      if (this.pet) this.pet.y = 157
+      if (this.ally) this.ally.y = 157
+    }
     this.terrain = template.terrain
     if (this.locked && r.kind === 'fight' && new Random(r.seed).fork('waves').int(2)) this.waves = 2
     if (this.locked) this.spawn()
@@ -96,7 +102,13 @@ export class Run extends Arena {
     this.waves--
     if (r.kind === 'boss') {
       const theme = biomes[this.theme],
-        e = mob(2, 240, 136, theme.hp * (this.trial ? 0.8 : 1), theme.boss)
+        e = mob(
+          2,
+          240,
+          136,
+          Math.round(theme.hp * combat.bossHealth[this.floor - 1] * (this.trial ? 0.8 : 1)),
+          theme.boss,
+        )
       e.r = 16
       e.boss = true
       e.mode = 'boss'

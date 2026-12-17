@@ -1,3 +1,5 @@
+import { barrel, merchant } from './venues'
+import { party } from './atlas'
 import { Pen, layer } from './pixel'
 import { Random } from '../core/random'
 export function harbor() {
@@ -154,6 +156,56 @@ export function harbor() {
       if (k % 8 === 1) p.glow(u, y, 9, '#ffac43a0')
     }
   }
+  // Guild counter, notice wall and common table
+  for (const x of [87, 161]) barrel(p, x, 133)
+  merchant(p, 123, 132)
+  p.r(92, 127, 63, 12, '#301c30')
+  for (let i = 0; i < 8; i++) {
+    p.r(94 + i * 7.5, 128, 6, 10, '#85423b')
+    p.r(95 + i * 7.5, 128, 1, 10, '#cc7643')
+  }
+  p.r(90, 126, 67, 3, '#f6ae5a')
+  for (const x of [99, 105, 141, 147]) {
+    p.r(x - 1, 118, 3, 5, '#ffdf8b')
+    p.oval(x, 124, 3, 3, x < 120 ? '#ee6862' : '#73edd3')
+    p.r(x - 1, 122, 1, 2, '#fffdda')
+  }
+  p.r(317, 161, 67, 37, '#24152d')
+  p.r(319, 162, 63, 33, '#a55a39')
+  p.r(322, 165, 57, 27, '#562c35')
+  for (const x of [321, 377]) p.r(x, 157, 4, 43, '#d49650')
+  p.r(316, 159, 70, 3, '#ffcd70')
+  for (let j = 0; j < 4; j++) {
+    const x = 326 + j * 13,
+      y = 167 + (j % 2) * 4
+    p.r(x + 1, y + 2, 11, 17, '#28182a')
+    p.r(x, y, 11, 17, '#ffdb98')
+    for (let i = 0; i < 3; i++) p.r(x + 2, y + 4 + i * 3, 7 - i, 1, '#b17242')
+    p.oval(x + 5, y, 1, 1, '#a33537')
+    p.oval(x + 8, y + 13, 2, 2, '#b0363c')
+  }
+  for (const x of [97, 153]) {
+    barrel(p, x, 191)
+    p.oval(x, 174, 3, 3, '#f59c35')
+    p.star(x, 171, 2)
+    p.glow(x, 171, 18, '#ffae4f99')
+  }
+  for (const y of [166, 197]) {
+    p.r(115, y - 8, 21, 15, '#29172b')
+    p.r(117, y - 6, 17, 11, '#d5934e')
+    p.r(118, y - 5, 15, 9, '#8a3547')
+    for (const x of [115, 132]) p.r(x, y - 9, 3, 19, '#643632')
+  }
+  p.oval(125, 185, 22, 11, '#311c2b')
+  p.oval(125, 181, 22, 11, '#ac603e')
+  p.oval(125, 179, 21, 10, '#e29a52')
+  for (let i = -2; i <= 2; i++) p.r(109, 179 + i * 3, 32, 1, '#a55b3c')
+  p.oval(125, 180, 6, 4, '#fff2c4')
+  p.oval(125, 179, 4, 2, '#cc5031')
+  for (const x of [113, 137]) {
+    p.r(x - 2, 173, 5, 7, '#9d4831')
+    p.r(x - 2, 173, 5, 2, '#fff4c9')
+  }
   return p.g.canvas
 }
 export function portal(p: Pen, x: number, y: number, t: number) {
@@ -177,4 +229,37 @@ export function core(p: Pen, t: number) {
   }
   p.glow(240, y, 37, '#79fff988')
   p.star(240, y - 5, 2)
+}
+
+export function capsule(p: Pen, id: string, t: number) {
+  const x = 350,
+    y = 110
+  p.r(314, 86, 73, 53, '#3d2739')
+  for (const s of [-1, 1]) {
+    p.line(x + s * 16, 79, x + s * 29, 90, '#21182e', 5)
+    p.r(x + s * 29, 90, 5, 42, '#21182e')
+    p.r(x + s * 29, 96, 2, 28, '#59b2b7')
+  }
+  p.r(327, 81, 47, 52, '#101931')
+  p.r(330, 81, 41, 52, '#357493')
+  p.r(332, 83, 37, 50, '#113751')
+  for (let j = 0; j < 37; j++) {
+    const v = 92 + Math.sin(j * 0.3 + t * 2) * 2
+    p.r(332 + j, v, 1, 134 - v, '#187382')
+    p.r(332 + j, v, 1, 1, '#70f9df')
+  }
+  p.g.globalAlpha = 0.62
+  party(p, id, x, y + 10 + Math.sin(t * 2) * 2, 1.57, t, 0)
+  p.g.globalAlpha = 1
+  p.r(332, 97, 37, 36, '#22dada44')
+  for (let j = 0; j < 16; j++)
+    p.r(334 + ((j * 13) % 33), 131 - ((j * 7 + t * (3 + (j % 4))) % 34), 1 + (j % 2), 2, '#ceffff')
+  for (const v of [78, 128]) {
+    p.r(324, v, 53, 10, '#11182d')
+    p.r(326, v + 1, 49, 6, '#557298')
+    p.r(328, v + 1, 45, 2, '#a2c5c4')
+    for (const i of [-19, 0, 19]) p.r(x + i - 3, v + 3, 7, 3, '#89ffee')
+  }
+  p.r(334, 89, 2, 36, '#cdffff77')
+  p.glow(350, 110, 43, '#30ffff44')
 }

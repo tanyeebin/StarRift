@@ -1,6 +1,6 @@
 import { store, fresh, valid, type Save } from '../systems/save'
 import { levels, play } from '../systems/audio'
-import { modal, button, help, toast } from './menu'
+import { modal, button, help, toast, drawUI } from './menu'
 import { backup } from './hub'
 export function resize() {
   const stage = document.querySelector<HTMLElement>('#stage')!
@@ -23,9 +23,10 @@ function update(patch: Partial<Save['settings']>) {
 }
 export function settings(inGame = false) {
   const s = store.data.settings
+  drawUI()
   modal(
     '游戏设置',
-    `<div class="row"><label>音乐　<input type="range" min="0" max="100" id="music" value="${s.music}"></label>
+    `<div class="row">${button('language', s.language === 'en' ? '简体中文' : 'English')}</div><div class="row"><label>音乐　<input type="range" min="0" max="100" id="music" value="${s.music}"></label>
  <label>音效　<input type="range" min="0" max="100" id="sound" value="${s.sound}"></label></div>
  <div class="row">${button('opt-muted', s.muted ? '开启声音' : '静音', s.muted)}${button('opt-reduce', '弱化闪屏与震动', s.reduce)}${button('opt-numbers', '伤害数字', s.numbers)}</div>
  <div class="row">画面　${[0, 2, 3, 4].map((i) => button('scale-' + i, i ? i + ' 倍' : '适应窗口', s.zoom === i)).join('')}</div>
@@ -44,6 +45,11 @@ export function settings(inGame = false) {
 }
 let imported: Save | undefined
 export function configure(id: string, inGame = false) {
+  if (id === 'language') {
+    update({ language: store.data.settings.language === 'en' ? 'zh' : 'en' })
+    settings(inGame)
+    return true
+  }
   if (id === 'options') {
     settings(inGame)
     return true

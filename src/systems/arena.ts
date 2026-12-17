@@ -1,3 +1,4 @@
+import { combat } from '../data/balance'
 import { type Point, type Box, dir, dist, move, round, clamp, center } from '../core/math'
 import { CombatLog } from './statistics'
 import { Random } from '../core/random'
@@ -85,6 +86,7 @@ export type Bullet = Point & {
   proc: { heal: number }
 }
 export type Fx = Point & {
+  weapon?: string
   kind: string
   t: number
   life: number
@@ -152,7 +154,7 @@ export class Arena extends Inventory {
     )
   }
   blast(pt: Point, r: number, d: number, w?: Gear, proc = { heal: 0 }) {
-    this.effect(pt, 'burst', '#ffbc63', r, 0.3)
+    this.effect(pt, 'burst', '#ffbc63', r, 0.3, 0, '', w?.id)
     for (const e of this.enemies) if (dist(pt, e) <= r + e.r) this.hit(e, d, w, !!w, proc)
   }
   override fuse(i: number, j: number, id: string) {
@@ -180,6 +182,7 @@ export class Arena extends Inventory {
   }
 
   rng: Random
+  private readonly manaRoll: Random
   p = {
     ...center,
     hp: 5,
@@ -226,12 +229,33 @@ export class Arena extends Inventory {
   constructor(seed: number) {
     super()
     this.rng = new Random(seed).fork('fight')
+    this.manaRoll = new Random(seed).fork('mana')
   }
 
-  effect(pt: Point, kind: string, color: string, r = 5, life = 0.18, angle = 0, text = '') {
+  effect(
+    pt: Point,
+    kind: string,
+    color: string,
+    r = 5,
+    life = 0.18,
+    angle = 0,
+    text = '',
+    weapon?: string,
+  ) {
     const recycled = this.effects.length >= 180 ? this.effects.shift() : this.spareFx.pop()
     this.effects.push(
-      Object.assign(recycled ?? {}, { x: pt.x, y: pt.y, kind, color, r, t: life, life, angle, text }),
+      Object.assign(recycled ?? {}, {
+        x: pt.x,
+        y: pt.y,
+        kind,
+        color,
+        r,
+        t: life,
+        life,
+        angle,
+        text,
+        weapon,
+      }),
     )
   }
   heal(hp: number, mp = 0) {
@@ -245,7 +269,9 @@ export class Arena extends Inventory {
     if (hp < 0) this.stats.lost += before - p.hp
     if (mp < 0) this.stats.mana += blue - p.mp
   }
-  shield(v: number) {
+  ward = 'aegis'
+  shield(v: number, source = 'aegis') {
+    if (v > 0 && this.p.shield < this.p.max * 3 + 10 - this.earth) this.ward = source
     this.p.shield = round(clamp(v + this.p.shield, 0, this.p.max * 3 + 10 - this.earth))
   }
   hurt(damage: number, source?: Enemy, terrain = false) {
@@ -274,6 +300,11 @@ export class Arena extends Inventory {
     if (!e.hp) {
       this.fallen.push(e)
       this.kills++
+      if (this.manaRoll.next() < combat.manaOnKill && this.p.mp < this.p.cap) {
+        const before = this.p.mp
+        this.heal(0, 1)
+        this.effect(this.p, 'burst', '#68eaff', 12, 0.65, 0, '+' + round(this.p.mp - before) + ' MP')
+      }
       this.effect(e, 'burst', '#ffb047', 14, 0.3)
       if (this.p.hero === 'guard') this.shield(0.2)
       for (const slot of this.equipped)

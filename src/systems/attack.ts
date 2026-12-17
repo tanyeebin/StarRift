@@ -124,7 +124,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
           : 24
       const pt = at(p, angle, 14)
       if (id === 'throw_hammer') {
-        a.effect(p, 'arc', '#e5c190', 26, 0.16, angle)
+        a.effect(p, 'arc', '#e5c190', 26, 0.16, angle, '', id)
         const target = a.enemies
           .filter((e) => e.hp > 0 && dist(pt, e) < 18 && visible(p, e, a.walls))
           .sort((x, y) => dist(x, pt) - dist(y, pt))[0]
@@ -140,7 +140,16 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
         moon = id === 'moon_sword'
       const radius = wave ? 70 : id === 'steel_claw' ? 54 : d.kind === 'fist' ? 18 : 26
       const half = moon ? Math.PI : ((id === 'katana' ? 75 : d.kind === 'fist' ? 45 : 55) * Math.PI) / 180
-      a.effect(p, moon ? 'burst' : 'arc', id === 'red_blade' ? '#ff5766' : '#fff2af', radius, 0.16, angle)
+      a.effect(
+        p,
+        moon ? 'burst' : 'arc',
+        id === 'red_blade' ? '#ff5766' : '#fff2af',
+        radius,
+        0.16,
+        angle,
+        '',
+        id,
+      )
       if (moon) a.buffs.moon_sword = 0.16
       for (const e of a.enemies)
         if (

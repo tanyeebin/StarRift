@@ -1,8 +1,9 @@
+import { drawVenue } from '../art/venues'
 import { icon } from '../art/atlas'
 import { heroes } from '../data/heroes'
 import type { Run } from '../systems/run'
 import { labels, dirs } from '../world/map'
-import { button, modal } from './menu'
+import { button, modal, localize } from './menu'
 import { arms } from '../data/weapons'
 import { catalog, chestNames } from '../data/loot'
 import { describeItem } from '../data/items'
@@ -27,7 +28,7 @@ export function mapView(a: Run, mini = false) {
         if (edge >= 0)
           html += `<i style="left:${x}cqw;top:${y}cqw;width:${u}cqw;transform:rotate(${(i - 1) * 90}deg)"></i>`
       })
-    html += `<span style="left:${x}cqw;top:${y}cqw;${r === a.room ? 'background:#ecb651;color:#1c1832' : r.cleared && r.visited ? 'color:#89ffe0' : ''}">${r.visited ? (mini ? labels[r.kind][0] : labels[r.kind]) : '?'}</span>`
+    html += `<span style="left:${x}cqw;top:${y}cqw;${r === a.room ? 'background:#ecb651;color:#1c1832' : r.cleared && r.visited ? 'color:#89ffe0' : ''}">${r.visited ? (mini ? localize(labels[r.kind])[0] : labels[r.kind]) : '?'}</span>`
   }
   return `<div class="map ${mini ? 'mini' : ''}" style="width:${w * u}cqw;height:${h * u}cqw;font-size:${u * 0.26}cqw">${html}</div>`
 }
@@ -65,7 +66,7 @@ export function reward(a: Run) {
         .map(
           (k) =>
             '<article><h3>' +
-            icon(k, 2.5) +
+            icon(k, shop ? 3.1 : 6) +
             catalog[k].name +
             '</h3>' +
             (arms[k] ? desc(k) : describeItem(k)) +
@@ -81,7 +82,8 @@ export function reward(a: Run) {
         .join('') +
       '</div>' +
       button('close', '返回'),
-    76,
+    shop ? 78 : 52,
+    shop ? 8 : a.room.tier,
   )
 }
 export function prop(p: Pen, a: Run) {
@@ -91,35 +93,7 @@ export function prop(p: Pen, a: Run) {
     p.glow(257, 133, 17, '#ffd672a0')
   }
   if (r.kind === 'boss' && r.cleared) portal(p, 240, 133, a.time)
-  if (r.kind === 'chest') {
-    p.r(224, 117, 32, 23, '#1a192b')
-    p.r(225, 118, 30, 20, '#9a4b33')
-    p.r(225, 123, 30, 3, ['#b18a60', '#c0d8df', '#f6b547', '#6ceeff', '#fc81ce'][r.tier])
-    p.r(237, 122, 6, 7, '#ffdf7a')
-    if (r.opened) p.r(226, 117, 28, 7, '#121426')
-    if (r.loot.length) p.glow(240, 118, 25, '#fff583aa')
-  }
-  if (r.kind === 'shop') {
-    for (let j = 0; j < 6; j++) p.r(216 + 8 * j, 110, 8, 15, j % 2 ? '#d55042' : '#fff4bf')
-    p.r(216, 126, 48, 14, '#844937')
-    p.r(217, 127, 46, 3, '#f0b964')
-  }
-  if (r.kind === 'event') {
-    for (const s of [-1, 1]) {
-      p.line(240 + s * 5, 129, 240 + s * 13, 110, ['#fff7c6', '#e87d4f', '#f1b948'][r.statue], 3)
-      if (!r.statue) p.oval(240 + s * 11, 118, 5, 9, '#badad9')
-    }
-    p.oval(240, 137, 15, 5, '#253340')
-    p.r(230, 126, 20, 11, '#a1a0a0')
-    p.oval(240, 116, 8, 11, ['#b6cdc9', '#e56965', '#ecc052'][r.statue])
-    p.r(236, 115, 9, 3, '#28334a')
-    p.r(238, 116, 2, 1, '#fff89c')
-    p.r(242, 116, 2, 1, '#fff89c')
-    if (!r.opened) {
-      p.glow(240, 115, 29, '#69ffe4bf')
-      p.star(240, 101, 3)
-    }
-  }
+  drawVenue(p, r, a.time)
 }
 export function result(a: Run) {
   const name = (id: string) => arms[id].name

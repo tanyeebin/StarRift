@@ -1,0 +1,409 @@
+import { arms } from '../data/weapons'
+import { items } from '../data/items'
+import { heroes } from '../data/heroes'
+const dict: Record<string, string> = {}
+for (const table of [arms, items, heroes])
+  for (const [id, d] of Object.entries(table))
+    dict[d.name] = id
+      .split('_')
+      .map((part) => part[0].toUpperCase() + part.slice(1))
+      .join(' ')
+const phrases = `裂隙旅团=Rift Company
+星火回廊=Ember Halls
+开始旅程=Start journey
+按键说明=Controls
+游戏设置=Settings
+点击开始，唤醒星港的声音=Press Start to wake the harbor
+音乐=Music
+音效=Sound
+开启声音=Unmute
+静音=Mute
+弱化闪屏与震动=Reduce flashes & shake
+伤害数字=Damage numbers
+画面=Display
+倍=×
+适应窗口=Fit window
+导出存档=Export save
+导入存档=Import save
+重置存档=Reset save
+替换本地存档=Replace local save
+导入档有=Imported balance
+原记录将被替换=This replaces your progress
+确认导入=Import
+存档无效、版本不兼容或有未结束的旅程=Invalid, incompatible or unfinished save
+确认清除本地进度=Erase local progress
+角色、余额、设置与战绩将重置=Resets heroes, gold, settings and records
+确认重置=Confirm reset
+已保存=Saved
+方向键=Arrows
+移动=Move
+鼠标=Mouse
+瞄准=Aim
+左键=LMB
+攻击或蓄力=Attack or charge
+右键=RMB
+空格=Space
+武器技能=Skill
+闪避=Dodge
+切换=Swap
+交互=Interact
+背包=Bag
+地图=Map
+暂停=Pause
+返回标题=Title
+返回=Back
+从发光的门进入下一间房。击败首领后，在房心按 E 前往下一层。=Use glowing doors. After a boss, press E in the center to descend.
+星港据点=Guild Hall
+余款=Balance
+金购入=G · Buy
+金武器=G weapon
+金=G
+进入裂隙=Enter rift
+工匠商店=Guild shop
+角色台=Crew
+入座=Sit
+起身=Stand
+战绩布告栏=Guild board
+星港图鉴=Codex
+指定种子=Set seed
+公会委托=Guild quests
+潮核讨伐令=Tideclaw bounty
+挑战潮核巨蟹=Defeat Tideclaw
+接受并出发=Accept & depart
+最快通关=Fastest clears
+终局=Loadout
+还没有通关记录=No clears yet
+伤害=Damage
+间隔=Interval
+秒=s
+蓄力=Charge
+冷却=Cooldown
+蓝=MP
+仅下一局生效=Next run only
+本类已购买=Already bought
+不足=Short
+购入=Buy
+星港工匠=Guild outfitter
+武器=Weapons
+增益=Buffs
+共享刷新=Rerolls left
+欢迎光临=Welcome
+请尽情购买=Shop away
+祝你一路顺风=Safe travels
+想看看我的珍藏吗=See my treasures
+旅团成员=Crew
+生命上限=Max HP
+法术上限=Max MP
+主伤害=Base damage
+初始护盾=Starting shield
+局内金币=Run gold
+主伤=Base damage
+敌伤=Damage taken
+移动速度=Speed
+攻击间隔=Attack interval
+随机普通道具=Random common item
+随机珍贵道具=Random rare item
+随机=Random 
+生命=HP
+法术=MP
+随机两把=Two random weapons
+已出战=Selected
+解锁并出战=Unlock & select
+出战=Select
+空位=Empty
+空=Empty
+使用记录=Weapons used
+使用=Use
+丢弃=Drop
+融合专属=Fusion only
+最终装备=Final loadout
+装备=Equip
+继续战斗=Resume
+继续=Continue
+旅者背包=Traveler’s bag
+消耗=Consumes
+和=and
+操作不可逆=permanent
+确认融合=Fuse
+暂不融合=Cancel
+普通武器=Common
+珍贵武器=Rare
+传说武器=Legendary
+融合配方=Recipes
+消耗品=Items
+从下列材料中任选两种不同的武器，在安全房间或清场后融合。=Fuse two different weapons below in a safe or cleared room.
+每格最多 6 件=6 per slot
+护盾=Shield
+盾=Shield
+次=charges
+隐身=Hidden
+就绪=Ready
+小鸡加速=Chick speed
+小鸡增伤=Chick power
+小鸡减伤=Chick guard
+状态=Effect
+融合成功=Fused
+融合=Fusion
+普通=Common
+珍贵=Rare
+传说=Legendary
+银色=Silver
+金色=Gold
+钻石=Diamond
+离手=Thrown
+热=Heat
+魂=Soul
+第=Floor
+层=
+选择星火=Choose a spark
+选择一项带入裂隙，效果保留到本局结束=Pick one bonus for the rest of this run
+选择=Pick
+种子=Seed
+刷新页面将放弃本局=Reloading forfeits this run
+地下商店=Rift market
+宝箱=Chest
+拾取=Take
+试炼=Trial
+复活=Revives
+击败=Kills
+清房=Clears
+无=None
+获得=Earned
+消费=Spent
+带回=Kept
+分层战报=Floor report
+生命统计含献祭和成长，不含护盾与复活。武器占比按主攻击次数计算。=HP includes sacrifices and growth, excluding shields and revivals. Weapon share uses primary attack counts.
+收入=Income
+支出=Spent
+失血=HP lost
+治疗=Healed
+耗蓝=MP spent
+森林=Forest
+海洋=Ocean
+沙漠=Desert
+地底=Caverns
+沼泽=Marsh
+机械=Factory
+火山=Volcano
+冰山=Glacier
+风暴=Storm
+古树守卫=Elder Warden
+潮核巨蟹=Tideclaw
+赤沙守门者=Red Dune Sentinel
+深晶之心=Crystal Heart
+腐雾领主=Lord of Blight
+钟塔机芯=Clockwork Core
+熔炉巨像=Forge Colossus
+极霜王冠=Frost Crown
+天穹裁决者=Sky Arbiter
+起点=Start
+战斗=Fight
+精英=Elite
+商店=Shop
+雕像=Shrine
+首领=Boss
+放弃本局并返回标题=Forfeit and return to title
+放弃本局=Forfeit run
+结算未写入=Save failed
+记录不一致=Record mismatch
+重试=Retry
+星核复燃=Core rekindled
+胜利=Victory
+旅程结束=Journey over
+复制种子=Copy seed
+回到星港=Guild hall
+已复制=Copied
+确认离开=Leave
+取消=Cancel
+确认放弃=Forfeit
+按失败结算，仅带回一半余额。其他本局物品将消失。=Keep half your gold. All run items will be lost.
+背包已满=Bag full
+请选择其他星火=Choose another spark
+无法支付代价=Cannot pay
+当前无法使用或效果仍在持续=Unavailable or already active
+已收入行囊=Added to bag
+行囊已满=Bag full
+选择要交换到房心的装备，或取消=Choose an item to leave here or cancel
+无法交易=Trade failed
+女神雕像=Goddess shrine
+邪神雕像=Dark shrine
+英雄雕像=Hero shrine
+祈祷获得一项随机星火=Pray for a random spark
+支付=Pay
+点=
+至少保留=Keep at least
+换取一件随机物品=for a random item
+进入五房试炼，依次击败三组精英和首领。死亡将结束本局。胜利额外获得武器和传说道具。=Face three elite squads and a boss in five rooms. Death ends your run. Win a weapon and a legendary item.
+祈祷=Pray
+确认献祭=Sacrifice
+接受试炼=Start trial
+拒绝=Decline
+地面物品=Loot
+操作房间设施=Interact
+名敌人=enemies
+前往=To 
+警告=Warning
+未知房间=Unknown
+房心物品=Loot
+走向发光的门=Use a glowing door
+层间裂隙=Descend
+可融合=Fusion ready
+清场后确认=Clear room first
+阶段=Phase
+林地肃清=Forest clear
+从北门返回星港=Return through the north gate
+已清=Clear
+走近目标按 E，或直接点击标签=Approach and press E or click a label
+存档异常=Save error
+导出原数据=Export original
+清除并重建=Reset
+选择副武器=Secondary weapon
+骑士剑已装备=Sword equipped
+起始法术=Starting MP
+金币不足=Not enough gold
+交易未生效=Trade failed
+挑战种子=Challenge seed
+输入 0 至 4294967295 的整数=Enter an integer from 0 to 4294967295
+种子无效=Invalid seed
+出发=Depart
+请重新载入=Reload the page
+北门已开启=North gate open
+弹幕已达上限=Shot limit reached
+过热=Overheated
+重生=Reborn
+生命回满=Full HP
+肃清=Cleared
+试炼胜利=Trial complete
+两件奖励已落在房心=Two rewards at center
+女神祝福=Blessing
+献祭完成=Offering accepted
+奖励已落在房心=Reward at center
+存档无法读取或版本不兼容=Unreadable or incompatible save
+原数据已保留=Original preserved
+存档已在其他窗口改变=Save changed in another window
+存档写入失败=Write failed
+请检查浏览器存储空间或权限=Check browser storage and permissions
+设置无法保存=Could not save settings
+法术不足或技能未就绪=Skill not ready or low MP
+需要=Requires
+灵魂=Souls
+效果已达上限=Effect capped
+这颗糖没有生效=Candy failed
+小鸡=Chick
+攻守均衡=Balanced offense and defense
+移速 +15%，蓄力缩短 0.5 秒=Speed +15%, charge 0.5 s faster
+每 15 秒补充一次魔法盾=Gain a spell shield every 15 s
+静止停火 2.5 秒隐身，破隐主伤 +1=Stand idle for 2.5 s to hide. Ambush +1 damage
+敌伤 +1，每战斗房复活一次，生命 ≤3 时主伤 +2=Take +1 damage. Revive once per combat room. +2 damage at 3 HP or less
+起始 7 盾，每击败一敌 +0.2 盾=Start with 7 shield. Gain 0.2 per kill
+15% 命中流血，对流血敌人主伤 +1=15% bleed chance. +1 damage vs bleeding enemies
+每次主命中 15% 回复 0.2 生命=15% chance to heal 0.2 HP on primary hit
+随机双持，同时出击，伤害减半。1 / 2 指定技能槽=Two random weapons strike together at half damage. Choose a skill with 1 / 2
+回复=Restore
+生命和=HP and
+移速 +15%，40% 闪避敌伤=Speed +15%, dodge 40% of enemy hits
+40% 主伤翻倍，失败仍消耗=40% chance to double damage. Consumed on failure
+回满法术=Restore all MP
+每 2 秒回复 1 生命，共 6 次=Heal 1 HP every 2 s, six times
+回满生命=Restore all HP
+可叠加数值=stacks
+可延时=extendable
+召唤小鸡，每 25 秒触发随机效果=Summon a chick with a random effect every 25 s
+免疫敌伤与地形伤害=Immune to enemies and terrain
+移速=Speed
+加=Gain`
+
+const attacks: Record<string, string> = {
+  knight_sword: 'Slash toward the cursor',
+  black_pistol: 'Rapid fire, 15% spread chance',
+  wooden_bow: 'Hold to charge, release to fire',
+  wooden_staff: 'Fire a magic bolt',
+  meteor_gun: 'Star shield blocks enemy damage and grants +5 damage for 5 s',
+  iron_hammer: 'Small impact area',
+  holy_staff: 'Light knockback',
+  crossbow: 'Single bolt',
+  gauntlets: 'Short punch',
+  claws: '15% bleed',
+  blood_goblet: 'Bounces to another target within 64 px for 0.5 damage',
+  katana: 'Wide slash. Charge skill for 1.5 s to dash 64 px and deal 3 damage',
+  sniper: 'Pierces all enemies',
+  meteor_staff: 'Meteor hits a large area after 0.4 s',
+  fire_staff: 'Three fireballs',
+  ice_staff: 'Slow for 2 s',
+  rapid_bow: 'Requires full charge',
+  fire_bow: '15% burn',
+  ice_bow: 'Slow for 2 s',
+  gatling: 'Overheats after 5 s',
+  masonry_hammer: 'Knockback and 1 extra damage',
+  throw_hammer: 'Single target. Throw for 3 damage and retrieve on foot',
+  thunder_hammer: '15% stun in a wide area. Throw hits for 8, returns for 5',
+  steel_claw: 'Wide swipe. Skill deals 3 damage to all',
+  reaper_staff: 'Hits all. Spend full souls to deal 1 damage and root all foes for 3 s',
+  life_staff: 'Heal 0.1 on hit. Skill fully heals',
+  divine_blade: 'Piercing wave deals 5. Skill adds 5 damage for 20 s, stacks',
+  laser_gun: 'Piercing beam. Widen to 14 px for 10 s',
+  sun_bow: 'Auto-targets nearest visible foe, always burns',
+  moon_sword: 'Auto spin blocks basic shots',
+  planet_gun: 'Repel nearby foes and clear shots for 10 s',
+  phantom_fist: '5% execute on non-bosses',
+  mighty_gauntlet: 'Skill reduces interval to 0.6 s for 15 s',
+  bone_blade: 'Gain half max HP as shield',
+  bone_bow: '15% double damage',
+  bone_gun: 'Summon a skeleton with 2 attack and half max HP',
+  radio: '70 px sound cone, falls to 2 damage. Recoil 6 px',
+  grand_sage_staff: '15% elemental or healing effect. Skill boosts to 70% for 15 s',
+  burst_hammer: 'Charge skill for 1.5 s with half damage taken. Release for +2 damage',
+  rocket_launcher: 'Explodes on impact. Recoil 8 px',
+  dragon_blade: 'Skill gives +50% max HP and 70% burn for 30 s, stacks',
+  dragon_bow: 'Half damage taken while charging. 70% burn',
+  dragon_staff: '70% burn. Invulnerable and reflect half damage for 10 s',
+  dark_gun: '15% spread, 15% root',
+  earth_hammer: 'Wide knockback, +2 damage, 15% slow. Earth shield halves damage',
+  red_blade: 'Crimson slash',
+  yellow_staff: 'Golden magic bolt',
+  blue_gun: 'Azure round',
+  purple_hammer: 'Violet smash',
+  green_bow: 'Charge a green arrow',
+  authority_staff:
+    'Hits all, drains and executes. Damage falls to 8 after one revive. Full souls deal 5, root for 5 s and drain for 10 s',
+  law_bow: 'Auto double burn. Clear shots and hit all twice for 15',
+  stellar_cannon: 'Large blast. Two 20 s black holes max, +5 damage',
+  bone_god_hammer: 'Launch and deal +5. Pull three foes, next strike 40 and gain full shield',
+  dragon_slayer: 'Always burns. Three scales every 15 s. Skill grants immunity and double speed for 5 s',
+  white_gauntlet: '70% chance of two effects. All five for 10 s on skill',
+}
+for (const [id, info] of Object.entries(attacks)) dict[arms[id].info] = info
+for (const line of phrases.split('\n')) {
+  const [key, value] = line.split('=')
+  if (key && value !== undefined) dict[key] = value
+}
+if (import.meta.env.DEV)
+  Object.assign(dict, {
+    森林演练: 'Practice',
+    演练失败: 'Practice over',
+    演练提供: 'Practice grants',
+    结束演练: 'End practice',
+    演练: 'Practice',
+  })
+const matcher = new RegExp(
+  Object.keys(dict)
+    .sort((a, b) => b.length - a.length)
+    .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|'),
+  'g',
+)
+export function english(s: string) {
+  return s
+    .replace(/随机2 金武器/g, 'Random 2 G weapon')
+    .replace(/回复 (\d+) 生命和 (\d+) 法术/g, 'Restore $1 HP and $2 MP')
+    .replace(/第 (\d+) 名/g, '#$1')
+    .replace(/第 (\d+) 层/g, 'Floor $1')
+    .replace(matcher, (k) => dict[k])
+    .replaceAll('　', ' ')
+    .replaceAll('，', ', ')
+    .replaceAll('。', '. ')
+    .replaceAll('（', ' (')
+    .replaceAll('）', ')')
+    .replaceAll('？', '?')
+    .replaceAll('！', '!')
+}

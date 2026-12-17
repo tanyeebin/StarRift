@@ -16,10 +16,10 @@ export const chestWeights = [
   [0, 0, 60, 0, 0, 40],
 ]
 export const weaponWeights = [
-  [45, 45, 10],
-  [40, 55, 5],
-  [15, 55, 30],
-  [0, 40, 60],
+  [70, 27, 3],
+  [50, 35, 15],
+  [44, 38, 18],
+  [38, 41, 21],
 ]
 export const itemWeights = [
   [70, 25, 5],

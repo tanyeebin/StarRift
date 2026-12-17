@@ -92,7 +92,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
       a.divine += 5
       break
     case 'bone_blade':
-      a.shield(p.max / 2)
+      a.shield(p.max / 2, id)
       break
     case 'earth_hammer':
       a.earth = p.max / 2
@@ -127,7 +127,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
       for (const e of a.rng.shuffle(a.enemies.filter((o) => !o.boss && o.hp > 0)).slice(0, 3))
         push(a, e, -Math.max(0, dist(e, p) - 16))
       a.bone = true
-      a.shield(p.max)
+      a.shield(p.max, id)
       break
   }
 }

@@ -57,6 +57,20 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await page.keyboard.up(k)
   }
   const go = async (k: string, kind: string) => {
+    // Walk around the solid counter, altar or chest before crossing to the opposite door.
+    if (/商店|雕像|宝箱/.test(await region.innerText())) {
+      await center(k)
+      if (k === 'w') {
+        await hold('d', 390)
+        await hold('w', 490)
+        await hold('a', 390)
+      }
+      if (k === 'd') {
+        await hold('s', 185)
+        await hold('d', 695)
+        await hold('w', 185)
+      }
+    }
     await page.keyboard.down(k)
     try {
       await page.waitForFunction(

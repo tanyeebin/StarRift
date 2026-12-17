@@ -583,3 +583,249 @@ button.gold:focus-visible {
   margin: 0;
   filter: drop-shadow(0 0.25cqw 0.1cqw #080a1d) drop-shadow(0 0 0.55cqw #74ddff52);
 }
+
+.shade {
+  --trim: #eabe78;
+  --tint: #292f53;
+  --deep: #10152a;
+}
+.shade .panel {
+  border-color: var(--trim);
+  background:
+    linear-gradient(135deg, #ffffff08 25%, transparent 25%) 0 0/1.3cqw 1.3cqw,
+    linear-gradient(var(--tint), var(--deep));
+  box-shadow:
+    inset 0 0 0 0.25cqw #130e24,
+    inset 0 0 0 0.36cqw var(--trim),
+    0 0.65cqw #090719,
+    0 1cqw 4cqw #07051fa6;
+}
+.shade h2 {
+  color: var(--trim);
+  text-shadow: 0 0.22cqw #141328;
+}
+.shade h2:before,
+.shade h2:after {
+  content: '✦';
+  display: inline-block;
+  margin: 0 1.25cqw;
+  color: var(--trim);
+  font-size: 1.45cqw;
+  vertical-align: middle;
+}
+.market {
+  --trim: #ffd58a;
+  --tint: #4f295d;
+  --deep: #221431;
+}
+.market .panel {
+  margin-left: 15cqw;
+  padding: 1.2cqw;
+  line-height: 1.38;
+}
+.market .cards article {
+  padding: 0.7cqw;
+  gap: 0.4cqw;
+  background: linear-gradient(#382440, #180f2d);
+  border-color: #c79a70;
+  font-size: 1.22cqw;
+}
+.market .cards {
+  gap: 0.8cqw;
+  margin: 0.8cqw auto;
+}
+.market .cards h3 {
+  font-size: 1.55cqw;
+  color: #ffe7aa;
+}
+.market .row {
+  margin-top: 0.45cqw;
+}
+.dealer {
+  position: absolute;
+  left: 10%;
+  top: 40%;
+  width: 14cqw;
+  pointer-events: none;
+  transition:
+    top 0.32s ease-out,
+    left 0.38s ease-out;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.relic {
+  display: block;
+  width: 12cqw;
+  image-rendering: pixelated;
+  margin: auto;
+  filter: drop-shadow(0 0.4cqw 0.15cqw #100922) drop-shadow(0 0 1cqw #efd29444);
+}
+.dealer .relic {
+  width: 100%;
+  animation: float 2s ease-in-out infinite alternate;
+}
+@keyframes float {
+  to {
+    transform: translateY(0.5cqw);
+  }
+}
+.dealer span {
+  background: #fff3d6;
+  color: #372044;
+  border: 0.22cqw solid #c68d51;
+  box-shadow: 0 0 0 0.24cqw #241736;
+  display: inline-block;
+  padding: 0.45cqw 0.7cqw;
+  font-size: 1.25cqw;
+  font-weight: bold;
+  position: relative;
+}
+.dealer span:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 45%;
+  border: 0.7cqw solid transparent;
+  border-top-color: #fff3d6;
+}
+.vault {
+  --trim: #ffcf89;
+  --tint: #573425;
+  --deep: #21151f;
+}
+.v1 {
+  --trim: #bad9fd;
+  --tint: #344862;
+}
+.v3 {
+  --trim: #a0ffff;
+  --tint: #225779;
+}
+.v4 {
+  --trim: #ffc3fa;
+  --tint: #682775;
+}
+.vault .cards article {
+  width: 85%;
+  border-inline: 0;
+  background: #0e102366;
+  box-shadow: none;
+  padding: 0.7cqw;
+}
+.vault h3 .sprite {
+  display: block;
+  margin: auto;
+}
+.v5 {
+  --trim: #fff3bd;
+  --tint: #245951;
+  --deep: #132f37;
+}
+.v6 {
+  --trim: #ff9973;
+  --tint: #5e202f;
+  --deep: #260f26;
+}
+.v7,
+.board {
+  --trim: #ffd574;
+  --tint: #53352d;
+  --deep: #201828;
+}
+.spark {
+  --trim: #fff2ba;
+  --tint: #292355;
+  --deep: #151333;
+}
+.spark .cards article {
+  border-color: #65d9cf;
+  background: radial-gradient(ellipse at 50% 15%, #29606a, #111533 77%);
+  padding-block: 2cqw;
+  transition: transform 0.16s;
+}
+.spark article:nth-child(2) {
+  border-color: #d8a1fc;
+  background: radial-gradient(ellipse at 50% 15%, #643b80, #191334 77%);
+}
+.spark article:nth-child(3) {
+  border-color: #ffca72;
+  background: radial-gradient(ellipse at 50% 15%, #855344, #201532 77%);
+}
+.spark article:hover {
+  transform: translateY(-0.55cqw);
+}
+.bag {
+  --trim: #ffcd82;
+  --tint: #53352e;
+  --deep: #1d1826;
+}
+.bag .pockets button:not(.gold) {
+  background: #2f2028;
+  box-shadow: inset 0 0.3cqw #160f1b;
+}
+.settings,
+.tank {
+  --trim: #9cf4ef;
+  --tint: #213851;
+  --deep: #111932;
+}
+.settings input {
+  accent-color: #70ead4;
+}
+.board .panel p {
+  padding: 0.7cqw;
+  background: #ffe5ac;
+  color: #4f2924;
+  box-shadow: inset 0 0 0 0.2cqw #cd9045;
+}
+html:lang(en) .title h1 {
+  font-size: 5cqw;
+}
+html:lang(en) button {
+  letter-spacing: 0;
+  font-size: 1.35cqw;
+  white-space: normal;
+}
+html:lang(en) .crew button,
+html:lang(en) .shelf button {
+  font-size: 1cqw;
+  line-height: 1.15;
+}
+html:lang(en) .hud {
+  font-size: 1.2cqw;
+}
+html:lang(en) .panel {
+  line-height: 1.35;
+}
+html:lang(en) .journal {
+  font-size: 1.12cqw;
+}
+html:lang(en) .map span {
+  font-size: 0.7em;
+}
+
+.notice {
+  border: 0.18cqw dashed #915d37;
+  outline: 0.32cqw solid #e4ae66;
+  background: #f2d497;
+  color: #522e2a;
+  padding: 0.5cqw;
+  margin: 0.6cqw auto 1cqw;
+}
+.notice strong {
+  font-size: 1.8cqw;
+}
+.notice button {
+  margin-left: 1cqw;
+}
+.board .panel p {
+  font-size: 1.3cqw;
+  line-height: 1.35;
+  margin: 0.65cqw 0;
+}
+.market .dealer {
+  max-width: 13cqw;
+}
+html:lang(en) .map.mini span {
+  font-size: 1.2em;
+}

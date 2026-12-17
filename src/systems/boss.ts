@@ -1,3 +1,4 @@
+import { combat } from '../data/balance'
 import { at, dir, dist, move, solid, clamp, type Point } from '../core/math'
 import { biomes } from '../data/biomes'
 import { mob, type Arena, type Enemy } from './arena'
@@ -95,7 +96,7 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
         break
     }
     e.sequence = 1.15
-    e.cd = 2.1
+    e.cd = combat.bossRecovery[Math.floor(a.theme / 3)]
     return
   }
   if (e.sequence > 0) {

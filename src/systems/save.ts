@@ -39,7 +39,7 @@ export function fresh() {
     unlockedCharacterIds: ['knight'],
     selectedCharacterId: 'knight',
     ...visit(),
-    settings: { muted: false, music: 40, sound: 50, reduce: false, zoom: 0, numbers: true },
+    settings: { language: 'zh', muted: false, music: 40, sound: 50, reduce: false, zoom: 0, numbers: true },
     topRuns: [] as Score[],
     runInProgress: '',
     lastSettledRunId: '',
@@ -78,6 +78,7 @@ export function valid(s: Save) {
       (s.buffPurchased === true
         ? h.buff.includes(s.prepBuffId)
         : s.buffPurchased === false && s.prepBuffId === '') &&
+      (s.settings.language === undefined || ['zh', 'en'].includes(s.settings.language)) &&
       [0, 2, 3, 4].includes(s.settings.zoom) &&
       typeof s.settings.numbers === 'boolean' &&
       typeof s.settings.muted === 'boolean' &&
@@ -166,6 +167,7 @@ export class Storage {
       if (this.raw) {
         const s = JSON.parse(this.raw)
         if (s.schemaVersion === 1 && s.settings) {
+          s.settings.language ??= 'zh'
           s.settings.zoom ??= 0
           s.settings.numbers ??= true
         }

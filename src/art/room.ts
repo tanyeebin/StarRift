@@ -1,3 +1,4 @@
+import { missile, impact, wards } from './effects'
 import { store } from '../systems/save'
 import { party, foe, held, lifeBar } from './atlas'
 import { hazards } from './biome'
@@ -58,9 +59,11 @@ export function drawArena(p: Pen, a: Arena) {
       }
     }
   for (const h of a.hammers) {
-    p.r(h.x, h.y - 8, 2, 11, '#a76548')
-    p.r(h.x - 5, h.y - 10, 12, 6, '#eee4ba')
-    p.glow(h.x, h.y, 14, '#87efff99')
+    p.g.save()
+    p.g.translate(h.x, h.y)
+    p.g.rotate(h.left ? a.time * 18 : 0)
+    held(p, h.gun.id)
+    p.g.restore()
   }
   if (a.pet) {
     const { x, y } = a.pet
@@ -106,13 +109,7 @@ export function drawArena(p: Pen, a: Arena) {
 function drawPlayer(p: Pen, a: Arena) {
   const q = a.p,
     t = a.time
-  if (q.iframe > 0 || q.shield || a.buffs.meteor_gun) {
-    p.glow(q.x, q.y - 6, 22, '#66e9ffcb')
-    for (let i = 0; i < 22; i++) {
-      const b = at(q, t + i * 0.286, 15)
-      p.r(b.x, b.y - 6, 1, 2, '#b1fffe')
-    }
-  }
+  wards(p, a)
   if (a.hidden) p.g.globalAlpha = 0.45
   party(
     p,
@@ -147,15 +144,11 @@ function drawPlayer(p: Pen, a: Arena) {
 function drawShots(p: Pen, a: Arena) {
   for (const e of a.enemies) lifeBar(p, e)
   for (const b of a.bullets) {
-    const color = b.source
-        ? '#ff4e36'
-        : b.gun?.id === 'yellow_staff'
-          ? '#ffdc4a'
-          : b.gun?.id === 'blue_gun'
-            ? '#74b9ff'
-            : b.gun?.id === 'green_bow'
-              ? '#78ff88'
-              : '#43fffb',
+    if (!b.source && b.gun) {
+      missile(p, b, b.gun.id, a.time)
+      continue
+    }
+    const color = b.source ? '#ff4e36' : '#43fffb',
       tail = at(b, b.dir, -6)
     p.line(tail.x, tail.y, b.x, b.y, color + '90', 2)
     p.glow(b.x, b.y, 8, color + '88')
@@ -164,6 +157,7 @@ function drawShots(p: Pen, a: Arena) {
   }
   for (const f of a.effects) {
     let u = 1 - f.t / f.life
+    if (f.weapon && impact(p, f, f.weapon, u)) continue
     if (f.kind === 'beam') {
       p.oval(f.x, f.y, f.r, f.r, f.color)
       continue

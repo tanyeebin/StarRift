@@ -17,6 +17,9 @@ export function layout(r: Room, theme: number) {
   }
   if (r.kind !== 'boss') boxes.push({ x: 198, y: 54, w: 16, h: 16 }, { x: 266, y: 202, w: 16, h: 16 })
   else boxes.length = 0
+  if (r.kind === 'shop') boxes.push({ x: 216, y: 120, w: 48, h: 22 })
+  if (r.kind === 'chest') boxes.push({ x: 224, y: 123, w: 32, h: 19 })
+  if (r.kind === 'event') boxes.push({ x: 226, y: 125, w: 28, h: 17 })
   return { boxes, terrain, pattern }
 }
 export function spawnSites(boxes: Box[], terrain: Box[]) {

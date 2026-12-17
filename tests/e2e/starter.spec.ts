@@ -6,15 +6,33 @@ test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
   await click('开始旅程')
-  await click('指定种子')
-  await page.getByLabel('种子', { exact: true }).fill('92')
-  await click('出发')
+  await click('战绩布告栏')
+  await click('接受并出发')
   await page.locator('article').filter({ hasText: '护盾 +4' }).getByRole('button').click()
   await page.keyboard.down('w')
-  const boss = page.locator('.boss')
-  await expect(boss).toContainText('潮核巨蟹', { timeout: 8000 })
+  for (const kind of ['地下商店', '雕像']) {
+    await expect(page.locator('.hint').first()).toContainText(kind)
+    await page.waitForTimeout(830)
+    await page.keyboard.up('w')
+    for (const [key, ms] of [
+      ['d', 400],
+      ['w', 500],
+      ['a', 400],
+    ] as const) {
+      await page.keyboard.down(key)
+      await page.waitForTimeout(ms)
+      await page.keyboard.up(key)
+    }
+    await page.keyboard.down('w')
+  }
+
+  await page.waitForFunction(
+    () => document.querySelector('.boss')?.textContent?.includes('潮核巨蟹'),
+    undefined,
+    { timeout: 8000 },
+  )
   const entered = Date.now()
-  await page.waitForTimeout(295)
+  await page.waitForTimeout(414)
   await page.keyboard.up('w')
   await page.mouse.move(680, 200)
   await page.mouse.down()
