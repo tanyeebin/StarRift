@@ -4,6 +4,44 @@ export function harbor() {
   const p = new Pen(layer()),
     r = new Random(811)
   p.r(0, 0, 480, 270, '#11122b')
+  const sky = r.fork('orbits')
+  for (const x of [29, 452]) {
+    const y = x < 240 ? 88 : 166
+    p.glow(x, y, 110, '#6750aa99')
+    for (let i = 0; i < 180; i++) {
+      const u = sky.int(100) - 50
+      p.oval(
+        x + u,
+        y - u * 2 + sky.int(46) - 23,
+        3 + sky.int(13),
+        2 + sky.int(7),
+        i % 2 ? '#4464ba21' : '#d774d416',
+      )
+    }
+    const planet = (x: number, y: number, radius: number) => {
+      p.glow(x, y, radius * 2, '#84bfff77')
+      for (let j = -radius; j <= radius; j++) {
+        const w = Math.floor(Math.sqrt(radius * radius - j * j))
+        p.r(x - w, y + j, w * 2 + 1, 1, '#242452')
+        p.r(
+          x - w,
+          y + j,
+          Math.floor(w * (1.2 - j / radius)),
+          1,
+          ['#766fc9', '#6871cf', '#677fd8', '#9971be'][Math.floor((radius + j) / 3) % 4],
+        )
+        p.r(x - w, y + j, Math.min(w, 2), 1, '#94eaff')
+      }
+      for (let j = 0; j < 300; j++) {
+        const a = j * 0.021,
+          dx = radius * 1.75 * Math.cos(a)
+        if (Math.sin(a) < 0 && Math.abs(dx) < radius) continue
+        p.r(x + dx, y - dx * 0.39 + Math.sin(a) * radius * 0.35, 1, 2, '#ffcca2')
+      }
+    }
+    planet(x, y, x < 240 ? 17 : 12)
+    for (let i = 0; i < 6; i++) p.star(x + sky.int(40) - 20, sky.int(200) + 30, 1, '#bceaff')
+  }
   for (let i = 0; i < 500; i++) p.r(r.int(480), r.int(270), 1, 1, '#80baf977')
   for (let j = 0; j < 12; j++)
     for (let i = 0; i < 22; i++) {
@@ -34,6 +72,14 @@ export function harbor() {
   p.r(203, 60, 74, 171, '#852f43')
   p.r(207, 60, 66, 171, '#5b2542')
   for (let y = 65; y < 224; y += 8) for (const x of [205, 275]) p.star(x, y, 1, '#e2a451')
+  for (let i = 0; i < 5; i++) {
+    const y = 72 + i * 34
+    for (const s of [-1, 1]) {
+      p.line(240, y - 10, 240 + s * 23, y + 4, '#943548', 2)
+      p.line(240, y + 18, 240 + s * 23, y + 4, '#943548', 2)
+      p.star(240 + s * 23, y + 4, 2, '#e59c54')
+    }
+  }
   p.oval(240, 131, 51, 31, '#301e39')
   p.oval(240, 130, 49, 29, '#d18a55')
   p.oval(240, 130, 47, 28, '#642d46')

@@ -8,6 +8,18 @@ test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
   await page.getByText('进入裂隙').click()
   await page.getByText('选择 1').click()
   for (let i = 0; i < 9; i++) {
+    await page.evaluate((index) => {
+      const a = (window as any).riftLab
+      a.theme = index
+      a.floor = 1 + Math.floor(index / 3)
+      a.themes = ['森林', '海洋', '沙漠', '地底', '沼泽', '机械', '火山', '冰山', '风暴'].slice(
+        0,
+        index + 1,
+      )
+      a.enter(0, -1)
+    }, i)
+    await page.waitForTimeout(350)
+    await page.screenshot({ path: 'artifacts/scenery/' + i + '.png' })
     await page.evaluate(
       ({ i, label }) => {
         const a = (window as any).riftLab

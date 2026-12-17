@@ -37,7 +37,7 @@ export function journal(section = 0, selected = '') {
       '</div><div class="journal"><div class="shelf">' +
       entries +
       '</div><div class="reading">' +
-      icon(id, 6) +
+      icon(id, 8) +
       '<h3>' +
       def.name +
       '</h3><p>' +

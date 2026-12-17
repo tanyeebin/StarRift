@@ -564,3 +564,22 @@ button.gold:focus-visible {
   color: #ffeb9d;
   border-color: #ffc151;
 }
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5cqw;
+}
+.crew button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4cqw 0;
+  font-size: 1.2cqw;
+}
+.crew .sprite,
+.reading > .sprite {
+  margin: 0;
+  filter: drop-shadow(0 0.25cqw 0.1cqw #080a1d) drop-shadow(0 0 0.55cqw #74ddff52);
+}

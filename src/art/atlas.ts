@@ -37,7 +37,7 @@ const keys = [
     'hide',
   ],
 ]
-const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png'
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.2.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   await Promise.all(
@@ -148,5 +148,5 @@ export function lifeBar(p: Pen, e: Enemy) {
   }
 }
 export function held(p: Pen, id: string) {
-  p.g.drawImage(sprites[3], 0, keys[3].indexOf(id) * 24, 24, 24, -8, -8, 16, 16)
+  p.g.drawImage(sprites[3], 0, keys[3].indexOf(id) * 24, 24, 24, -10, -10, 20, 20)
 }

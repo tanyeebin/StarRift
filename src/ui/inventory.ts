@@ -14,17 +14,18 @@ export function roster(id: string) {
     unlocked = s.unlockedCharacterIds.includes(id)
   modal(
     '旅团成员　·　' + s.metaGold + ' 金',
-    '<div class="row">' +
+    '<div class="crew">' +
       Object.entries(heroes)
         .map(([k, v]) =>
           button(
             'view:' + k,
-            icon(k) + v.name + (s.unlockedCharacterIds.includes(k) ? '' : ' · 2 金'),
+            icon(k, 5) + v.name + (s.unlockedCharacterIds.includes(k) ? '' : ' · 2 金'),
             k === id,
           ),
         )
         .join('') +
       '</div><h3>' +
+      (arms[h.start] ? icon(h.start, 4) : '') +
       h.name +
       '　生命 ' +
       h.hp +

@@ -1,81 +1,14 @@
 import { store } from '../systems/save'
 import { party, foe, held, lifeBar } from './atlas'
-import { decorate, hazards } from './biome'
-import { Pen, layer } from './pixel'
-import { Random } from '../core/random'
-import { type Box, type Point, at } from '../core/math'
+import { hazards } from './biome'
+import { Pen } from './pixel'
+
+import { at } from '../core/math'
 import type { Arena } from '../systems/arena'
 import { arms, charge } from '../data/weapons'
 export { exits } from '../world/map'
 import { exits } from '../world/map'
-export function woodland(boxes: Box[], seed = 3, theme = 0) {
-  const p = new Pen(layer()),
-    rng = new Random(seed),
-    n = (v: number) => rng.int(v)
-  p.r(0, 0, 480, 270, '#0c1727')
-  for (let i = 0; i < 900; i++) {
-    const x = n(480),
-      y = n(270),
-      w = 3 + n(14)
-    p.oval(x, y, w, w, '#081925')
-    p.oval(x, y - 3, w, w - 1, rng.pick(['#16303a', '#11363a', '#18423f']))
-    p.oval(x - 3, y - w, w - 3, 3, '#23554b')
-  }
-  p.r(64, 23, 352, 217, '#081a26')
-  for (let y = 48; y < 224; y += 16)
-    for (let x = 80; x < 400; x += 16) {
-      p.r(x, y, 16, 16, '#25453f')
-      p.r(x, y, 15, 15, rng.pick(['#365a4e', '#315748', '#345c4e', '#375c50']))
-      p.r(x + 2, y, 12, 1, '#416a56')
-      p.r(x + n(12), y + 2 + n(12), 3, 1, '#284d43')
-      if (n(3) === 0)
-        for (let i = 0; i < 4; i++) {
-          const u = x + n(12),
-            v = y + n(12)
-          p.r(u, v, 2, 3, '#245040')
-          p.r(u + 1, v, 1, 2, '#72a34e')
-        }
-    }
-  for (let i = 0; i < 22; i++)
-    for (let j = 0; j < 13; j++)
-      if (!i || !j || i === 21 || j === 12) {
-        const x = 64 + 16 * i,
-          y = 32 + j * 16
-        rock(p, x, y, 16, 16)
-        if (!j || j === 12) for (let k = 0; k < 6; k++) p.r(x + n(15), y - 5, 2, 3 + n(10), '#609448')
-      }
-  for (const b of boxes) rock(p, b.x, b.y, b.w, b.h)
-  for (let i = 0; i < 140; i++) {
-    const x = n(2) ? n(64) : 416 + n(64),
-      y = n(270)
-    p.oval(x, y, 6, 5, '#0e282e')
-    p.oval(x, y - 2, 5, 4, '#226051')
-    p.oval(x, y - 5, 3, 1, '#469365')
-    if (n(7) === 0) {
-      p.star(x, y, 1, '#a8ef79')
-      p.glow(x, y, 10, '#bfff5355')
-    }
-  }
-  for (const x of [95, 383])
-    for (const y of [52, 211]) {
-      p.r(x - 3, y - 8, 7, 12, '#291f31')
-      p.r(x - 4, y - 8, 9, 3, '#bb6843')
-      p.oval(x, y - 12, 3, 6, '#fd8843')
-      p.oval(x, y - 11, 2, 4, '#ffef82')
-      p.glow(x, y - 10, 27, '#ffac3988')
-    }
-  decorate(p, theme, boxes, seed)
-  return p.g.canvas
-}
-function rock(p: Pen, x: number, y: number, w: number, h: number) {
-  p.r(x, y, w, h, '#152834')
-  p.r(x + 1, y - 5, w - 2, h + 1, '#435368')
-  p.r(x + 1, y - 6, w - 2, h - 5, '#6a807a')
-  for (let j = 0; j < h - 6; j += 10) p.r(x + 1, y + j - 6, w - 2, 1, '#92a680')
-  p.r(x, y - 7, w, 4, '#4b803e')
-  p.r(x + 3, y - 8, w - 6, 2, '#9bbf54')
-  p.r(x + 2, y - 6, 3, h * 0.46, '#73a347')
-}
+export { sanctuary as woodland } from './sanctuary'
 export function door(p: Pen, i: number, locked: boolean, danger = false) {
   const { x, y } = exits[i],
     g = p.g
@@ -85,7 +18,14 @@ export function door(p: Pen, i: number, locked: boolean, danger = false) {
   p.r(-17, -21, 34, 21, '#0b1924')
   for (const s of [-18, 13]) {
     p.r(s, -21, 5, 22, '#957155')
-    p.r(s, -20, 5, 4, '#e9b557')
+    p.r(s + 3, -17, 2, 16, '#523547')
+    for (const y of [-21, -6]) {
+      p.r(s - 1, y, 7, 6, '#57364b')
+      p.r(s - 1, y, 7, 4, '#e9b557')
+      p.r(s, y, 4, 1, '#fff5bb')
+    }
+    p.r(s + 1, -14, 3, 6, '#392641')
+    p.r(s + 2, -13, 1, 4, locked || danger ? '#ff7755' : '#88ffed')
   }
   if (locked) {
     for (let j = -12; j < 14; j += 6) p.r(j, -20, 2, 20, '#ba795a')

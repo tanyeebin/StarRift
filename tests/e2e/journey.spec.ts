@@ -227,7 +227,14 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
         for (let y = 34; y < 224; y++)
           for (let x = 80; x < 400; x++) {
             const i = 4 * (y * 480 + x)
-            if (pixels[i] === 82 && pixels[i + 1] === 230 && pixels[i + 2] === 209) return y + 9
+            // 天使头顶光环的连续七个金色像素
+            if (
+              pixels[i] === 255 &&
+              [0, 4, 8, 12, 16, 20, 24].every(
+                (d) => pixels[i + d] === 255 && pixels[i + d + 1] === 207 && pixels[i + d + 2] === 103,
+              )
+            )
+              return y + 17
           }
         return null
       })

@@ -1,3 +1,5 @@
+import { weaponArt } from './arsenal.mjs'
+import { partyArt } from './party.mjs'
 // 原创逐像素图集。运行 npm.cmd run assets 重建；逻辑命中框独立于帧边界。
 import { PNG } from 'pngjs'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
@@ -61,7 +63,18 @@ function sheet(file, size, keys, cols, draw) {
         const n = Math.max(Math.abs(x - u), Math.abs(y - v), 1)
         for (let k = 0; k <= n; k++) rect(x + ((u - x) * k) / n, y + ((v - y) * k) / n, l, l, c)
       }
+      const painted = []
       draw({ f, row, id, dot, rect, disc, line })
+      if (file === 'weapons/gear') {
+        const offset = row * size
+        const alpha = (x, y) => png.data[(x + (offset + y) * png.width) * 4 + 3]
+        for (let y = 1; y < size - 1; y++)
+          for (let x = 1; x < size - 1; x++) {
+            if (!alpha(x, y) && (alpha(x - 1, y) || alpha(x + 1, y) || alpha(x, y - 1) || alpha(x, y + 1)))
+              painted.push([x, y])
+          }
+        for (const [x, y] of painted) dot(x, y, ink)
+      }
     }
   })
   const path = 'public/assets/sprites/' + file + '.png'
@@ -72,92 +85,7 @@ function sheet(file, size, keys, cols, draw) {
   writeFileSync(path, bytes)
   manifest[file] = { size, keys, cols }
 }
-sheet('characters/party', 24, Object.keys(heroes), 54, ({ f, row: i, rect: r, disc: d, line: l, dot }) => {
-  const face = Math.floor(f / 18),
-    k = f % 18,
-    step = k >= 4 && k < 8 ? [0, 2, 0, -2][k - 4] : 0,
-    action = k >= 8 && k < 12,
-    kneel = k >= 14 ? (k - 13) * 2 : 0
-  const x = 11 + (action ? [0, 1, 2, 0][k - 8] : 0),
-    y = 9 + (step ? 1 : k === 2 || k === 12 ? 1 : 0) + kneel
-  const c = k === 12 ? 'ff9082' : dye[i],
-    hi = tone(c, 46),
-    lo = tone(c, -65),
-    scarf = [red, 'ffc954', '59d5ef', 'ffe670', 'fc7b4b', teal, gold, red, white, red, teal][i]
-  if (k === 17) {
-    r(3, 18, 17, 4, ink)
-    d(16, 17, 5, 4, c)
-    l(3, 17, 11, 18, scarf, 2)
-    return
-  }
-  for (const s of [-1, 1]) {
-    if (i === 3) {
-      l(x + s * 4, y + 8, x + s * 10, y + 3, white, 2)
-      l(x + s * 4, y + 9, x + s * 9, y + 7, white, 2)
-    }
-    r(x + s * 3 - 2, 17 + kneel / 2, 5, 5 - s * step * 0.5, ink)
-    r(x + s * 3 - 1, 18 + kneel / 2, 3, 2, lo)
-  }
-  l(x - 2, y + 4, x - 9, y + 8 + (k % 3), scarf, 2)
-  r(x - 5, y + 3, 11, 7, ink)
-  r(x - 4, y + 4, 9, 5, lo)
-  r(x - 3, y + 5, 6, 3, c)
-  r(x - 4, y + 8, 9, 1, ink)
-  r(x - 1, y + 8, 2, 1, gold)
-  for (const s of [-1, 1]) {
-    r(x + s * 5 - 1, y + 5, 3, 5, ink)
-    r(x + s * 5 - 1, y + 5, 3, 3, c)
-    r(x + s * 5 - 1, y + 5, 3, 1, hi)
-  }
-  d(x, y - 1, 7, 6, ink)
-  d(x, y - 2, 6, 5, c)
-  r(x - 4, y - 6, 7, 2, hi)
-  r(x - 6, y, 13, 3, lo)
-  if (face !== 1) {
-    const u = x + (face === 0 ? 1 : 0)
-    r(u - 5, y - 1, 11, 4, ink)
-    r(u - 3, y, 2, 2, teal)
-    r(u + 2, y, 2, 2, teal)
-    if (i === 0 || i === 7 || i === 10) {
-      r(x - 6, y - 2, 13, 1, gold)
-      r(u, y, 1, 3, c)
-    }
-  } else {
-    r(x - 5, y, 11, 2, c)
-    r(x - 3, y - 2, 7, 2, hi)
-  }
-  r(x - 5, y + 3, 11, 2, scarf)
-  r(x - 3, y + 3, 6, 1, tone(scarf, 40))
-  if (i === 0) {
-    l(x + 1, y - 6, x - 3, y - 9, red, 2)
-    l(x - 3, y - 9, x - 7, y - 6, red, 2)
-  }
-  if (i === 1 || i === 5 || i === 6) {
-    l(x - 6, y - 4, x - 9, y - 7, white, 2)
-    l(x + 5, y - 4, x + 8, y - 7, white, 2)
-    l(x - 3, y - 6, x + 3, y - 6, scarf, 2)
-  }
-  if (i === 2 || i === 9) {
-    for (let j = 0; j < 7; j++) r(x - j - 1, y - 9 + j, 2 * j + 1, 1, lo)
-    r(x - 8, y - 3, 17, 2, c)
-    dot(x, y - 5, gold)
-  }
-  if (i === 3) {
-    r(x - 4, y - 8, 9, 1, gold)
-    r(x - 3, y - 7, 7, 1, white)
-  }
-  if ([4, 8, 10].includes(i))
-    for (const s of [-1, 1]) {
-      l(x + 4 * s, y - 4, x + 6 * s, y - 8, scarf, 2)
-      l(x + 6 * s, y - 8, x + 7 * s, y - 9, hi)
-    }
-  if (i === 7) {
-    r(2, y + 4, 7, 8, ink)
-    r(3, y + 5, 5, 6, c)
-    r(5, y + 6, 1, 4, white)
-  }
-  if (action) l(x + 4, y + 6, 19, y + 4 + (k - 8), gold, 2)
-})
+sheet('characters/party', 24, Object.keys(heroes), 54, (a) => partyArt(a, tone))
 function monster({ row, f, rect: r, disc: d, line: l, dot }, boss) {
   const i = boss ? row : Math.floor(row / 3),
     j = boss ? 1 : row % 3,
@@ -304,79 +232,7 @@ sheet(
   (a) => monster(a, false),
 )
 sheet('bosses/lords', 48, names, 36, (a) => monster(a, true))
-sheet('weapons/gear', 24, Object.keys(arms), 1, ({ id, row: i, rect: r, disc: d, line: l }) => {
-  const w = arms[id],
-    u = w.kind,
-    c =
-      w.price === 0
-        ? 'ffbf65'
-        : id.startsWith('red')
-          ? red
-          : id.startsWith('blue')
-            ? '469df7'
-            : id.startsWith('green')
-              ? '4ad694'
-              : id.startsWith('yellow')
-                ? gold
-                : id.startsWith('purple')
-                  ? '9b65eb'
-                  : dye[(i * 7) % 11]
-  const b = tone(c, -60),
-    h = tone(c, 60),
-    n = i % 4
-  if (u === 'gun' || u === 'beam') {
-    r(3, 8, 16 + n, 7, ink)
-    r(5, 13, 4, 6, b)
-    r(4, 9, 15 + n, 4, c)
-    r(4, 9, 14 + n, 1, h)
-    r(8, 7 - n, 5, 2 + n, metal)
-    r(12 + n, 10, 4, 2, gold)
-    r(17 + n, 9, 2, 5, b)
-  } else if (u === 'bow') {
-    l(3, 3, 4, 20, white)
-    l(3, 3, 14 + n, 10, b, 3)
-    l(3, 20, 14 + n, 11, c, 3)
-    l(3, 3, 14 + n, 10, h)
-    r(3, 11, 18, 1, gold)
-    l(17, 9, 20, 11, gold)
-    l(17, 13, 20, 11, gold)
-  } else if (u === 'hammer') {
-    l(4, 20, 15, 9, b, 3)
-    l(8, 3, 19, 14, ink, 4)
-    l(7, 4, 18, 15, c, 4)
-    l(8, 3, 19, 14, h, 2)
-    d(14, 10, 2 + n, 2, gold)
-  } else if (u === 'fist') {
-    for (let j = 0; j < 4; j++) {
-      r(5 + j * 3, 6 + (j % 2) - n, 3, 10, ink)
-      r(5 + j * 3, 6 + (j % 2) - n, 2, 9, c)
-    }
-    r(5, 11, 13, 6, b)
-    r(6, 17, 11, 3, gold)
-    d(11, 13, 3, 2, h)
-  } else if (u === 'sword') {
-    l(4, 19, 16, 7, ink, 3)
-    l(8, 13, 18, 3, c, 3)
-    l(8, 13, 19, 2, h)
-    l(4, 11, 11, 18, gold, 2)
-    r(3, 18, 3, 3, c)
-    d(8, 14, 1 + (n % 2), 1, white)
-    if (id === 'bone_blade') {
-      l(6, 14, 16, 4, white, 2)
-      d(4, 19, 2, 2, white)
-      r(6, 10, 3, 3, white)
-    }
-  } else {
-    l(3, 19, 15, 7, b, 2)
-    l(4, 19, 16, 7, gold)
-    d(15, 7, 5, 5, b)
-    d(15, 7, 4, 4, c)
-    d(14, 6, 2, 2, h)
-    l(10, 4, 13, 2, gold)
-    l(19, 11, 21, 8, gold)
-    r(6, 15, 3, n + 1, c)
-  }
-})
+sheet('weapons/gear', 24, Object.keys(arms), 1, (a) => weaponArt(a, tone, arms[a.id]))
 const itemIds = [...readFileSync('src/data/items.ts', 'utf8').matchAll(/item\(\s*'([a-z_]+)'/g)].map(
   (m) => m[1],
 )

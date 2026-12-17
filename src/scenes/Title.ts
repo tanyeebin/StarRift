@@ -10,7 +10,7 @@ export class Title extends PixelScene {
   bg!: HTMLCanvasElement
   enter() {
     this.bg = night()
-    ui.innerHTML = `<section class="title"><strong>裂隙旅团</strong><h1>星火回廊</h1><nav>${button('start', '开始旅程', true)}${button('help', '按键说明')}${button('options', '游戏设置')}</nav><small>点击开始，唤醒星港的声音</small></section><span class="version">v0.1.0</span>`
+    ui.innerHTML = `<section class="title"><strong>裂隙旅团</strong><h1>星火回廊</h1><nav>${button('start', '开始旅程', true)}${button('help', '按键说明')}${button('options', '游戏设置')}</nav><small>点击开始，唤醒星港的声音</small></section><span class="version">v0.2.0</span>`
     window.addEventListener(
       'keydown',
       (e) => {
