@@ -1,3 +1,4 @@
+import { cast, detonate } from './surge'
 import { at } from '../core/math'
 import type { Pen } from './pixel'
 import type { Arena, Bullet, Fx } from '../systems/arena'
@@ -154,6 +155,14 @@ export function impact(p: Pen, f: Fx, id: string, u: number) {
     kind = arms[id].kind,
     r = f.r * (0.5 + 0.5 * u),
     hammer = kind === 'hammer'
+  if (f.kind === 'cast') {
+    cast(p, f, id, u, c)
+    return true
+  }
+  if (['meteor_staff', 'stellar_cannon', 'rocket_launcher'].includes(id)) {
+    detonate(p, f, f.r, u, id === 'stellar_cannon' ? '#be83ff' : '#ff983e')
+    return true
+  }
   if (!hammer && !['sword', 'wave', 'fist'].includes(kind)) return false
   const full = id === 'moon_sword' || (hammer && f.kind !== 'arc'),
     width = full ? Math.PI : id === 'katana' ? 1.31 : kind === 'fist' ? 0.78 : 0.96

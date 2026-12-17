@@ -1,3 +1,4 @@
+import { regalia } from './regalia'
 import { defeatDuration } from '../data/balance'
 import { store } from '../systems/save'
 import { bossAura, fragments, wound } from './omen'
@@ -115,6 +116,10 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
   if (e.elite) {
     p.glow(x, y - 4, 23, '#ff9d2d99')
     p.star(x, y - 23, 2, '#ffd452')
+  }
+  if (e.mode === 'captain' && e.hp > 0) {
+    regalia(p, a.theme, e)
+    return
   }
   const jump = (e.mode === 'jump' || e.mode === 'leap') && e.rush > 0
   const u = jump ? -Math.round(Math.sin((e.rush / 0.38) * Math.PI) * 13) : 0

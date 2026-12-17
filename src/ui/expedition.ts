@@ -86,14 +86,14 @@ export function reward(a: Run) {
     shop ? 8 : a.room.tier,
   )
 }
-export function prop(p: Pen, a: Run) {
+export function prop(p: Pen, a: Run, reveal = 0) {
   const r = a.room
   if (r.ground.length) {
     p.star(257, 133, 4)
     p.glow(257, 133, 17, '#ffd672a0')
   }
   if (r.kind === 'boss' && r.cleared) portal(p, 240, 133, a.time)
-  drawVenue(p, r, a.time)
+  drawVenue(p, r, a.time, reveal)
 }
 export function result(a: Run) {
   const name = (id: string) => arms[id].name

@@ -1,3 +1,4 @@
+import { comet, beam } from './surge'
 import { hostileShot } from './omen'
 import { missile, impact, wards } from './effects'
 import { store } from '../systems/save'
@@ -53,6 +54,7 @@ export function drawArena(p: Pen, a: Arena) {
   for (const e of a.fallen) foe(p, a, e)
   for (const z of a.zones)
     if (z.r) {
+      if (z.kind === 'meteor') comet(p, z, z.life)
       if (z.kind === 'hole') p.oval(z.x, z.y, 48, 48, '#1b1138ac')
       for (let j = 0; j < 48; j++) {
         const v = at(z, t + j * 0.131, z.r)
@@ -175,7 +177,7 @@ function drawShots(p: Pen, a: Arena) {
     let u = 1 - f.t / f.life
     if (f.weapon && impact(p, f, f.weapon, u)) continue
     if (f.kind === 'beam') {
-      p.oval(f.x, f.y, f.r, f.r, f.color)
+      beam(p, f, a.time)
       continue
     }
     if (f.kind === 'line') {

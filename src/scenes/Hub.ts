@@ -1,7 +1,10 @@
 import { music, play } from '../systems/audio'
 import { PixelScene } from './PixelScene'
 import { harbor, portal, core, capsule } from '../art/port'
-import { party } from '../art/atlas'
+import { drawArena } from '../art/room'
+import { Arena } from '../systems/arena'
+import { initialize } from '../systems/passives'
+import { buffs } from '../data/rewards'
 import { arms } from '../data/weapons'
 import { ui, button, modal, close, toast, overlay, localize } from '../ui/menu'
 import { board, market, home, backup } from '../ui/hub'
@@ -9,7 +12,7 @@ import { journal } from '../ui/journal'
 import { roster } from '../ui/inventory'
 import { store, buy, reroll, randomSeed, training, fresh, recruit } from '../systems/save'
 import { input } from '../systems/input'
-import { move, dist } from '../core/math'
+import { dist } from '../core/math'
 export class Hub extends PixelScene {
   constructor() {
     super('Hub')
@@ -17,10 +20,15 @@ export class Hub extends PixelScene {
   bg!: HTMLCanvasElement
   io!: ReturnType<typeof input>
   pos = { x: 240, y: 181 }
+  practice!: Arena
+  practiceSeed = 0
+  loadout = ''
   seated = false
   busy = false
   enter() {
     void music('harbor')
+    this.practiceSeed = randomSeed()
+    this.loadout = ''
     this.bg = harbor()
     this.seated = false
     this.busy = false
@@ -30,6 +38,8 @@ export class Hub extends PixelScene {
       this.abort.signal,
       () => !overlay.childElementCount,
       (k) => {
+        if (!overlay.childElementCount && this.practice && ['KeyQ', 'Digit1', 'Digit2'].includes(k))
+          this.practice.select(k === 'KeyQ' ? 1 - this.practice.active : k === 'Digit1' ? 0 : 1)
         if (k === 'Escape' && !store.error) this.click('close')
         if (k === 'KeyE' && !overlay.childElementCount) {
           const target = [
@@ -44,6 +54,8 @@ export class Hub extends PixelScene {
         }
       },
       () => {},
+      () => this.pos,
+      true,
     )
     if (store.error)
       modal(
@@ -122,7 +134,11 @@ export class Hub extends PixelScene {
       )
     if (id === 'go' || id === 'launch' || id === 'contract') {
       const seed =
-        id === 'contract' ? 92 : id === 'go' ? randomSeed() : document.querySelector('input')!.valueAsNumber
+        id === 'contract'
+          ? 92
+          : id === 'go'
+            ? this.practiceSeed
+            : document.querySelector('input')!.valueAsNumber
       if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
         toast('种子无效')
         return
@@ -140,33 +156,60 @@ export class Hub extends PixelScene {
       }
       void play('door')
       this.busy = true
-      this.scene.start('Dungeon', { runId, seed })
+      this.scene.start('Dungeon', { runId, seed, active: this.practice?.active })
     }
   }
   update(t: number, dt: number) {
     const c = this.io.c
     if (this.seated && !overlay.childElementCount && (c.x || c.y)) this.click('seat')
-    if (!overlay.childElementCount && (c.x || c.y))
-      move(this.pos, Math.atan2(c.y, c.x), Math.min(dt * 0.1, 6), [
+    const s = store.data,
+      signature = [s.selectedCharacterId, s.prepWeaponId, s.prepBuffId].join('/')
+    if (signature !== this.loadout) {
+      this.loadout = signature
+      const a = (this.practice = new Arena(this.practiceSeed))
+      initialize(a, s.selectedCharacterId, s.prepWeaponId)
+      if (s.prepBuffId) buffs[s.prepBuffId].apply(a)
+      a.boxes = [
         { x: 220, y: 113, w: 40, h: 21 },
         { x: 85, y: 97, w: 78, h: 42 },
         { x: 89, y: 168, w: 72, h: 22 },
         { x: 321, y: 83, w: 58, h: 53 },
         { x: 318, y: 163, w: 65, h: 34 },
-      ])
+      ]
+      if (s.prepWeaponId && a.p.hero !== 'weapon_master') a.select(1)
+    }
+    const a = this.practice
+    Object.assign(a.p, this.pos)
+    if (!overlay.childElementCount && !this.seated) {
+      a.p.mp = a.p.cap
+      a.step(c, Math.min(0.05, dt / 1000))
+      Object.assign(this.pos, { x: a.p.x, y: a.p.y })
+      for (const cue of a.cues) void play(cue)
+      a.cues.clear()
+      if (a.message) {
+        toast(a.message)
+        a.message = ''
+      }
+    } else {
+      a.cancel()
+      a.p.dash = 0
+    }
+    const label = ui.querySelector('.practice')
+    if (label) {
+      const text = localize(
+        a.equipped.map((w, i) => (a.active === i ? '◆ ' : '◇ ') + arms[w.id].name).join('　'),
+      )
+      if (label.textContent !== text) label.textContent = text
+    }
     this.pen.g.drawImage(this.bg, 0, 0)
     portal(this.pen, 240, 46, t / 1000)
     core(this.pen, t / 1000)
     capsule(this.pen, store.data.selectedCharacterId, t / 1000)
-    party(
-      this.pen,
-      store.data.selectedCharacterId,
-      this.pos.x,
-      this.pos.y,
-      c.x || c.y ? Math.atan2(c.y, c.x) : this.seated ? -1.57 : 0,
-      t / 1000,
-      c.x || c.y ? t / 1000 : 0,
-    )
+    if (this.seated) {
+      a.p.angle = -1.57
+      a.p.walk = 0
+    }
+    drawArena(this.pen, a)
     if (this.seated) {
       this.pen.r(115, 197, 21, 6, '#5a2c34')
       this.pen.r(115, 197, 21, 2, '#ebaa5c')

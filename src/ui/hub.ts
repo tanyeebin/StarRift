@@ -8,7 +8,8 @@ import { clock } from './hud'
 export function home(seated = false) {
   const s = store.data
   drawUI(
-    tag(56, 14, '星港据点') +
+    '<div class="practice"></div>' +
+      tag(56, 14, '星港据点') +
       tag(426, 14, '余款　' + s.metaGold + ' 金') +
       tag(240, 86, button('go', '进入裂隙', true)) +
       tag(124, 151, button('weapon', '工匠商店')) +
@@ -64,7 +65,12 @@ export function market(tab: 'weapon' | 'buff') {
       '</div><div class="cards">' +
       html +
       '</div><div class="row">' +
-      button('roll:' + tab, '共享刷新　' + s.sharedRerolls + ' / 3', false, done || s.sharedRerolls === 0) +
+      button(
+        'roll:' + tab,
+        s.sharedRerolls ? '共享刷新　' + s.sharedRerolls + ' / 3' : '付费刷新 · 1 金',
+        false,
+        done || (!s.sharedRerolls && !s.metaGold),
+      ) +
       button('close', '返回') +
       '</div>',
     78,

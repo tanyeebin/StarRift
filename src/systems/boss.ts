@@ -96,6 +96,10 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
         ring(6, -0.19, 0, 145)
         break
     }
+    if (hard && a.theme >= 6) {
+      for (let j = 0; j < 3; j++)
+        mark(a, e, at(e.target, e.angle + (j * turn) / 3 + e.pattern, 39), 14, 0.62 + j * 0.16)
+    }
     e.sequence = 1.15
     e.cd = combat.bossRecovery[Math.floor(a.theme / 3)]
     return
@@ -105,6 +109,12 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
     e.sequence -= dt
     for (let j = 0; j < 3; j++)
       if (old > 1 - j * 0.32 && e.sequence <= 1 - j * 0.32) {
+        if (hard && e.pattern % 3 === 1) {
+          for (const side of [-1, 1]) fire(e.angle + side * (0.48 - j * 0.18), 120 + j * 12)
+        } else if (e.pattern % 3 === 2 && j === 1) {
+          const theta = dir(e, p)
+          for (let i = -1; i <= 1; i++) fire(theta + i * 0.33, 125)
+        }
         if (cast === 'wind') for (let k = 0; k < 3; k++) fire(e.angle + (k * turn) / 3 + j * 0.24, 158)
         if (cast === 'rotate') fire(e.angle + j * 0.42, 165)
         if (cast === 'ray' && hard) line(a, e, e.angle + 0.24 * (j + 1), 4, 355, 0.46)

@@ -1,3 +1,4 @@
+import { captainAI } from './captains'
 import { dir, dist, move, steer, visible, at } from '../core/math'
 import type { Arena, Enemy } from './arena'
 import { shoot } from './attack'
@@ -36,6 +37,7 @@ export function ai(a: Arena, e: Enemy, dt: number) {
     bossAI(a, e, dt)
     return
   }
+  if (mode === 'captain') return captainAI(a, e, dt)
   if (mode === 'crystal') return
   const strike = () => {
     if (target === a.p) a.hurt(e.damage, e)

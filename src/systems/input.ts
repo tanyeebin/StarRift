@@ -1,15 +1,20 @@
+import { touch } from './touch'
 import { controls } from './arena'
 export function input(
   signal: AbortSignal,
   enabled: () => boolean,
   key: (k: string) => void,
   blur: () => void,
+  origin: () => { x: number; y: number },
+  hub = false,
 ) {
   const c = controls(),
     keys = new Set<string>(),
     el = document.querySelector<HTMLCanvasElement>('#game canvas')!
+  const resetPads = touch(signal, c, key, enabled, origin, hub)
   const clear = () => {
     keys.clear()
+    resetPads()
     c.x = c.y = 0
     c.fire = c.alt = c.tap = c.pulse = c.dash = false
   }
@@ -67,13 +72,14 @@ export function input(
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (enabled()) point(e)
+      if (enabled() && e.pointerType !== 'touch') point(e)
     },
     { signal },
   )
   window.addEventListener(
     'pointerup',
     (e) => {
+      if (e.pointerType === 'touch' && e.target !== el) return
       if (e.button === 0) c.fire = false
       if (e.button === 2) c.alt = false
     },

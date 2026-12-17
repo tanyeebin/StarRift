@@ -382,9 +382,11 @@ export class Arena extends Inventory {
         w.cd = Math.max(0, w.cd - dt)
         w.skill = Math.max(0, w.skill - dt)
       }
-    if (this.locked) {
-      if (!this.freeze)
-        attack(this, c.tap || c.pulse ? { ...c, fire: c.fire || c.tap, alt: c.alt || c.pulse } : c, dt)
+    if (!this.freeze)
+      attack(this, c.tap || c.pulse ? { ...c, fire: c.fire || c.tap, alt: c.alt || c.pulse } : c, dt)
+    if (!this.locked) {
+      if (this.bullets.length) tickBullets(this, dt)
+    } else {
       for (const e of this.enemies)
         if (e.hp > 0 && ailments(this, e, dt)) {
           const speed = e.speed,

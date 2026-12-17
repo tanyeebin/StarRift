@@ -1,24 +1,13 @@
+import { detonate } from './surge'
+import { biomes } from '../data/biomes'
+import { tile } from './weather'
 import { spell } from './omen'
 import { Pen } from './pixel'
 import type { Arena } from '../systems/arena'
 import { at } from '../core/math'
 export function hazards(p: Pen, a: Arena) {
   const t = a.time
-  for (const b of a.terrain) {
-    if (a.theme === 8 && t % 3.5 >= 2.4) continue
-    const color = a.theme === 6 ? '#ff7b34' : a.theme === 7 ? '#89ddff' : '#ebccff'
-    p.r(b.x, b.y, b.w, b.h, color + '73')
-    for (let k = 0; k < 16; k++) {
-      const x = b.x + ((k * 17) % 29),
-        y = b.y + ((k * 13) % 29)
-      if (a.theme === 6) p.r(x, y, 4, 2, Math.sin(t * 6 + k) > 0 ? '#ffdf65' : '#ee4633')
-      if (a.theme === 7) p.line(x, y, x + 3, y - 3, '#bcf4ff')
-      if (a.theme === 8) {
-        const pt = at({ x: b.x + 16, y: b.y + 16 }, t * 6 + k * 0.39, t % 3.5 < 0.5 ? 15 : 4 + k * 0.7)
-        p.r(pt.x, pt.y, 2, 2, color)
-      }
-    }
-  }
+  for (const b of a.terrain) tile(p, a.theme, t, b.x, b.y, b.w, b.h)
   for (const v of a.ice) {
     p.r(v.x, v.y, v.w, v.h, '#94f7ff')
     p.r(v.x + 3, v.y, v.w - 4, v.h, '#508dda')
@@ -43,5 +32,7 @@ export function hazards(p: Pen, a: Arena) {
       if (h.wait > 0) p.star(h.x, h.y, 3, '#ffdb9a')
     }
     spell(p, h, a.theme, t)
+    if (!h.length && h.wait <= 0 && h.wait > -0.18)
+      detonate(p, h, h.r, -h.wait / 0.18, biomes[a.theme].colors[2])
   }
 }

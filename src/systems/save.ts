@@ -138,10 +138,14 @@ export function buy(s: Save, tab: 'weapon' | 'buff', id: string) {
   return true
 }
 export function reroll(s: Save, tab: 'weapon' | 'buff') {
-  if (s.sharedRerolls <= 0 || (tab === 'weapon' ? s.weaponPurchased : s.buffPurchased)) return false
-  const r = new Random(s.hubVisitId).fork(tab + s.sharedRerolls)
+  if ((!s.sharedRerolls && !s.metaGold) || (tab === 'weapon' ? s.weaponPurchased : s.buffPurchased))
+    return false
+  const r = new Random(s.hubVisitId).fork(
+    tab + (s.sharedRerolls || 'paid' + s.metaGold + s.hubStock[tab].join(',')),
+  )
   s.hubStock[tab] = tab === 'weapon' ? marketPool(r) : pool(r, 2, Object.keys(buffs))
-  s.sharedRerolls--
+  if (s.sharedRerolls) s.sharedRerolls--
+  else s.metaGold--
   return true
 }
 export function settle(s: Save, score: Score, gold: number, win: boolean, rank = true) {

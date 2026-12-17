@@ -65,8 +65,8 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
     const e = a.enemies
       .filter((o) => o.hp > 0 && visible(p, o, a.walls, 2))
       .sort((x, y) => dist(p, x) - dist(p, y))[0]
-    if (!e) return
-    angle = dir(p, e)
+    if (!e && !c.fire) return
+    if (e) angle = dir(p, e)
   } else if (d.charge) {
     const limit = charge(w, p.hero)
     if (c.fire) {
@@ -118,15 +118,15 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       return
     case 'hammer': {
       const radius = ['earth_hammer', 'thunder_hammer'].includes(id)
-        ? 54
+        ? 59
         : id === 'bone_god_hammer'
-          ? 38
-          : 24
+          ? 43
+          : 29
       const pt = at(p, angle, 14)
       if (id === 'throw_hammer') {
-        a.effect(p, 'arc', '#e5c190', 26, 0.16, angle, '', id)
+        a.effect(p, 'arc', '#e5c190', 32, 0.16, angle, '', id)
         const target = a.enemies
-          .filter((e) => e.hp > 0 && dist(pt, e) < 18 && visible(p, e, a.walls))
+          .filter((e) => e.hp > 0 && dist(pt, e) < 23 && visible(p, e, a.walls))
           .sort((x, y) => dist(x, pt) - dist(y, pt))[0]
         if (target) hit(target)
       } else if (!solid(pt, a.boxes, 0)) a.blast(pt, radius, damage, w, proc)
@@ -138,7 +138,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
     case 'wave': {
       const wave = id === 'radio',
         moon = id === 'moon_sword'
-      const radius = wave ? 70 : id === 'steel_claw' ? 54 : d.kind === 'fist' ? 18 : 26
+      const radius = wave ? 70 : id === 'steel_claw' ? 59 : d.kind === 'fist' ? 23 : 32
       const half = moon ? Math.PI : ((id === 'katana' ? 75 : d.kind === 'fist' ? 45 : 55) * Math.PI) / 180
       a.effect(
         p,
@@ -179,17 +179,19 @@ function laser(a: Arena, w: Gear, deal: boolean) {
     r = a.buffs.laser_gun ? 7 : 3,
     proc = { heal: 0 },
     seen = new Set<Enemy>()
+  let length = 0
   for (let l = 1; l < 380; l += 2) {
     const pt = at(p, p.angle, l)
     if (solid(pt, a.walls, 0)) break
     if (deal)
       for (const e of a.enemies)
         if (!seen.has(e) && dist(pt, e) <= e.r + r) {
-          a.hit(e, a.power(1), w, true, proc)
+          a.hit(e, a.power(arms[w.id].dmg), w, true, proc)
           seen.add(e)
         }
-    if (l % 6 === 1) a.effect(pt, 'beam', '#5afdf0', r, 0.035, p.angle)
+    length = l
   }
+  a.effect(p, 'beam', r === 7 ? '#c887ff' : '#5afdf0', length, 0.021, p.angle, '', w.id)
 }
 export function tickBullets(a: Arena, dt: number) {
   const live = a.bullets,

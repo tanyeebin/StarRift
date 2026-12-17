@@ -420,13 +420,48 @@ export function counter(p: Pen, t: number) {
     p.r(x - 1, 120, 1, 2, cream)
   }
 }
-export function drawVenue(p: Pen, r: Room, t: number) {
+export function drawVenue(p: Pen, r: Room, t: number, reveal = 0) {
   const k = venue(r)
   if (k < 0) return
   const c = dyes[k]
   if (k === 8) counter(p, t)
-  else if (k >= 5) statue(p, k, !r.opened)
-  else chest(p, k, r.opened)
+  else if (k >= 5) {
+    if (r.opened) {
+      if (k === 5) {
+        for (let j = 0; j < 15; j++) p.r(222 + j, 48, 36 - j * 2, 93, '#fff3ab0c')
+        for (const sign of [-1, 1])
+          for (let j = 0; j < 8; j++) {
+            const x = 240 + sign * (49 - j * 3),
+              y = 71 + j * 7 + Math.sin(t * 3) * 3
+            p.line(240 + sign * 10, 110 + j * 2, x, y, '#ddb775', 5)
+            p.line(241 + sign * 10, 110 + j * 2, x, y, '#fffad4', 3)
+          }
+      } else {
+        const col = k === 6 ? '#ff4055' : '#75faff'
+        for (let i = 0; i < 96; i++) {
+          const a = (i * Math.PI) / 48 + t
+          p.r(240 + 42 * Math.cos(a), 136 + 15 * Math.sin(a), 2, 1, col)
+          if (i % 16 === 0)
+            p.line(
+              240 + 42 * Math.cos(a),
+              136 + 15 * Math.sin(a),
+              240 + 42 * Math.cos(a + 2.094),
+              136 + 15 * Math.sin(a + 2.094),
+              col,
+            )
+        }
+      }
+    }
+    statue(p, k, !r.opened)
+  } else {
+    chest(p, k, r.opened && reveal < 0.46)
+    if (reveal > 0) {
+      const u = 1 - reveal / 0.58
+      p.glow(240, 119, 16 + u * 34, '#ffda6bb0')
+      for (let j = 0; j < 18; j++)
+        p.star(240 + Math.sin(j * 2.4) * u * 33, 120 - u * (10 + ((j * 7) % 40)), j % 3, cream)
+    }
+  }
   for (let i = 0; i < (k === 5 ? 56 : 20); i++) {
     const x = 88 + ((i * 83) % 302) + Math.sin(t + i) * 4,
       y = 215 - ((i * 37 + t * (4 + (i % 6))) % 157)

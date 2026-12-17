@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-test('公会入座、商人跟随、英文设置与存档', async ({ page }) => {
+test('公会入座、商人眼神跟随、英文设置与存档', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
@@ -21,9 +21,12 @@ test('公会入座、商人跟随、英文设置与存档', async ({ page }) => 
   await page.mouse.move(350, 55)
   await page.waitForTimeout(480)
   const y = (await merchant.boundingBox())!.y
+  const pupil = merchant.locator('i b').first()
+  const eyeY = (await pupil.boundingBox())!.y
   await page.mouse.move(750, 650)
   await page.waitForTimeout(480)
-  expect((await merchant.boundingBox())!.y).toBeGreaterThan(y + 100)
+  expect((await merchant.boundingBox())!.y).toBeCloseTo(y, 1)
+  expect((await pupil.boundingBox())!.y).toBeGreaterThan(eyeY)
   await expect(merchant).not.toContainText('Welcome', { timeout: 6500 })
   await page.screenshot({ path: 'artifacts/merchant.png' })
   await click('Back')

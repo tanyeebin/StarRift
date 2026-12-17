@@ -1,3 +1,4 @@
+import { figure } from '../art/figure'
 import { store } from '../systems/save'
 import { english } from './english'
 import { portrait } from '../art/venues'
@@ -48,7 +49,13 @@ export function modal(title: string, content: string, width = 60, venue = -1) {
                   ? 'tank'
                   : 'default'
   const badge = venue < 0 ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
-  const guide = shop ? '<aside class="dealer"><span>欢迎光临！</span>' + badge + '</aside>' : ''
+  const guide = shop
+    ? '<aside class="dealer"><span>欢迎光临！</span><div class="seeker"><img src="' +
+      figure('dealer') +
+      '" alt=""><i><b></b></i><i><b></b></i></div></aside>'
+    : ['spark', 'oracle', 'vault'].includes(theme)
+      ? '<img class="adventurer" src="' + figure(store.data.selectedCharacterId) + '" alt="">'
+      : ''
   ui.inert = true
   overlay.innerHTML = localize(
     `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${shop ? '' : badge}${content}</section></div>`,
@@ -60,8 +67,12 @@ export function modal(title: string, content: string, width = 60, venue = -1) {
     const lines = ['欢迎光临！', '请尽情购买！', '祝你一路顺风。', '想看看我的珍藏吗？']
     overlay.onpointermove = (e) => {
       const box = overlay.getBoundingClientRect()
-      guide.style.top = 18 + 62 * Math.max(0, Math.min(1, (e.clientY - box.top) / box.height)) + '%'
-      guide.style.left = 7 + (4 * (e.clientX - box.left)) / box.width + '%'
+      const face = guide.querySelector('.seeker')!.getBoundingClientRect()
+      const dx = e.clientX - face.left - face.width * 0.52,
+        dy = e.clientY - face.top - face.height * 0.17
+      const len = Math.max(Math.hypot(dx, dy), box.width * 0.05)
+      guide.style.setProperty('--lookX', (dx / len) * 38 + '%')
+      guide.style.setProperty('--lookY', (dy / len) * 27 + '%')
     }
     chatter = window.setInterval(() => {
       if (!guide.isConnected) {

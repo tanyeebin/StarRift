@@ -50,3 +50,30 @@ it('试炼首领死亡动画结束后返回且只发一次奖励', () => {
   expect(a.gold).toBe(gold + 3)
   expect(r.ground).toHaveLength(2)
 })
+
+it('九主题精英房仅一名统领，循环扇射、冲刺及连爆', () => {
+  const names = new Set()
+  for (let i = 0; i < 9; i++) {
+    const a = new Run(4, 'test', fresh())
+    a.choose(a.offers[0])
+    a.floor = 1 + Math.floor(i / 3)
+    a.theme = i
+    a.enter(a.rooms.find((r) => r.kind === 'elite')!.id, 2)
+    const e = a.enemies[0]
+    names.add(e.name)
+    expect(e.mode).toBe('captain')
+    expect(a.enemies.length).toBe(2 + a.floor)
+    a.buffs.rainbow_star = 30
+    let shots = false,
+      dash = false,
+      zones = false
+    for (let j = 0; j < 510; j++) {
+      a.step(controls(), 1 / 60)
+      shots ||= a.bullets.some((b) => b.source === e)
+      dash ||= e.rush > 0
+      zones ||= a.dangers.filter((d) => d.source === e).length >= 3
+    }
+    expect(shots && dash && zones).toBe(true)
+  }
+  expect(names.size).toBe(9)
+})

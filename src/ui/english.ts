@@ -86,6 +86,7 @@ const phrases = `裂隙旅团=Rift Company
 星港工匠=Guild outfitter
 武器=Weapons
 增益=Buffs
+付费刷新=Reroll
 共享刷新=Rerolls left
 欢迎光临=Welcome
 请尽情购买=Shop away

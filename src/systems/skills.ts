@@ -43,7 +43,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
   a.used.add(id)
   a.still = 0
   if (d.duration && !b[id]) b[id] = d.duration
-  a.effect(p, 'burst', '#72fcff', 28, 0.32)
+  a.effect(p, 'cast', '#72fcff', 28, 0.55, p.angle, '', id)
   switch (id) {
     case 'katana': {
       const seen = new Set<Enemy>()
@@ -58,7 +58,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
       break
     }
     case 'burst_hammer':
-      a.blast(at(p, p.angle, 14), 24, a.power(8), w)
+      a.blast(at(p, p.angle, 14), 29, a.power(8), w)
       w.cd = d.cd
       break
     case 'throw_hammer':

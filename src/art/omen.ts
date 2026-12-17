@@ -212,7 +212,7 @@ export function hostileShot(p: Pen, b: Bullet, k: number, t: number) {
 }
 // Extra pixels stay inside the actual telegraph, with its outline drawn separately.
 export function spell(p: Pen, h: Hazard, k: number, t: number) {
-  if (h.wait > 0 || !h.source.boss) return
+  if (h.wait > 0) return
   const c = light[k],
     g = p.g
   g.save()

@@ -1,3 +1,4 @@
+import { weather } from '../art/weather'
 import { drawUI } from '../ui/menu'
 import { venue, venueMap } from '../art/venues'
 import { laboratory, command } from '../ui/lab'
@@ -31,12 +32,14 @@ export class Dungeon extends PixelScene {
   previous = ''
   version = -1
   prompted = ''
+  reveal = 0
   done = false
   enter() {
     const data = this.sys.getData()
     this.acc = 0
     this.previous = ''
     this.prompted = ''
+    this.reveal = 0
     this.done = false
     this.version = -1
     this.run = undefined
@@ -52,6 +55,7 @@ export class Dungeon extends PixelScene {
       this.bg = woodland(this.a.boxes)
     } else {
       this.a = this.run = new Run(data.seed, data.runId, store.data)
+      this.run.select(data.active ?? 0)
       options(this.run)
       window.addEventListener(
         'beforeunload',
@@ -73,6 +77,7 @@ export class Dungeon extends PixelScene {
       () => !this.done && !!this.a.p.hp && !overlay.childElementCount,
       (k) => this.key(k),
       () => this.pause(),
+      () => this.a.p,
     )
   }
   stop() {
@@ -160,8 +165,14 @@ export class Dungeon extends PixelScene {
       else toast('背包已满，请选择其他星火')
     }
     if (cmd === 'pray') {
-      if (a.pray()) close()
-      else toast('无法支付代价')
+      const goddess = a.room.statue === 0
+      if (a.pray()) {
+        close()
+        if (goddess) {
+          modal('女神祝福', '<h3>' + a.message + '</h3>' + button('close', '继续', true), 48, 5)
+          a.message = ''
+        }
+      } else toast('无法支付代价')
     }
     if (cmd === 'use') {
       if (!use(a, +k)) toast('当前无法使用或效果仍在持续')
@@ -208,8 +219,16 @@ export class Dungeon extends PixelScene {
     }
   }
   interact(a: Run) {
+    const first = !a.room.opened
     const action = a.interact()
-    if (action === 'chest') void play('chest')
+    if (action === 'chest') {
+      void play('chest')
+      if (first && !store.data.settings.reduce) {
+        this.stop()
+        this.reveal = 0.58
+        return
+      }
+    }
     if (action) {
       this.stop()
       if (action === 'choice') options(a)
@@ -236,7 +255,7 @@ export class Dungeon extends PixelScene {
   key(k: string) {
     const a = this.a,
       r = this.run
-    if (this.done || !a.p.hp || r?.choice || r?.victory) return
+    if (this.reveal > 0 || this.done || !a.p.hp || r?.choice || r?.victory) return
     if (k === 'Escape') {
       if (overlay.childElementCount) close()
       else this.pause()
@@ -286,7 +305,13 @@ export class Dungeon extends PixelScene {
     const a = this.a,
       g = this.pen.g,
       r = this.run
-    if (!overlay.childElementCount && !this.done) {
+    if (this.reveal > 0 && r && !overlay.childElementCount) {
+      this.reveal = Math.max(0, this.reveal - ms / 1000)
+      if (!this.reveal) {
+        this.stop()
+        reward(r)
+      }
+    } else if (!overlay.childElementCount && !this.done) {
       this.acc += Math.min(0.1, ms / 1000)
       while (this.acc >= 1 / 60) {
         a.step(this.io.c, 1 / 60)
@@ -330,7 +355,10 @@ export class Dungeon extends PixelScene {
     g.save()
     if (!store.data.settings.reduce && a.p.iframe > 0.34 && a.p.iframe <= 0.45)
       g.translate(Math.round(Math.cos(a.time * 120)), Math.round(Math.sin(a.time * 120)))
+    if (!store.data.settings.reduce && a.effects.some((f) => f.weapon === 'meteor_staff' && f.t > 0.17))
+      g.translate(Math.round(Math.sin(a.time * 129) * 2), Math.round(Math.cos(a.time * 102) * 2))
     g.drawImage(this.bg, 0, 0)
+    if (!store.data.settings.reduce) weather(this.pen, a.theme, a.time)
     let extra = ''
     if (r) {
       r.room.edges.forEach((id, i) => {
@@ -344,7 +372,7 @@ export class Dungeon extends PixelScene {
             (danger ? '警告 · ' + labels[kind] : r.rooms[id].visited ? labels[kind] : '未知房间') +
             '</div>'
       })
-      prop(this.pen, r)
+      prop(this.pen, r, this.reveal)
       const room = r.room
       if (!extra && !r.locked) {
         const help = room.ground.length

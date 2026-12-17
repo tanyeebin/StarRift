@@ -69,3 +69,26 @@ it('星盾不重复扣蓝', () => {
   a.hurt(1)
   expect([a.p.hp, a.p.mp]).toEqual([5, 3])
 })
+
+it('激光连续穿透，按 0.25 秒结算，墙后无伤', () => {
+  const { a, c, tick } = make()
+  a.slots[0] = gear('laser_gun')
+  a.enemies = [260, 282, 330].map((x) => Object.assign(mob(0, x, 136, 30), { speed: 0, cd: 9 }))
+  a.boxes = [{ x: 300, y: 100, w: 10, h: 60 }]
+  c.fire = true
+  tick(15)
+  expect(a.enemies.map((e) => e.hp)).toEqual([28, 28, 30])
+  tick(1)
+  expect(a.enemies.map((e) => e.hp)).toEqual([26, 26, 30])
+})
+it('非战斗房允许出手且不发清房奖励', () => {
+  const a = new Arena(4),
+    c = controls()
+  a.slots[0] = gear('wooden_staff')
+  c.tap = true
+  a.step(c, 1 / 60)
+  expect(a.bullets.length).toBe(1)
+  for (let i = 0; i < 120; i++) a.step(c, 1 / 60)
+  expect(a.bullets.length).toBe(0)
+  expect(a.gold).toBe(0)
+})

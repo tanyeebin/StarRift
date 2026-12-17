@@ -21,6 +21,29 @@ export function night() {
     p.r(x, y, 1, 1, rng.pick(['#c6ebff99', '#fff4cbaa', '#77dffe55']))
     if (n(18) == 2) p.star(x, y, 1)
   }
+  // Broken celestial dial above the citadel
+  for (const radius of [53, 56, 71, 72, 78]) {
+    for (let i = 0; i < 720; i++) {
+      const a = (i * Math.PI) / 360
+      if (Math.cos(8 * a) < -0.91 || Math.sin(a) > 0.46) continue
+      const x = 344 + radius * Math.cos(a),
+        y = 81 + radius * Math.sin(a)
+      p.r(x, y, 1, 1, radius === 71 ? '#ffd095' : '#f6d7ac80')
+      if (radius === 56 && i % 10 === 0) p.line(x, y, x + Math.cos(a) * 4, y + Math.sin(a) * 4, '#ffd89299')
+    }
+  }
+  for (let i = 0; i <= 8; i++) {
+    const a = Math.PI + (i * Math.PI) / 8,
+      x = 344 + 71 * Math.cos(a),
+      y = 81 + 71 * Math.sin(a)
+    p.glow(x, y, 12, '#5eeafa77')
+    for (let j = -7; j <= 7; j++) {
+      const w = 3 - Math.floor(Math.abs(j) / 2)
+      p.r(x - w, y + j, w * 2 + 1, 1, '#ffd698')
+      if (w) p.r(x - w + 1, y + j, w * 2 - 1, 1, '#32769d')
+    }
+    p.star(x, y, 1, '#dcffff')
+  }
   p.glow(344, 81, 90, '#7defff80')
   p.oval(344, 81, 44, 44, '#89e6ef')
   p.oval(344, 80, 43, 43, '#fff8cc')
@@ -29,6 +52,13 @@ export function night() {
       y = n(76) - 38
     if (x * x + y * y < 1240) p.oval(344 + x, 81 + y, n(5) + 1, 1 + n(4), '#f4bd9366')
   }
+  for (let j = -37; j <= 33; j++) {
+    const w = 2 + Math.floor(12 * Math.pow(1 - Math.abs(j) / 38, 3))
+    p.r(344 - w, 78 + j, 2 * w + 1, 1, '#f8aa70')
+    p.r(345 - w, 78 + j, 2 * w - 1, 1, '#9e4b79')
+    if (w > 3) p.r(347 - w, 78 + j, 2 * w - 5, 1, '#422752')
+  }
+  p.star(344, 78, 5, '#fcffff')
   for (let i = 0; i < 26; i++) {
     let x = n(520) - 20,
       y = n(80) + 72
@@ -146,6 +176,15 @@ function pine(p: Pen, x: number, y: number, h: number, c: string) {
   }
 }
 export function skyMotion(p: Pen, t: number) {
+  const pulse = Math.sin(t * 2)
+  p.glow(344, 78, 16 + pulse * 5, '#ffdda599')
+  p.star(344, 78, Math.round(4 + pulse), '#fffcea')
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI + ((t * 0.16 + i * 0.46) % Math.PI)
+    p.star(344 + 64 * Math.cos(a), 81 + 64 * Math.sin(a), 1, '#fff3b7')
+  }
+  for (let i = 0; i < 23; i++)
+    p.r(285 + ((i * 13) % 62) + Math.sin(t + i) * 4, 189 + ((i * 11) % 21), 4, 1, '#ffd99f99')
   for (let i = 0; i < 54; i++) {
     const x = (i * 211 + t * 6) % 480,
       y = 267 - ((i * 173 + t * (5 + (i % 8))) % 270)

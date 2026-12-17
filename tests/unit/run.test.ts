@@ -37,7 +37,12 @@ it('大厅共享次数和消费', () => {
   const s = fresh()
   expect(valid(s)).toBe(true)
   expect(reroll(s, 'weapon') && reroll(s, 'buff') && reroll(s, 'weapon')).toBe(true)
-  expect(reroll(s, 'buff')).toBe(false)
+  expect(reroll(s, 'buff')).toBe(true)
+  expect(s.sharedRerolls).toBe(0)
+  expect(s.metaGold).toBe(4)
+  const empty = { ...s, metaGold: 0 }
+  expect(reroll(empty, 'buff')).toBe(false)
+  expect(empty.metaGold).toBe(0)
   expect(buy(s, 'weapon', s.hubStock.weapon[0])).toBe(true)
   expect(buy(s, 'weapon', s.hubStock.weapon[0])).toBe(false)
   expect(valid(s)).toBe(true)

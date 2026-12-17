@@ -1,3 +1,4 @@
+import { captains } from './captains'
 import { combat } from '../data/balance'
 import { difference, type Snapshot } from './statistics'
 import { layout, spawnSites } from '../world/layout'
@@ -84,7 +85,7 @@ export class Run extends Arena {
     if (this.ally) Object.assign(this.ally, entrance(door))
     this.gate = 0.4
     this.delay = 0
-    this.waves = r.kind === 'elite' ? 2 : 1
+    this.waves = 1
     const template = layout(r, this.theme)
     this.boxes = template.boxes
     if (door < 0 && ['shop', 'event', 'chest'].includes(r.kind)) {
@@ -120,9 +121,9 @@ export class Run extends Arena {
     }
     const spawns = rng.shuffle(spawnSites(this.boxes, this.terrain)).filter((v) => dist(v, this.p) > 46)
     const elite = r.kind === 'elite',
-      multi = elite || !!new Random(r.seed).fork('waves').int(2)
+      multi = !elite && !!new Random(r.seed).fork('waves').int(2)
     const total = elite
-      ? [4, 6, 7][this.floor - 1] + new Random(r.seed).fork('count').int(4)
+      ? this.floor + 2
       : 2 + this.floor + new Random(r.seed).fork('count').int(2 + this.floor)
     const count = multi ? Math.floor((total + this.waves) / 2) : total
     this.enemies = spawns.slice(0, count).map((v, i) => {
@@ -134,11 +135,14 @@ export class Run extends Arena {
       e.speed += this.floor * 3
       e.damage = this.floor === 1 ? 1 : (this.floor + Number(type === 2)) * 0.5
       if (!i && elite) {
-        e.max = e.hp = Math.round(e.hp * 170) / 100
-        e.speed *= 1.15
-        e.damage += 0.5
+        e.max = e.hp = 18 + this.floor * 14
+        e.speed = 33 + this.floor * 3
+        e.r = 10
+        e.damage = 1 + this.floor * 0.5
         e.elite = true
-        e.name = '精英·' + name
+        e.mode = 'captain'
+        e.pattern = rng.int(3)
+        e.name = captains[this.theme]
       }
       return e
     })
