@@ -1,0 +1,134 @@
+import { Pen, layer } from './pixel'
+import { Random } from '../core/random'
+export function harbor() {
+  const p = new Pen(layer()),
+    r = new Random(811)
+  p.r(0, 0, 480, 270, '#11122b')
+  for (let i = 0; i < 500; i++) p.r(r.int(480), r.int(270), 1, 1, '#80baf977')
+  for (let j = 0; j < 12; j++)
+    for (let i = 0; i < 22; i++) {
+      const x = 64 + 16 * i,
+        y = 40 + j * 16
+      p.r(x, y, 16, 16, '#392739')
+      p.r(x, y, 15, 15, r.pick(['#79504b', '#764848', '#67404a', '#76484a']))
+      p.r(x, y, 15, 1, '#955d4d')
+      p.r(x + 1, y + 10, r.int(10) + 2, 1, '#623e44')
+    }
+  for (let i = 0; i < 22; i++) {
+    const x = 64 + i * 16
+    p.r(x, 30, 15, 29, '#41263c')
+    p.r(x, 30, 15, 4, '#c28a59')
+    p.r(x, 35, 15, 4, '#815248')
+    p.r(x, 54, 15, 2, '#a36247')
+  }
+  for (const x of [59, 404]) {
+    p.r(x, 33, 16, 201, '#472b3d')
+    p.r(x, 33, 4, 201, '#a16142')
+    for (let y = 35; y < 235; y += 36) {
+      p.r(x - 2, y, 20, 5, '#d79a4f')
+      p.r(x - 2, y + 5, 20, 3, '#684043')
+    }
+  }
+  p.r(198, 60, 84, 171, '#49283e')
+  p.r(201, 60, 78, 171, '#bf664e')
+  p.r(203, 60, 74, 171, '#852f43')
+  p.r(207, 60, 66, 171, '#5b2542')
+  for (let y = 65; y < 224; y += 8) for (const x of [205, 275]) p.star(x, y, 1, '#e2a451')
+  p.oval(240, 131, 51, 31, '#301e39')
+  p.oval(240, 130, 49, 29, '#d18a55')
+  p.oval(240, 130, 47, 28, '#642d46')
+  p.oval(240, 130, 41, 24, '#b76d4d')
+  p.oval(240, 130, 39, 23, '#542c41')
+  for (const x of [98, 162, 318, 382]) {
+    p.r(x - 5, 35, 11, 34, '#251932')
+    p.r(x - 7, 43, 15, 12, '#db7840')
+    p.r(x - 4, 43, 9, 10, '#ffda65')
+    p.r(x - 2, 44, 5, 7, '#fffac1')
+    p.glow(x, 48, 53, '#ff90299a')
+  }
+  for (let x of [93, 324]) {
+    p.r(x, 96, 61, 38, '#2e1c30')
+    p.r(x + 2, 99, 57, 26, '#98583e')
+    for (let i = 0; i < 6; i++) {
+      p.r(x + 1 + i * 10, 92, 9, 25, i % 2 ? '#ffe09c' : '#ba4945')
+      p.r(x + 1 + i * 10, 111, 9, 6, i % 2 ? '#dfa15d' : '#732d41')
+    }
+  }
+  p.r(323, 174, 55, 23, '#332136')
+  p.r(325, 176, 51, 17, '#a46547')
+  for (let i = 0; i < 4; i++) p.r(328 + i * 12, 179, 9, 11 - (i % 3), '#ffd990')
+  // 工匠摊架、衣柜投影、星灯和登船缆索
+  for (const x of [92, 323]) {
+    p.r(x, 112, 63, 26, '#321d37')
+    p.r(x + 3, 114, 57, 23, '#49283d')
+    for (let j = 0; j < 6; j++) {
+      p.r(x + 10 * j, 91, 10, 19, j % 2 ? '#face85' : '#c75045')
+      p.r(x + 10 * j, 108, 10, 5, j % 2 ? '#c28a58' : '#7d3147')
+      p.r(x + 10 * j + 1, 92, 7, 2, '#fff2a787')
+    }
+    for (const side of [x + 1, x + 57]) {
+      p.r(side, 101, 4, 37, '#714037')
+      p.r(side, 101, 1, 37, '#e19053')
+      p.r(side - 1, 96, 6, 5, '#ffcb73')
+    }
+    p.r(x, 130, 62, 8, '#844130')
+    p.r(x, 129, 62, 3, '#ffc174')
+    p.r(x + 3, 134, 54, 2, '#562c35')
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = 100 + i * 12
+    p.r(x, 120, 5, 8, ['#83c7ee', '#88f899', '#ed5774', '#ffd554'][i])
+    p.r(x + 1, 117, 3, 3, '#ffd081')
+    p.r(x, 122, 2, 3, '#fff3cb')
+  }
+  for (const x of [335, 352, 369]) {
+    p.r(x - 3, 116, 9, 13, '#26213d')
+    p.r(x - 5, 117, 13, 7, x === 352 ? '#fdb964' : '#74b8d7')
+    p.r(x - 2, 114, 7, 5, '#2d2c47')
+    p.r(x, 124, 2, 4, '#d78a43')
+  }
+  for (const x of [88, 391])
+    for (const y of [83, 167, 208]) {
+      p.r(x - 6, y - 7, 12, 15, '#5e3236')
+      p.r(x - 7, y - 5, 14, 4, '#cc8c53')
+      p.oval(x, y - 11, 9, 6, '#276048')
+      p.oval(x - 3, y - 15, 6, 4, '#568953')
+      p.star(x + 2, y - 14, 1)
+    }
+  for (const x of [74, 405]) {
+    const s = x < 240 ? -1 : 1
+    for (let i = 0; i < 68; i++) {
+      const y = 55 + i * 2
+      p.r(x + s * (i % 15 < 7 ? i % 15 : 14 - (i % 15)), y, 3, 2, '#976146')
+    }
+    for (let k = 0; k < 45; k++) {
+      const u = x + s * (13 + r.int(52)),
+        y = r.int(227)
+      p.r(u, y, 2, 1, '#fff8b2')
+      if (k % 8 === 1) p.glow(u, y, 9, '#ffac43a0')
+    }
+  }
+  return p.g.canvas
+}
+export function portal(p: Pen, x: number, y: number, t: number) {
+  for (let i = 0; i < 5; i++)
+    p.oval(x, y, 24 - 2 * i, 30 - 2 * i, ['#231b38', '#a86c51', '#ffd777', '#2e4061', '#3bdacb'][i])
+  p.oval(x, y, 14, 20, '#192854')
+  p.glow(x, y, 45, '#50faff88')
+  for (let i = 0; i < 15; i++)
+    p.star(x + Math.sin(i + t) * 12, y + Math.cos(i + t) * 17, i % 4 ? 0 : 1, '#adfff1')
+  p.star(x, y, 4, '#fffed3')
+}
+export function core(p: Pen, t: number) {
+  const y = 121 + Math.round(2 * Math.sin(t * 3))
+  p.oval(240, 131, 18, 8, '#30162d')
+  p.oval(240, 128, 17, 7, '#ebb061')
+  p.oval(240, 127, 14, 6, '#42263e')
+  for (let j = -14; j <= 14; j++) {
+    const w = 8 - Math.floor(Math.abs(j) * 0.56)
+    p.r(240 - w, y + j, w * 2, 1, '#36cdd0')
+    p.r(240 - w, y + j, w, 1, j < 0 ? '#c4fff6' : '#6efee4')
+  }
+  p.glow(240, y, 37, '#79fff988')
+  p.star(240, y - 5, 2)
+}

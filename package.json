@@ -1,0 +1,31 @@
+{
+  "name": "star-rift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node assets/source/atlas.mjs && node assets/source/music.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "preview": "vite preview --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "validate:data": "vitest run tests/unit",
+    "balance": "node scripts/balance.mjs",
+    "audit:dist": "node scripts/audit.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,408 @@
+import { laboratory, command } from '../ui/lab'
+import { music, play } from '../systems/audio'
+import { configure } from '../ui/settings'
+import { PixelScene } from './PixelScene'
+import { gear } from '../data/weapons'
+import { Arena, mob } from '../systems/arena'
+import { Run } from '../systems/run'
+import { store, training, settle } from '../systems/save'
+import { input } from '../systems/input'
+import { hud, num } from '../ui/hud'
+import { ui, overlay, close, button, modal, help, toast } from '../ui/menu'
+import { mapView, options, reward, prop, result } from '../ui/expedition'
+import { woodland, drawArena, door } from '../art/room'
+import { labels, exits } from '../world/map'
+import { dist } from '../core/math'
+import { use } from '../data/items'
+import { itemName } from '../data/loot'
+import { pack, confirmFusion } from '../ui/inventory'
+import { arms } from '../data/weapons'
+export class Dungeon extends PixelScene {
+  constructor() {
+    super('Dungeon')
+  }
+  a!: Arena
+  run?: Run
+  bg!: HTMLCanvasElement
+  io!: ReturnType<typeof input>
+  acc = 0
+  previous = ''
+  version = -1
+  prompted = ''
+  done = false
+  enter() {
+    const data = this.sys.getData()
+    this.acc = 0
+    this.previous = ''
+    this.prompted = ''
+    this.done = false
+    this.version = -1
+    this.run = undefined
+    if (import.meta.env.DEV && training && data.weapon) {
+      const a = (this.a = new Arena(72))
+      a.slots[1] = gear(data.weapon)
+      a.active = 1
+      a.p.shield = 2
+      a.p.mp = 4
+      a.p.y = 184
+      a.enemies = [mob(0, 192, 88), mob(1, 248, 74), mob(2, 350, 128)]
+      a.locked = true
+      this.bg = woodland(this.a.boxes)
+    } else {
+      this.a = this.run = new Run(data.seed, data.runId, store.data)
+      options(this.run)
+      window.addEventListener(
+        'beforeunload',
+        (e) => {
+          if (!this.done) {
+            e.preventDefault()
+            e.returnValue = true
+          }
+        },
+        { signal: this.abort.signal },
+      )
+      if (import.meta.env.DEV && training) {
+        Object.assign(window, { riftLab: this.run })
+        this.abort.signal.addEventListener('abort', () => Reflect.deleteProperty(window, 'riftLab'))
+      }
+    }
+    this.io = input(
+      this.abort.signal,
+      () => !this.done && !!this.a.p.hp && !overlay.childElementCount,
+      (k) => this.key(k),
+      () => this.pause(),
+    )
+  }
+  stop() {
+    this.io.clear()
+    this.a.cancel()
+  }
+  pause() {
+    this.stop()
+    modal(
+      '暂停',
+      help +
+        '<div class="row">' +
+        button('continue', '继续战斗', true) +
+        button('options', '游戏设置') +
+        (!import.meta.env.DEV || this.run
+          ? button('quit', '放弃本局') + button('return', '返回标题')
+          : button('back', '结束演练')) +
+        '</div>',
+    )
+  }
+  finish() {
+    const a = this.run!
+    this.stop()
+    if (this.done) return
+    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training))) {
+      modal('结算未写入', (store.error || '记录不一致') + button('retry', '重试'))
+      return
+    }
+    this.done = true
+    toast('')
+    void music(a.victory ? 'win' : 'loss')
+    modal(
+      a.victory ? '星核复燃　·　胜利' : '旅程结束',
+      result(a) +
+        '<div class="row">' +
+        button('copy', '复制种子') +
+        button('back', '回到星港', true) +
+        '</div>',
+    )
+  }
+  click(id: string) {
+    if (configure(id, true)) return
+    if (id === 'pause') {
+      this.pause()
+      return
+    }
+    if (id === 'back' && (this.done || !this.run)) this.scene.start('Hub')
+    if (id === 'continue' || id === 'close') close()
+    const a = this.run
+    if (!a) return
+    const [cmd, k, i, product] = id.split(':')
+    if (id === 'retry') this.finish()
+    if (id === 'copy') {
+      if (navigator.clipboard)
+        navigator.clipboard
+          .writeText(String(a.seed))
+          .then(() => toast('已复制'))
+          .catch(() => toast('种子 ' + a.seed))
+      else toast('种子 ' + a.seed)
+    }
+    if (this.done) return
+    if (import.meta.env.DEV && training && id.startsWith('lab-')) {
+      this.run = this.a = command(a, id)
+      this.version = -1
+      this.prompted = ''
+      Object.assign(window, { riftLab: this.run })
+      return
+    }
+    if (id === 'return')
+      modal('放弃本局并返回标题？', button('title', '确认离开') + button('pause', '取消'))
+    if (id === 'title') {
+      this.finish()
+      if (this.done) this.scene.start('Title')
+    }
+    if (id === 'quit')
+      modal(
+        '确认放弃？',
+        '<p>按失败结算，仅带回一半余额。其他本局物品将消失。</p>' +
+          button('abandon', '确认放弃') +
+          button('continue', '取消'),
+      )
+    if (id === 'abandon') this.finish()
+    if (cmd === 'choose') {
+      if (a.choose(k)) close()
+      else toast('背包已满，请选择其他星火')
+    }
+    if (cmd === 'pray') {
+      if (a.pray()) close()
+      else toast('无法支付代价')
+    }
+    if (cmd === 'use') {
+      if (!use(a, +k)) toast('当前无法使用或效果仍在持续')
+      else void play('drink')
+      pack(a, +k)
+    }
+    if (cmd === 'cell') pack(a, +k)
+    if (cmd === 'equip') {
+      a.equip(+k, +i)
+      pack(a)
+    }
+    if (cmd === 'drop') {
+      a.drop(+k)
+      pack(a)
+    }
+    if (cmd === 'ask') confirmFusion(a, +k, +i, product)
+    if (cmd === 'fuse' && a.fuse(+k, +i, product)) {
+      a.effect(a.p, 'burst', '#ffd674', 32, 1)
+      void play('fuse')
+      this.prompted = ''
+      toast('融合成功　' + arms[product].name)
+      close()
+    }
+    if (cmd === 'take' || cmd === 'ground') {
+      const target = i === undefined ? -1 : +i
+      if (cmd === 'take' ? a.take(k, target) : a.pickup(+k, target)) {
+        close()
+        this.prompted = ''
+        void play('coin')
+        toast('已收入行囊')
+      } else if (target < 0)
+        modal(
+          '行囊已满',
+          '<p>选择要交换到房心的装备，或取消</p><div class="row">' +
+            a.all.map((w, j) => (w ? button(cmd + ':' + k + ':' + j, itemName(w)) : '')).join('') +
+            button('close', '取消') +
+            '</div>',
+        )
+      else toast('无法交易')
+    }
+    if (cmd === 'object') {
+      close()
+      this.interact(a)
+    }
+  }
+  interact(a: Run) {
+    const action = a.interact()
+    if (action === 'chest') void play('chest')
+    if (action) {
+      this.stop()
+      if (action === 'choice') options(a)
+      else if (action === 'statue') {
+        const r = a.room
+        modal(
+          ['女神雕像', '邪神雕像', '英雄雕像'][r.statue],
+          '<p>' +
+            [
+              '祈祷获得一项随机星火',
+              '支付 ' + r.cost + ' 点' + (r.blood ? '生命（至少保留 0.1）' : '法术') + '，换取一件随机物品',
+              '进入五房试炼，依次击败三组精英和首领。死亡将结束本局。胜利额外获得武器和传说道具。',
+            ][r.statue] +
+            '</p><div class="row">' +
+            button('pray', ['祈祷', '确认献祭', '接受试炼'][r.statue], true) +
+            button('close', '拒绝') +
+            '</div>',
+        )
+      } else reward(a)
+    }
+  }
+  key(k: string) {
+    const a = this.a,
+      r = this.run
+    if (this.done || !a.p.hp || r?.choice) return
+    if (k === 'Escape') {
+      if (overlay.childElementCount) close()
+      else this.pause()
+      return
+    }
+    if (overlay.childElementCount) {
+      if (
+        (k === 'KeyM' && overlay.querySelector('.map')) ||
+        (['KeyB', 'Tab'].includes(k) && overlay.querySelector('.pockets'))
+      )
+        close()
+      return
+    }
+    if (import.meta.env.DEV && training && r && k === 'F2') {
+      this.stop()
+      laboratory(r)
+      return
+    }
+    if (['Digit1', 'Digit2', 'KeyQ'].includes(k)) {
+      a.select(k === 'KeyQ' ? 1 - a.active : k === 'Digit1' ? 0 : 1)
+      this.io.release()
+    }
+    if (!r) return
+    if (k === 'KeyM') {
+      this.stop()
+      modal('第 ' + r.floor + ' 层　·　' + r.themes.at(-1), mapView(r) + button('close', '返回'))
+    }
+    if (k === 'KeyB' || k === 'Tab') {
+      this.stop()
+      pack(r)
+    }
+    if (k === 'KeyE') {
+      if (r.near && r.room.ground.length) {
+        this.stop()
+        modal(
+          '地面物品',
+          '<div class="row">' +
+            r.room.ground.map((v, i) => button('ground:' + i, itemName(v))).join('') +
+            (r.facility ? button('object', '操作房间设施') : '') +
+            button('close', '返回') +
+            '</div>',
+        )
+      } else this.interact(r)
+    }
+  }
+  update(_: number, ms: number) {
+    const a = this.a,
+      g = this.pen.g,
+      r = this.run
+    if (!overlay.childElementCount && !this.done) {
+      this.acc += Math.min(0.1, ms / 1000)
+      while (this.acc >= 1 / 60) {
+        a.step(this.io.c, 1 / 60)
+        this.acc -= 1 / 60
+      }
+      if (!a.p.hp) a.death = Math.min(0.33, a.death + ms / 1000)
+      if (!this.done) void music(r?.room.kind === 'boss' && r.locked ? 'boss' : 'layer' + (r?.floor || 1))
+      for (const sound of a.cues) void play(sound)
+      a.cues.clear()
+      if (a.message) {
+        toast(a.message)
+        a.message = ''
+      }
+      if (r && (a.death >= 0.33 || r.victory)) this.finish()
+      else if (r && a.p.hp && !r.locked) {
+        const v = r.pairs()[0]
+        if (v && this.prompted !== v.id) {
+          this.prompted = v.id
+          this.stop()
+          confirmFusion(r, v.i, v.j, v.id)
+        }
+      }
+      if (import.meta.env.DEV && !r) {
+        if (a.death >= 0.33) {
+          this.stop()
+          modal('演练失败', '<p>击败 ' + a.kills + ' 名敌人</p>' + button('back', '回到星港'))
+        }
+        if (!a.locked && a.p.y <= 56 && Math.abs(a.p.x - 240) < 18) this.scene.start('Hub')
+      }
+    }
+    if (r && !r.floor) {
+      this.pen.r(0, 0, 480, 270, '#192741')
+      return
+    }
+    if (r && this.version !== r.version) {
+      this.version = r.version
+      void play('door')
+      if (!r.trials) toast('')
+      this.bg = woodland(r.boxes, r.room.seed, r.theme)
+    }
+    g.save()
+    if (!store.data.settings.reduce && a.p.iframe > 0.34 && a.p.iframe <= 0.45)
+      g.translate(Math.round(Math.cos(a.time * 120)), Math.round(Math.sin(a.time * 120)))
+    g.drawImage(this.bg, 0, 0)
+    let extra = ''
+    if (r) {
+      r.room.edges.forEach((id, i) => {
+        if (id < 0) return
+        const kind = r.rooms[id].kind,
+          danger = ['elite', 'boss'].includes(kind)
+        door(this.pen, i, r.locked, danger)
+        if (!r.locked && dist(r.p, exits[i]) < 39)
+          extra =
+            '<div class="hint">前往　' +
+            (danger ? '警告 · ' + labels[kind] : r.rooms[id].visited ? labels[kind] : '未知房间') +
+            '</div>'
+      })
+      prop(this.pen, r)
+      const room = r.room
+      if (!extra && !r.locked) {
+        const help = room.ground.length
+          ? '房心物品'
+          : room.kind === 'start'
+            ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
+            : room.kind === 'boss'
+              ? '层间裂隙'
+              : room.kind === 'shop'
+                ? '地下商店'
+                : room.kind === 'event' && !room.opened
+                  ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
+                  : room.kind === 'chest' && room.loot.length
+                    ? '宝箱'
+                    : ''
+        if (help)
+          extra =
+            '<div class="hint">' +
+            (r.near && (room.kind !== 'start' || room.ground.length) ? 'E　' : '') +
+            help +
+            '</div>'
+      }
+      extra += mapView(r, true)
+      if (r.locked && r.pairs().length) extra += '<div class="hint">可融合 · 清场后确认</div>'
+      const boss = r.enemies.find((e) => e.boss)
+      if (boss)
+        extra +=
+          '<div class="boss">' +
+          boss.name +
+          '　阶段 ' +
+          boss.phase +
+          '　' +
+          num(boss.hp) +
+          ' / ' +
+          boss.max +
+          '<i style="width:' +
+          (100 * boss.hp) / boss.max +
+          '%"></i></div>'
+    } else if (import.meta.env.DEV) {
+      door(this.pen, 0, a.locked)
+      if (!a.locked) extra = '<div class="hint">林地肃清　·　从北门返回星港</div>'
+    }
+    drawArena(this.pen, a)
+    g.restore()
+    if (r && r.gate > 0.25) this.pen.r(0, 0, 480, 270, 'rgba(5,12,26,' + (r.gate - 0.25) / 0.15 + ')')
+    const h =
+      hud(
+        a,
+        r
+          ? '第 ' +
+              r.floor +
+              ' 层 · ' +
+              r.themes.at(-1) +
+              (r.trial ? ' · 试炼' : '') +
+              ' / ' +
+              labels[r.room.kind] +
+              (['fight', 'elite', 'boss'].includes(r.room.kind) && r.room.cleared ? ' · 已清' : '')
+          : undefined,
+      ) + extra
+    if (h !== this.previous) {
+      ui.innerHTML = h
+      this.previous = h
+    }
+  }
+}

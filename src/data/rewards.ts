@@ -1,0 +1,99 @@
+import { draw, instance, weighted } from './loot'
+import { Random } from '../core/random'
+import { arms } from './weapons'
+import type { Arena } from '../systems/arena'
+export const buffs: Record<string, { name: string; price: number; apply: (a: Arena) => void }> = {}
+for (const i of [1, 2, 3]) {
+  buffs['hp' + i] = {
+    name: '生命上限 +' + (i + 1),
+    price: i,
+    apply: (a) => {
+      a.p.max += i + 1
+      a.heal(i + 1)
+    },
+  }
+  buffs['mp' + i] = {
+    name: '法术上限 +' + i,
+    price: i,
+    apply: (a) => {
+      a.p.cap += i
+      a.heal(0, i)
+    },
+  }
+  buffs['atk' + i] = {
+    name: '主伤害 +' + i,
+    price: i,
+    apply: (a) => {
+      a.p.atk += i
+    },
+  }
+  if (i < 3) buffs['shield' + i] = { name: '初始护盾 +' + (i + 2), price: i, apply: (a) => a.shield(i + 2) }
+}
+buffs.def3 = {
+  name: '敌伤 -1',
+  price: 3,
+  apply: (a) => {
+    a.p.def++
+  },
+}
+export function pool(r: Random, count: number, ids = Object.keys(arms).filter((id) => arms[id].price > 0)) {
+  return r.shuffle(ids).slice(0, count)
+}
+export function cards(seed: number, floor: number, a: Arena) {
+  const r = new Random(seed).fork('choice' + floor)
+  const level = () => 1 + weighted(r, [60, 30, 10])
+  const growth = r.pick(
+    ['life' + level(), 'mana' + level(), 'attack', 'speed', 'rapid'].filter((id) => useful(a, id)),
+  )
+  const resource = r.pick(
+    ['armor' + level(), 'coins' + (1 + r.int(2)), 'recover'].filter((id) => useful(a, id)),
+  )
+  return r.shuffle([growth, resource, 'gift' + r.int(3)])
+}
+export const upgrades: Record<string, { name: string; apply: (a: Arena, r: Random) => boolean }> = {}
+function up(id: string, name: string, change: (a: Arena) => void) {
+  upgrades[id] = {
+    name,
+    apply: (a) => {
+      change(a)
+      return true
+    },
+  }
+}
+for (const i of [1, 2, 3]) {
+  up('life' + i, '生命上限 +' + i, (a) => {
+    a.p.max += i
+    a.heal(i)
+  })
+  up('mana' + i, '法术上限 +' + i, (a) => {
+    a.p.cap += i
+    a.heal(0, i)
+  })
+  up('armor' + i, '护盾 +' + (i + 1), (a) => a.shield(i + 1))
+  if (i < 3)
+    up('coins' + i, '局内金币 +' + i, (a) => {
+      a.gold += i
+    })
+}
+up('attack', '主伤 +1', (a) => {
+  a.p.atk++
+})
+up('speed', '移动速度 +5%', (a) => {
+  a.haste = Math.min(0.15, a.haste + 0.05)
+})
+up('rapid', '攻击间隔 ×0.9', (a) => {
+  a.p.rate = Math.max(0.75, a.p.rate * 0.9)
+})
+up('recover', '回复 2 生命和 1 法术', (a) => a.heal(2, 1))
+for (const [i, name] of ['普通道具', '珍贵道具', '2 金武器'].entries())
+  upgrades['gift' + i] = { name: '随机' + name, apply: (a, r) => a.insert(instance(draw(r, [3, 4, 1][i]))) }
+export function useful(a: Arena, id: string) {
+  if (id === 'speed') return a.haste < 0.15
+  if (id === 'rapid') return a.p.rate > 0.75
+  if (id === 'recover') return a.p.hp < a.p.max || a.p.mp < a.p.cap
+  if (id.startsWith('armor')) return a.p.shield + a.earth < a.p.max * 3 + 10
+  return true
+}
+export function grant(a: Arena, seed: number, id: string) {
+  return upgrades[id].apply(a, new Random(seed).fork('reward' + id))
+}

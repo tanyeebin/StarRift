@@ -1,0 +1,16 @@
+node_modules/
+.npm-cache/
+test-results/
+playwright-report/
+artifacts/
+docs/
+AGENTS.md
+CODEX_PROMPTS.md
+START_HERE.md
+游戏开发计划书.md
+release/
+*.log
+*.zip
+.env*
+.vscode/
+.idea/

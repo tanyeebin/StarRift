@@ -1,0 +1,230 @@
+import { type Point, at, dir, dist, visible, solid, move, clamp } from '../core/math'
+import { arms, auto, charge, type Gear } from '../data/weapons'
+import type { Arena, Controls, Enemy } from './arena'
+import { special } from './skills'
+export function shoot(
+  a: Arena,
+  from: Point,
+  angle: number,
+  speed: number,
+  damage: number,
+  gun?: Gear,
+  source?: Enemy,
+  aux = false,
+  proc = { heal: 0 },
+) {
+  if (a.bullets.length >= 300) {
+    const pending = a.bullets.findIndex((b) => b.life < 0.1 || (!b.source && !b.aux))
+    if (pending < 0) a.message = '弹幕已达上限'
+    else a.releaseShot(a.bullets.splice(pending, 1)[0])
+    if (a.bullets.length >= 300) return
+  }
+  const shot = a.spareShots.pop() ?? { hits: new Set<Enemy>() }
+  a.bullets.push(
+    Object.assign(shot, {
+      x: from.x,
+      y: from.y,
+      dir: angle,
+      speed,
+      damage,
+      gun,
+      source,
+      life: 4,
+      aux,
+      proc,
+    }),
+  )
+}
+export function attack(a: Arena, c: Controls, dt: number) {
+  const active = a.slots[a.active]
+  if (active) special(a, active, c, dt)
+  for (const w of a.equipped) {
+    if (a.p.hero !== 'weapon_master' && w !== active) continue
+    primary(a, w, c, dt)
+  }
+}
+function primary(a: Arena, w: Gear, c: Controls, dt: number) {
+  const p = a.p,
+    id = w.id,
+    d = arms[id],
+    automatic = auto(id)
+  if (w.away || (w.alt && id === 'burst_hammer')) return
+  if (id === 'gatling') {
+    w.heat = clamp(w.heat + dt * (c.fire && w.cd <= d.cd ? 1 : -1), 0, 5)
+    if (w.heat >= 5 - 1e-7) {
+      w.cd = 1.5
+      w.heat = 0
+      a.message = '过热　·　冷却 1.5 秒'
+      return
+    }
+  }
+  if (id === 'laser_gun' && c.fire) laser(a, w, w.cd <= 1e-7)
+  if (w.cd > 1e-7) return
+  let angle = p.angle
+  if (automatic) {
+    const e = a.enemies
+      .filter((o) => o.hp > 0 && visible(p, o, a.walls, 2))
+      .sort((x, y) => dist(p, x) - dist(p, y))[0]
+    if (!e) return
+    angle = dir(p, e)
+  } else if (d.charge) {
+    const limit = charge(w, p.hero)
+    if (c.fire) {
+      w.held = Math.min(limit, w.held + dt)
+      return
+    }
+    if (w.held + 1e-7 < (d.dmg === d.max ? limit : 0.1)) {
+      w.held = 0
+      return
+    }
+  } else if (!c.fire) return
+  let base = d.dmg + ((d.max - d.dmg) * w.held) / charge(w, p.hero)
+  if (id === 'authority_staff' && a.authorityUsed) base = 8
+  if (id === 'bone_god_hammer' && a.bone) {
+    base = 40
+    a.bone = false
+  }
+  const damage = a.power(base),
+    proc = { heal: 0 }
+  w.held = 0
+  w.cd = (id === 'mighty_gauntlet' && a.buffs[id] ? 0.6 : d.cd) * p.rate * (a.buffs.dragon_slayer ? 0.5 : 1)
+  a.cues.add(['gun', 'sword', 'hammer', 'bow'].includes(d.kind) ? d.kind : 'magic')
+  p.swing = 0.15
+  a.still = 0
+  a.used.add(w.id)
+  a.stats.attack(id)
+  const origin = { x: p.x, y: p.y }
+  const hit = (e: Enemy, v = damage) => a.hit(e, v, w, true, proc)
+  switch (d.kind) {
+    case 'beam':
+      return
+    case 'global':
+      for (const e of a.enemies)
+        if (e.hp > 0) {
+          a.effect(e, 'burst', '#d29cff', 14)
+          hit(e)
+        }
+      return
+    case 'meteor':
+      a.zones.push({
+        x: clamp(c.aim.x, 80, 400),
+        y: clamp(c.aim.y, 48, 224),
+        kind: 'meteor',
+        life: 0.4,
+        r: 54,
+        damage,
+        gun: w,
+      })
+      return
+    case 'hammer': {
+      const radius = ['earth_hammer', 'thunder_hammer'].includes(id)
+        ? 54
+        : id === 'bone_god_hammer'
+          ? 38
+          : 24
+      const pt = at(p, angle, 14)
+      if (id === 'throw_hammer') {
+        a.effect(p, 'arc', '#e5c190', 26, 0.16, angle)
+        const target = a.enemies
+          .filter((e) => e.hp > 0 && dist(pt, e) < 18 && visible(p, e, a.walls))
+          .sort((x, y) => dist(x, pt) - dist(y, pt))[0]
+        if (target) hit(target)
+      } else if (!solid(pt, a.boxes, 0)) a.blast(pt, radius, damage, w, proc)
+      else a.blast(origin, radius, damage, w, proc)
+      return
+    }
+    case 'sword':
+    case 'fist':
+    case 'wave': {
+      const wave = id === 'radio',
+        moon = id === 'moon_sword'
+      const radius = wave ? 70 : id === 'steel_claw' ? 54 : d.kind === 'fist' ? 18 : 26
+      const half = moon ? Math.PI : ((id === 'katana' ? 75 : d.kind === 'fist' ? 45 : 55) * Math.PI) / 180
+      a.effect(p, moon ? 'burst' : 'arc', id === 'red_blade' ? '#ff5766' : '#fff2af', radius, 0.16, angle)
+      if (moon) a.buffs.moon_sword = 0.16
+      for (const e of a.enemies)
+        if (
+          dist(p, e) <= radius + (wave ? 0 : e.r) &&
+          Math.cos(dir(p, e) - angle) >= Math.cos(half) &&
+          visible(p, e, a.walls)
+        )
+          hit(e, wave ? damage - (3 * dist(p, e)) / 70 : damage)
+      if (id === 'divine_blade') shoot(a, p, angle, 320, 5, w, undefined, true)
+      if (wave) move(p, angle, -6, a.walls)
+      return
+    }
+    default: {
+      if (['black_pistol', 'dark_gun'].includes(id) && a.rng.next() < 0.15)
+        angle += ((a.rng.int(2) ? 1 : -1) * (8 + a.rng.next() * 10) * Math.PI) / 180
+      const offsets = id === 'fire_staff' ? [-12, 0, 12] : id === 'law_bow' ? [0, 0] : [0]
+      offsets.forEach((v, i) => {
+        const start = id === 'law_bow' ? at(p, angle + Math.PI / 2, i ? 2 : -2) : p
+        shoot(a, start, angle + (v * Math.PI) / 180, d.speed, damage, w, undefined, false, proc)
+      })
+      if (id === 'rocket_launcher') move(p, angle, -8, a.walls)
+    }
+  }
+}
+function laser(a: Arena, w: Gear, deal: boolean) {
+  const p = a.p,
+    r = a.buffs.laser_gun ? 7 : 3,
+    proc = { heal: 0 },
+    seen = new Set<Enemy>()
+  for (let l = 1; l < 380; l += 2) {
+    const pt = at(p, p.angle, l)
+    if (solid(pt, a.walls, 0)) break
+    if (deal)
+      for (const e of a.enemies)
+        if (!seen.has(e) && dist(pt, e) <= e.r + r) {
+          a.hit(e, a.power(1), w, true, proc)
+          seen.add(e)
+        }
+    if (l % 6 === 1) a.effect(pt, 'beam', '#5afdf0', r, 0.035, p.angle)
+  }
+}
+export function tickBullets(a: Arena, dt: number) {
+  const live = a.bullets,
+    revives = a.revives
+  const advance = (b: (typeof live)[number]) => {
+    if ((b.life -= dt) <= 0) return false
+    const n = Math.ceil((b.speed * dt) / 2),
+      id = b.gun?.id,
+      boom = id === 'rocket_launcher' || id === 'stellar_cannon'
+    for (let i = 0; i < n; i++) {
+      Object.assign(b, at(b, b.dir, (b.speed * dt) / n))
+      const wall =
+        solid(b, a.boxes, 2) ||
+        a.ice.some((v) => b.x >= v.x && b.x <= v.x + v.w && b.y >= v.y && b.y <= v.y + v.h)
+      if (boom && (wall || a.enemies.some((e) => e.hp > 0 && dist(e, b) <= e.r + 2))) {
+        a.blast(b, id === 'stellar_cannon' ? 54 : 24, b.damage, b.gun, b.proc)
+        return false
+      }
+      if (wall) return false
+      if (b.source) {
+        if (dist(a.p, b) <= (a.buffs.planet_gun ? 36 : a.buffs.moon_sword ? 26 : 0)) return false
+        if (a.ally && dist(a.ally, b) < 8) {
+          if ((a.ally.hp -= b.damage) <= 0) a.ally = undefined
+          return false
+        }
+        if (dist(a.p, b) <= 8) {
+          if (b.source.mode === 'arrows' && !a.p.iframe && !a.buffs.rainbow_star) a.chill = 2
+          a.hurt(b.damage, b.source)
+          return false
+        }
+      } else
+        for (const e of a.enemies)
+          if (e.hp > 0 && dist(e, b) <= e.r + 2 && !b.hits.has(e)) {
+            b.hits.add(e)
+            a.hit(e, b.damage, b.gun, !b.aux, b.proc)
+            if (id !== 'sniper' && id !== 'divine_blade') return false
+          }
+    }
+    return true
+  }
+  let kept = 0
+  for (const b of live)
+    if (advance(b)) live[kept++] = b
+    else a.releaseShot(b)
+  live.length = kept
+  a.bullets = revives === a.revives ? live : live.filter((b) => !b.source || dist(a.p, b) > 42)
+}

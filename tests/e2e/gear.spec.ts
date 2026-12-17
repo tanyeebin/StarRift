@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test'
+test('角色台、背包与融合确认', async ({ page }) => {
+  test.skip(!!process.env.PREVIEW, '开发隔离档')
+  await page.goto('/?train')
+  const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await click('开始旅程')
+  await page.getByText(/角色台/).click()
+  await click('武器大师 · 2 金')
+  await page.screenshot({ path: 'artifacts/characters.png' })
+  await click('解锁并出战')
+  await click('进入裂隙')
+  await click('选择 1')
+  await page.evaluate(() => {
+    const a = (window as any).riftLab
+    for (const id of ['bone_blade', 'bone_gun']) a.insert({ ...a.slots[0], id })
+  })
+  await click('暂不融合')
+  await page.keyboard.press('b')
+  await expect(page.locator('.pockets button')).toHaveCount(6)
+  await page.screenshot({ path: 'artifacts/bag.png' })
+  await click('融合 · 骨神锤')
+  await page.screenshot({ path: 'artifacts/fusion.png' })
+  await click('确认融合')
+  await page.keyboard.press('b')
+  await page
+    .getByText(/骨神锤/)
+    .first()
+    .click()
+  await click('装备 B')
+  await click('继续')
+  await expect(page.locator('.chosen')).toContainText('骨神锤')
+})

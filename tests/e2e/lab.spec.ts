@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test'
+import { recipes } from '../../src/data/weapons'
+test('演练台复现六种融合，正式存档不变', async ({ page }) => {
+  test.skip(!!process.env.PREVIEW)
+  await page.goto('/?train')
+  const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await click('开始旅程')
+  await click('进入裂隙')
+  await click('选择 1')
+  await expect(page.locator('.hud').first()).toBeVisible()
+  for (const [key, pool] of Object.entries(recipes)) {
+    await page.keyboard.press('F2')
+    await page.locator('#lab-a').selectOption(pool[0])
+    await page.locator('#lab-b').selectOption(pool[1])
+    await page.locator('#lab-room').selectOption('chest')
+    await page.locator('#lab-tier').selectOption('4')
+    await page.locator('#lab-hero').selectOption('elf')
+    if (key === 'authority_staff') await page.screenshot({ path: 'artifacts/lab.png' })
+    await click('创建场景')
+    await click('确认融合')
+    await expect(page.locator('.equip[data-grade="0"]')).toHaveCount(1)
+    expect(await page.evaluate(() => (window as any).riftLab.slots[0].id)).toBe(key)
+    await page.keyboard.press('e')
+    await expect(page.getByText(/传说宝箱/)).toBeVisible()
+    await click('返回')
+  }
+  await page.keyboard.press('F2')
+  await click('承受 1 点攻击')
+  await expect(page.locator('.hud').first()).toContainText('3 / 4')
+  expect(await page.evaluate(() => localStorage.getItem('star-rift.save.v1'))).toBe(null)
+})

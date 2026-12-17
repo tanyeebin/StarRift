@@ -1,0 +1,51 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { PNG } from 'pngjs'
+const root = 'dist/assets/'
+const manifest = JSON.parse(readFileSync(root + 'manifest.json', 'utf8'))
+for (const [name, v] of Object.entries(manifest)) {
+  if (name === 'audio') {
+    assert.equal(v.length, 25)
+    for (const sound of v) assert(statSync(root + 'audio/' + sound + '.wav').size > 400)
+    continue
+  }
+  const png = PNG.sync.read(readFileSync(root + 'sprites/' + name + '.png'))
+  assert.equal(png.width, v.cols * v.size)
+  assert.equal(png.height, v.keys.length * v.size)
+  assert.equal(new Set(v.keys).size, v.keys.length)
+  const size = v.size * png.width * 4
+  assert.equal(
+    new Set(v.keys.map((k, j) => png.data.subarray(j * size, (j + 1) * size).toString('base64'))).size,
+    v.keys.length,
+    name + ' 包含重复图像',
+  )
+  for (let j = 0; j < v.keys.length; j++)
+    for (let i = 0; i < v.cols; i++) {
+      let paint = 0
+      for (let y = 0; y < v.size; y++)
+        for (let x = 0; x < v.size; x++)
+          if (png.data[((j * v.size + y) * png.width + i * v.size + x) * 4 + 3]) {
+            paint++
+            assert(x > 0 && x < v.size - 1 && y > 0 && y < v.size - 1)
+          }
+      assert(paint > 0, name + ' ' + v.keys[j] + ' ' + i)
+    }
+}
+for (const file of readdirSync(root).filter((s) => s.endsWith('.js'))) {
+  const text = readFileSync(root + file, 'utf8')
+  for (const token of [
+    '隔离演练台',
+    'lab-create',
+    'riftLab',
+    'star-rift.training.v1',
+    '森林演练',
+    'localhost',
+    '127.0.0.1',
+    '演练失败',
+    'startTraining',
+    '演练提供',
+    '结束演练',
+  ])
+    assert(!text.includes(token), '生产包存在 ' + token)
+}
+console.log('已逐帧检查精灵透明边距、非空帧和图集尺寸。25 个音频齐全，未检出已知测试标记。')

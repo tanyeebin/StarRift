@@ -1,0 +1,152 @@
+import { heroes } from '../data/heroes'
+import { arms } from '../data/weapons'
+import { items } from '../data/items'
+import { Pen } from './pixel'
+import type { Arena, Enemy } from '../systems/arena'
+const refs = [
+  'characters/party',
+  'enemies/foes',
+  'bosses/lords',
+  'weapons/gear',
+  'items/supplies',
+  'ui/symbols',
+]
+const keys = [
+  Object.keys(heroes),
+  [],
+  [],
+  Object.keys(arms),
+  Object.keys(items),
+  [
+    'life',
+    'mana',
+    'armor',
+    'attack',
+    'def',
+    'coins',
+    'speed',
+    'rapid',
+    'recover',
+    'gift',
+    'burn',
+    'freeze',
+    'numb',
+    'root',
+    'bleed',
+    'slow',
+    'hide',
+  ],
+]
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png'
+const sprites: HTMLImageElement[] = []
+export async function atlases() {
+  await Promise.all(
+    refs.map(async (_, i) => {
+      const img = new Image()
+      img.src = url(i)
+      await img.decode()
+      sprites[i] = img
+    }),
+  )
+}
+export function icon(id: string, size = 3) {
+  const i = heroes[id] ? 0 : arms[id] ? 3 : items[id] ? 4 : 5
+  const alias: Record<string, string> = { hp: 'life', mp: 'mana', shield: 'armor', atk: 'attack' }
+  const base = id.replace(/[0-9]+$/, '')
+  const n = keys[i].indexOf(i === 5 ? alias[base] || base : id)
+  if (n < 0) return ''
+  return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${url(i)}');background-size:auto ${size * keys[i].length}cqw;background-position:0 -${size * n}cqw"></i>`
+}
+export function party(
+  p: Pen,
+  id: string,
+  x: number,
+  y: number,
+  angle: number,
+  t: number,
+  walk: number,
+  swing = 0,
+  hurt = 0,
+  dying = 0,
+) {
+  const face = Math.abs(Math.cos(angle)) > 0.68 ? 0 : Math.sin(angle) < 0 ? 1 : 2
+  const frame =
+    face * 18 +
+    (dying
+      ? 14 + Math.min(3, Math.floor(dying * 12))
+      : hurt > 0.26
+        ? 12 + (Math.floor(t * 15) % 2)
+        : swing
+          ? 8 + Math.min(3, Math.floor((0.15 - swing) * 26))
+          : walk
+            ? 4 + (Math.floor(walk * 12) % 4)
+            : Math.floor(t * 5) % 4)
+  p.oval(x, y + 3, 9, 3, '#0b142688')
+  const g = p.g
+  g.save()
+  g.translate(Math.round(x), Math.round(y))
+  if (Math.cos(angle) < 0) g.scale(-1, 1)
+  g.drawImage(sprites[0], frame * 24, keys[0].indexOf(id) * 24, 24, 24, -12, -18, 24, 24)
+  g.restore()
+}
+export function foe(p: Pen, a: Arena, e: Enemy) {
+  const x = Math.round(e.x),
+    y = Math.round(e.y)
+  const n = e.boss ? 48 : 24,
+    r = e.boss ? a.theme : a.theme * 3 + e.type
+  const f =
+    (e.phase === 2 ? 18 : 0) +
+    (e.hp <= 0
+      ? 14 + Math.min(3, Math.floor(e.death * 15))
+      : e.flash
+        ? 12 + (Math.floor(a.time * 24) % 2)
+        : e.warn || e.rush
+          ? 8 + (Math.floor(a.time * 12) % 4)
+          : e.speed && e.cd > 0
+            ? 4 + (Math.floor(a.time * 9) % 4)
+            : Math.floor(a.time * 4) % 4)
+  p.oval(x, y + 4, n * 0.36, Math.floor(n / 7), '#09142699')
+  if (e.elite) {
+    p.glow(x, y - 4, 23, '#ff9d2d99')
+    p.star(x, y - 23, 2, '#ffd452')
+  }
+  const jump = (e.mode === 'jump' || e.mode === 'leap') && e.rush > 0
+  const u = jump ? -Math.round(Math.sin((e.rush / 0.38) * Math.PI) * 13) : 0
+  if (
+    e.hp > 0 &&
+    ((e.mode === 'dig' && e.walk % 3 < 0.75 && e.warn <= 0) ||
+      (e.boss && a.theme === 2 && e.pattern % 3 === 2 && e.warn > 0))
+  ) {
+    const r = e.boss ? 14 : 7
+    p.oval(x, y, r, 3, '#5b3034')
+    for (let j = 0; j < 9; j++)
+      p.r(
+        x + Math.sin(e.walk * 7 + j * 1.4) * r,
+        y + Math.cos(e.walk * 7 + j * 1.4) * 3 - 1,
+        3,
+        2,
+        j % 2 ? '#ffc46d' : '#d97a42',
+      )
+    return
+  }
+  p.g.drawImage(sprites[e.boss ? 2 : 1], n * f, r * n, n, n, x - n / 2, y - n / 2 - 4 + u, n, n)
+  if (e.mode === 'crystal') {
+    p.star(x, y - 4, 6, '#beffff')
+    p.glow(x, y - 4, 22, '#8beaffaa')
+  }
+  if (e.effects.burn) p.star(x - 8, y - 6, 2, '#ff892b')
+  if (e.effects.freeze || e.effects.slow || e.effects.frost) p.glow(x, y, 18, '#81faffbd')
+  if (e.effects.root) p.r(x - 7, y + 1, 14, 3, '#ba86ff')
+  if (e.effects.bleed) p.r(x + 6, y - 11, 2, 4, '#ff3251')
+}
+export function lifeBar(p: Pen, e: Enemy) {
+  const x = Math.round(e.x),
+    y = Math.round(e.y)
+  if (!e.boss && e.hp > 0) {
+    p.r(x - 8, y - 18, 16, 2, '#23162a')
+    p.r(x - 8, y - 18, Math.max(1, (16 * e.hp) / e.max), 2, e.elite ? '#ffba44' : '#ed4853')
+  }
+}
+export function held(p: Pen, id: string) {
+  p.g.drawImage(sprites[3], 0, keys[3].indexOf(id) * 24, 24, 24, -8, -8, 16, 16)
+}
