@@ -1,3 +1,5 @@
+import { arms } from '../data/weapons'
+const voices = Object.keys(arms)
 import { store } from './save'
 const library = new Map<string, AudioBuffer>()
 const playing = new Set<AudioBufferSourceNode>()
@@ -37,7 +39,7 @@ async function buffer(name: string) {
   if (!pending.has(name))
     pending.set(
       name,
-      fetch(import.meta.env.BASE_URL + 'assets/audio/' + name + '.wav')
+      fetch(import.meta.env.BASE_URL + 'assets/audio/' + name + '.wav?v=06')
         .then((res) => res.arrayBuffer())
         .then((data) => ctx!.decodeAudioData(data)),
     )
@@ -81,11 +83,23 @@ export async function play(name: string) {
   if (!ctx || store.data.settings.muted || playing.size >= 12) return
   if (ctx.currentTime - (last.get(name) ?? -1) < 0.075) return
   last.set(name, ctx.currentTime)
-  const b = await buffer(name)
+  const [base, id] = name.split(':')
+  const b = await buffer(base)
   if (playing.size >= 12) return
   const s = ctx.createBufferSource()
   s.buffer = b
-  s.connect(sfxBus)
+  if (id) {
+    const idx = voices.indexOf(id)
+    s.playbackRate.value = idx >= 0 ? 0.78 + ((idx * 17) % 56) * 0.009 : Math.max(0.5, Number(id))
+    if (idx >= 0) {
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'peaking'
+      filter.frequency.value = 220 + ((idx * 337) % 2900)
+      filter.gain.value = 5
+      filter.Q.value = 1.4
+      s.connect(filter).connect(sfxBus)
+    } else s.connect(sfxBus)
+  } else s.connect(sfxBus)
   playing.add(s)
   s.onended = () => {
     playing.delete(s)

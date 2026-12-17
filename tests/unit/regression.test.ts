@@ -67,6 +67,7 @@ it('锁定房间不穿门，清场后回头没有额外奖励', () => {
   const a = new Run(1238356, 'path', fresh()),
     c = controls()
   a.choose('coins2')
+  a.beginStage(3)
   c.y = -1
   for (let i = 0; i < 70; i++) a.step(c, 1 / 60)
   expect(a.room.kind).toBe('fight')
@@ -92,11 +93,13 @@ it('终层同帧双亡按复活机会裁决', () => {
     const a = new Run(11, 'last', s)
     a.choose(a.offers[0])
     a.floor = 3
+    a.beginStage(3)
     a.enter(
       a.rooms.findIndex((r) => r.kind === 'boss'),
       2,
     )
     const boss = a.enemies[0]
+    a.time += 21
     a.hit(boss, 9999)
     shoot(a, a.p, 0, 100, 99, undefined, boss)
     a.step(controls(), 1 / 60)

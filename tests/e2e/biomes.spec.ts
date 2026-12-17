@@ -28,6 +28,7 @@ test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
         a.floor = 1 + Math.floor(i / 3)
         a.themes = [label]
         a.buffs.rainbow_star = 80
+        a.beginStage(3)
         const r = a.rooms.find((r: any) => r.kind === 'boss')
         r.cleared = false
         a.enter(r.id, 2)

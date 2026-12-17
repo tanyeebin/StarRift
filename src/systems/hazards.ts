@@ -67,6 +67,7 @@ export function tickHazards(a: Arena, dt: number) {
   tickTerrain(a, dt)
   a.dangers = a.dangers.filter((h) => {
     if ((h.wait -= dt) > 1e-7) return true
+    if (h.wait > -dt) a.cues.add((h.length ? 'magic:' : 'hammer:') + (0.65 + a.theme * 0.05))
     if (h.tag === 'wind') Object.assign(h, at(h, h.angle, 52 * dt))
     h.cd -= dt
     const dx = p.x - h.x,

@@ -104,7 +104,7 @@ export function valid(s: Save) {
           ids(v.weaponsAtEnd, arms) &&
           ids(v.usedWeaponIds, arms) &&
           Array.isArray(v.themeIds) &&
-          v.themeIds.length === 3 &&
+          [3, 4].includes(v.themeIds.length) &&
           v.themeIds.every((t, i) => biomes.slice(i * 3, i * 3 + 3).some((b) => b.name === t)),
       )
     )

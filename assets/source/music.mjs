@@ -37,7 +37,7 @@ for (const [name, key, beat, bass, melody] of [
   ['layer1', 62, 0.24, [0, -2, -4, 3], [0, 7, 12, 7, 10, 15, 14, 7, 5, 7, 12, 15, 17, 15, 7, 3]],
   ['layer2', 58, 0.215, [0, 3, 5, -2], [12, 5, 7, 3, 10, 7, 15, 12, 14, 10, 7, 5, 7, 3, 5, 10]],
   ['layer3', 61, 0.185, [0, 5, -4, -2], [7, 7, 12, 15, 17, 7, 19, 17, 15, 12, 7, 10, 5, 10, 7, 3]],
-  ['boss', 57, 0.17, [0, 1, -5, 3], [0, 12, 7, 0, 8, 7, 3, 1, 0, 15, 12, 7, 13, 7, 5, 3]],
+
   ['win', 64, 0.28, [0, 5, 7, 0], [0, 4, 7, 12, 11, 9, 7, 4, 5, 9, 14, 17, 16, 11, 12, 19]],
   ['loss', 58, 0.45, [0, -4, -2, -5], [15, 14, 12, 7, 8, 5, 3, 0, 7, 3, 2, -2, 3, 2, 0, -5]],
 ]) {
@@ -53,6 +53,40 @@ for (const [name, key, beat, bass, melody] of [
       (name === 'harbor' || name === 'loss'
         ? 0
         : 0.19 * Math.sin(turn * (110 - 220 * u) * u) * Math.exp(-30 * u) * (i % 2 ? 0.3 : 1))
+    )
+  })
+}
+// Sixteenth-note pulse and a separate half-time drum kit.
+for (const [name, key, bpm, bass, phrase] of [
+  ['combat', 52, 144, [0, -4, -2, 3], [0, 7, 12, 15, 14, 12, 7, 10, 12, 15, 19, 17, 15, 10, 7, 3]],
+  ['elite', 50, 160, [0, 3, 1, -2], [12, 19, 15, 14, 12, 10, 7, 6, 7, 10, 14, 13, 12, 7, 6, 3]],
+  ['boss', 46, 174, [0, 1, -2, -5], [12, 13, 12, 7, 6, 7, 10, 13, 15, 18, 19, 15, 13, 12, 7, 6]],
+]) {
+  const step = 15 / bpm
+  wav(name, step * 128, (t) => {
+    const i = Math.floor(t / step),
+      u = t % step,
+      bar = Math.floor(i / 16),
+      root = key + bass[bar % 4],
+      b = i % 16
+    const lead = key + phrase[(i >> 1) % 16] + (bar >= 4 ? 12 : 0)
+    const phase = turn * 440 * 2 ** ((root - 12 - 69) / 12) * t
+    const roll = i % 32 >= 28
+    const noise = Math.sin((Math.floor(t * rate) + 1) ** 2 * 0.317)
+    const beat = b === 0 || b === 6 || b === 8 || b === 11 || roll
+    const kick = beat ? Math.sin(turn * (52 * u + 0.7 * (1 - Math.exp(-140 * u)))) * Math.exp(-27 * u) : 0
+    const snare =
+      b === 4 || b === 12 || roll ? (noise * 0.6 + 0.4 * Math.sin(turn * 184 * u)) * Math.exp(-34 * u) : 0
+    const hats = noise * Math.exp(-105 * u) * (i % 2 ? 0.03 : 0.09)
+    const pad = Math.sin(phase * 2) + Math.sin(phase * 3) + Math.sin(phase * 4.76)
+    return Math.tanh(
+      0.53 * kick +
+        0.38 * snare +
+        hats +
+        0.31 * Math.tanh(2 * Math.sin(phase)) * (1 - u / step) ** 0.6 +
+        0.15 * pad * Math.min(1, t * 12) * Math.min(1, (128 * step - t) * 10) +
+        0.32 * pluck(lead, t % (step * 2), 2 * step, 0.84) +
+        0.14 * pluck(root + [12, 19, 24, 27][i % 4], u, step, 1.1),
     )
   })
 }
@@ -79,10 +113,13 @@ for (const [name, f, to, d] of [
   wav(name, d, (t) => {
     const x = t / d,
       p = turn * t * (f + 0.5 * (to - f) * x)
+    const heavy = ['gun', 'hammer', 'hit', 'sword', 'hurt'].includes(name)
+    const crack = Math.sin(Math.floor(rate * t) ** 2 * 0.471) * Math.exp(-t * 85)
     return (
+      (heavy ? 0.34 * crack + 0.35 * Math.sin(turn * (93 - 170 * t) * t) * (1 - x) ** 3 : 0) +
       Math.min(1, t * 500) *
-      Math.pow(1 - x, 1.5) *
-      (0.5 * Math.sin(p) + 0.16 * Math.sign(Math.sin(p * 2)) + 0.1 * Math.sin(3 * p))
+        Math.pow(1 - x, 1.5) *
+        (0.5 * Math.sin(p) + 0.16 * Math.sign(Math.sin(p * 2)) + 0.1 * Math.sin(3 * p))
     )
   })
 }

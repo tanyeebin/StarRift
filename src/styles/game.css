@@ -1076,3 +1076,14 @@ body:has(#overlay:not(:empty)) .pads {
   width: 21%;
   top: 17%;
 }
+
+.timerift {
+  position: absolute;
+  top: 10.5%;
+  left: 9%;
+  font-weight: bold;
+  background: #120f2edd;
+  color: #ffe092;
+  padding: 0.35cqw 1cqw;
+  border: 1px solid #a98648;
+}

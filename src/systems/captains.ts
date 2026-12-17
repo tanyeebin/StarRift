@@ -20,6 +20,9 @@ export function captainAI(a: Arena, e: Enemy, dt: number) {
   if (e.warn > 0) {
     if ((e.warn -= dt) > 0) return
     e.cd = hard ? 1.05 : 1.42
+    if (e.variant === 2) {
+      for (let j = 0; j < 5; j++) shoot(a, e, e.angle + j * 1.257, 88, e.damage, undefined, e)
+    }
     if (e.pattern === 0) {
       const n = hard ? 3 : 2
       for (let j = -n; j <= n; j++)

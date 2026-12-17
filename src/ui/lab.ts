@@ -1,9 +1,9 @@
 import { arms, gear } from '../data/weapons'
 import { heroes } from '../data/heroes'
 import { biomes } from '../data/biomes'
-import { chestNames, draw, chestWeights, weighted, stockRoom } from '../data/loot'
+import { chestNames, draw, chestWeights, weighted } from '../data/loot'
 import { Random } from '../core/random'
-import { labels, graph } from '../world/map'
+import { labels } from '../world/map'
 import { Run } from '../systems/run'
 import { fresh } from '../systems/save'
 import { button, modal, close } from './menu'
@@ -98,8 +98,7 @@ export function command(a: Run, id: string) {
   b.floor = 1 + Math.floor(b.theme / 3)
   b.choice = false
   b.checkpoints.push(b.snapshot())
-  b.rooms = graph(b.seed, b.floor)
-  for (const room of b.rooms) stockRoom(room, b.floor)
+  b.beginStage(read('room') === 'portal' ? 1 : 3)
   b.themes = [0, 3, 6].slice(0, b.floor).map((i) => biomes[i].name)
   b.themes[b.floor - 1] = biomes[b.theme].name
   b.slots = [gear(read('a')), gear(read('b'))]

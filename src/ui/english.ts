@@ -1,3 +1,4 @@
+import { rivals } from '../data/rivals'
 import { arms } from '../data/weapons'
 import { items } from '../data/items'
 import { heroes } from '../data/heroes'
@@ -87,6 +88,16 @@ const phrases = `裂隙旅团=Rift Company
 武器=Weapons
 增益=Buffs
 付费刷新=Reroll
+传送=Portal
+从 1-3 挑战潮核巨蟹（不计排名）=Start at 1-3 · Tide Crab (unranked)
+天堂=Empyrean
+地狱=Inferno
+堕落天使=Fallen Angel
+原始恶魔=Primal Demon
+第四层裂隙=Fourth Rift
+20 秒内击败首领，隐藏通道已开启。=Boss defeated within 20 seconds. Hidden rift open.
+进入第四层=Enter floor 4
+胜利结算=Claim victory
 共享刷新=Rerolls left
 欢迎光临=Welcome
 请尽情购买=Shop away
@@ -386,6 +397,34 @@ if (import.meta.env.DEV)
     结束演练: 'End practice',
     演练: 'Practice',
   })
+const names = [
+  'Thorn Duchess',
+  'Verdant Quetzal',
+  'Abyss Lancer',
+  'Moonfin Drake',
+  'Solar Duelist',
+  'Gilded Wyrm',
+  'Amethyst Sister',
+  'Crystal Drake',
+  'Eclipse Witch',
+  'Mire Wyrm',
+  'Swordmaster Zero',
+  'Orbital Serpent',
+  'Forge Warlord',
+  'Cinder Drake',
+  'Frost Duelist',
+  'Polar Wyrm',
+  'Storm Huntress',
+  'Tempest Drake',
+  'Dawn Executioner',
+  'Daylight Drake',
+  'Hellkeeper',
+  'Doom Wyrm',
+]
+rivals.forEach(([a, b], i) => {
+  dict[a] = names[2 * i]
+  dict[b] = names[2 * i + 1]
+})
 const matcher = new RegExp(
   Object.keys(dict)
     .sort((a, b) => b.length - a.length)

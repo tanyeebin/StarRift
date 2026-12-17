@@ -9,6 +9,7 @@ export const labels = {
   shop: '商店',
   event: '雕像',
   boss: '首领',
+  portal: '传送',
 }
 export type Kind = keyof typeof labels
 export const dirs = [
@@ -100,6 +101,44 @@ export function graph(seed: number, floor: number) {
     add(parent, edge, kinds.pop()!)
   }
   return rooms
+}
+export function sector(seed: number, floor: number, stage: number) {
+  if (floor === 4) {
+    const rooms = graph(seed, floor)
+    for (const r of rooms)
+      if (!['start', 'fight', 'shop', 'boss'].includes(r.kind)) {
+        r.kind = 'fight'
+        r.cleared = false
+      }
+    return rooms
+  }
+  if (stage === 3) return graph(seed, floor)
+  const root = new Random(seed).fork('sector' + stage + '-' + floor),
+    rng = root.fork('route'),
+    axis = rng.int(4)
+  const map: Room[] = []
+  function add(parent: number, d: number, kind: Kind) {
+    const prev = map[parent],
+      id = map.length
+    const next = room(
+      id,
+      prev ? prev.x + dirs[d][0] : 0,
+      prev ? prev.y + dirs[d][1] : 0,
+      kind,
+      root.fork('cell' + id).seed,
+    )
+    if (prev) {
+      prev.edges[d] = id
+      next.edges[opposite(d)] = parent
+    }
+    map.push(next)
+  }
+  add(-1, 0, 'start')
+  add(0, axis, 'fight')
+  add(1, axis, 'portal')
+  const options = rng.shuffle<Kind>(['shop', 'event', 'elite', 'chest'])
+  for (let i = 0; i < 4; i++) add(i >> 1, (axis + (i % 2 ? 1 : 3)) % 4, options[i])
+  return map
 }
 export function destination(pos: Point, r: Room) {
   return exits.findIndex(

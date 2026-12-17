@@ -43,7 +43,10 @@ export function ai(a: Arena, e: Enemy, dt: number) {
     if (target === a.p) a.hurt(e.damage, e)
     else if (a.ally && (a.ally.hp -= e.damage) <= 0) a.ally = undefined
   }
-  const fire = (angle: number, speed = 120) => shoot(a, e, angle, speed, e.damage, undefined, e)
+  const fire = (angle: number, speed = 120) => {
+    a.cues.add('bow:' + (0.72 + a.theme * 0.05))
+    shoot(a, e, angle, speed, e.damage, undefined, e)
+  }
   if (e.burst > 0 && (e.interval -= dt) <= 0) {
     fire(mode === 'seek' ? theta : e.angle, 140)
     e.burst--

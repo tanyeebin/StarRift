@@ -31,7 +31,7 @@ export function home(seated = false) {
 export function board() {
   modal(
     '公会委托　·　最快通关',
-    '<div class="notice"><strong>潮核讨伐令</strong><br>种子 92　·　挑战潮核巨蟹　' +
+    '<div class="notice"><strong>潮核讨伐令</strong><br>种子 92　·　从 1-3 挑战潮核巨蟹（不计排名）　' +
       button('contract', '接受并出发', true) +
       '</div>' +
       (store.data.topRuns

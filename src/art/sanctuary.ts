@@ -13,6 +13,8 @@ const palettes = [
   '230f26 582137 442437 653744 42263a 825060 ff774a ffd15c bf313a',
   '101d40 213866 33577b 4c789b 376092 8ac1d3 b5fcff ffdb96 60b4ee',
   '181833 393463 353961 524e7a 403866 786a9c d5acfc fff6a7 8093ff',
+  '5f78ab b7daef 395682 577aa1 728bc0 a4e1fa ffd78b fffff0 e8ba56',
+  '200e26 581130 41162e 58243b 301330 9b3841 ff7543 ffee9b cb1634',
 ].map((t) => t.split(' ').map((s) => '#' + s))
 const ink = '#121328',
   ivory = '#fff7ce'
@@ -441,5 +443,46 @@ export function sanctuary(boxes: Box[], seed = 3, k = 0) {
       jewel(x, y - 15, 4, light)
       p.glow(x, y - 14, 33, light + '99')
     }
+  if (k >= 9) {
+    for (const x of [24, 455]) {
+      for (let j = 0; j < 5; j++) {
+        const y = j * 46 + 38
+        if (k === 9) {
+          for (let i = 0; i < 8; i++)
+            O(x + n(58) - 29, y + n(9), 8 + n(22), 4 + n(5), i % 2 ? '#fff5ddbb' : '#fbeafeaa')
+        } else {
+          flame(x + n(30) - 15, y, 18)
+          L(x - 14, y, x + 13, y - 49, accent, 2)
+        }
+      }
+      R(x - 10, 34, 21, 196, ink)
+      for (let i = 0; i < 5; i++) R(x - 9 + i * 4, 36, 4, 190, [edge, wall, near, wall, edge][i])
+      for (const y of [36, 60, 196, 220]) {
+        R(x - 14, y, 29, 6, joint)
+        R(x - 14, y, 29, 2, accent)
+        jewel(x, y, 6, light)
+      }
+      if (k === 10) {
+        for (let j = 0; j < 6; j++) {
+          const h = 51 + j * 27
+          L(x - 13, h, x + 13, h + 14, ink, 4)
+          L(x - 13, h, x + 13, h + 14, accent)
+          flame(x, h, 10)
+        }
+      } else
+        for (let i = 0; i < 10; i++)
+          L(x, 106, x + (x < 200 ? 1 : -1) * (38 - i * 2), 65 + i * 5, k === 9 ? ivory : accent, 3)
+      ring(x, 108, 15, 1, accent)
+      jewel(x, 108, 10, light)
+    }
+    for (const b of boxes) {
+      const u = b.x + b.w / 2,
+        v = b.y + b.h / 2
+      if (k === 9) {
+        ring(u, v - 7, 7, 0.5, accent)
+        p.star(u, v - 4, 3, light)
+      } else flame(u, v, 10)
+    }
+  }
   return p.g.canvas
 }

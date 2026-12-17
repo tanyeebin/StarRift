@@ -16,6 +16,15 @@ export function weather(p: Pen, k: number, t: number) {
       h = 244 - f
     g.globalAlpha = x < 92 || x > 388 || f < 28 || f > 181 ? 0.79 : 0.39
     switch (k) {
+      case 9:
+        if (i % 3 === 0) p.star(x, h, 1, '#ffef93')
+        else p.line(x, y, x + 3 * cos(a), y + 3, '#fffbd6', 2)
+        break
+      case 10:
+        p.r(x, h, 2, 3, '#ff6546')
+        p.r(x, h, 1, 1, '#ffdf66')
+        if (i % 5 === 0) p.glow(x, h, 9, '#ff4d46aa')
+        break
       case 0:
         if (i % 3 === 0) {
           p.line(x, y, x + 3 * cos(a), y + 2, '#d0bc4f', 2)

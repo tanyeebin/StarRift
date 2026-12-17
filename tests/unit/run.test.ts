@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { graph, reachable, opposite, dirs } from '../../src/world/map'
+import { sector, graph, reachable, opposite, dirs } from '../../src/world/map'
 import { Run } from '../../src/systems/run'
 import { fresh, buy, reroll, valid, settle } from '../../src/systems/save'
 it('一千种子乘三层，拓扑、房型、可达、门与复现', () => {
@@ -54,6 +54,19 @@ it('三层一次性清房、进层与通关交易', () => {
   for (let j = 1; j <= 3; j++) {
     expect(a.choose(a.offers.find((k) => !k.startsWith('coins'))!)).toBe(true)
     expect(a.choose(a.offers[0])).toBe(false)
+    for (const stage of [1, 2]) {
+      expect(a.stage).toBe(stage)
+      expect(a.rooms.some((r) => r.kind === 'boss')).toBe(false)
+      const old = a.rooms
+      a.enter(
+        a.rooms.findIndex((r) => r.kind === 'portal'),
+        -1,
+      )
+      expect(a.interact()).toBe('portal')
+      expect(a.rooms).not.toBe(old)
+      expect(a.room.kind).toBe('start')
+      expect(a.interact()).toBe('')
+    }
     const id = a.rooms.findIndex((v) => v.kind === 'boss')
     a.enter(id, -1)
     a.enemies = []
@@ -64,6 +77,8 @@ it('三层一次性清房、进层与通关交易', () => {
     expect(a.locked).toBe(false)
     a.interact()
   }
+  expect(a.hiddenOffer).toBe(true)
+  expect(a.resolveHidden(false)).toBe(true)
   expect(a.victory).toBe(true)
   expect(settle(s, a.score(), a.gold, true)).toBe(true)
   expect(settle(s, a.score(), a.gold, true)).toBe(false)
@@ -77,4 +92,21 @@ it('失败奇数余额向下取整、损坏档拒绝', () => {
   expect(s.metaGold).toBe(7)
   s.metaGold = -1
   expect(valid(s)).toBe(false)
+})
+
+it('三千层的前两段为独立可达地图，各一间宝箱、商店、事件、传送，无提前首领', () => {
+  for (let seed = 0; seed < 1000; seed++)
+    for (let floor = 1; floor <= 3; floor++)
+      for (let stage = 1; stage < 3; stage++) {
+        const rooms = sector(seed, floor, stage)
+        if (
+          reachable(rooms).size !== rooms.length ||
+          rooms.some((r) => r.kind === 'boss') ||
+          ['shop', 'portal', 'event', 'chest', 'elite', 'fight'].some(
+            (k) => rooms.filter((r) => r.kind === k).length !== 1,
+          )
+        )
+          throw Error('无效地图')
+        if (JSON.stringify(rooms) !== JSON.stringify(sector(seed, floor, stage))) throw Error('无法复现')
+      }
 })

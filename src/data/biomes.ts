@@ -126,6 +126,30 @@ export const biomes = [
     'thunder wind cyclone',
     '1c2045 484573 b899ff ffea85 2e3262',
   ),
+  theme(
+    '天堂',
+    [
+      ['星冠使徒', 44, 'seek'],
+      ['圣光裁决者', 58, 'bolt'],
+      ['天门守卫', 80, 'leap'],
+    ],
+    '堕落天使',
+    325,
+    'ray snow thunder',
+    '272954 8361ad ffe597 7ffffb 343351',
+  ),
+  theme(
+    '地狱',
+    [
+      ['狱火飞颅', 45, 'fire'],
+      ['血契术士', 60, 'triple'],
+      ['深渊斩首者', 84, 'charge'],
+    ],
+    '原始恶魔',
+    345,
+    'pillars rubble quake',
+    '341127 962d46 ff6640 ffd36d 48162f',
+  ),
 ]
 export const biomeFor = (seed: number, floor: number) =>
-  3 * (floor - 1) + new Random(seed).fork('theme' + floor).int(3)
+  3 * (floor - 1) + new Random(seed).fork('theme' + floor).int(floor === 4 ? 2 : 3)

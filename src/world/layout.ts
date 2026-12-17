@@ -12,7 +12,7 @@ export function layout(r: Room, theme: number) {
     const x = east ? (outer ? 336 : 288) : outer ? 112 : 160,
       y = south ? 164 : 76
     boxes.push({ x, y, w: 32, h: 32 })
-    if (theme >= 6 && ['fight', 'elite', 'boss'].includes(r.kind))
+    if (theme >= 6 && theme < 9 && ['fight', 'elite', 'boss'].includes(r.kind))
       terrain.push({ x: east ? (outer ? 286 : 337) : outer ? 162 : 111, y, w: 32, h: 32 })
   }
   if (r.kind !== 'boss') boxes.push({ x: 198, y: 54, w: 16, h: 16 }, { x: 266, y: 202, w: 16, h: 16 })

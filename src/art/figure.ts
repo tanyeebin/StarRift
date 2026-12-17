@@ -186,6 +186,122 @@ export function figure(id: string) {
     p.line(80, 107, 103, 101, gold, 3)
     mark(92, 105)
   }
+  // Individual regalia and silhouettes
+  if (lady) {
+    for (const sign of [-1, 1]) {
+      const x = sign === 1 ? 70 : 43
+      const tip = id === 'elf' ? 66 : id === 'vampire' ? 114 : 94
+      poly(
+        hair,
+        x,
+        25,
+        x + sign * 6,
+        35,
+        x + sign * 4,
+        56,
+        x + sign * 13,
+        tip - 8,
+        x + sign * 4,
+        tip,
+        x + sign * 9,
+        tip - 9,
+        x - sign * 2,
+        49,
+      )
+      p.line(x + sign * 2, 29, x + sign * 2, 47, '#fff6bf99')
+      p.line(x + sign * 3, 54, x + sign * 9, tip - 10, '#ffedb055')
+      p.r(x, 38, 2, 6, gold)
+      p.r(x - 1, 42, 4, 3, gem)
+    }
+    p.r(51, 37, 4, 1, '#ec8b76')
+    p.r(63, 37, 4, 1, '#ec8b76')
+    if (id === 'angel' || id === 'sage' || id === 'vampire') {
+      const h = id === 'sage' ? 168 : id === 'angel' ? 146 : 134
+      for (let j = -3; j <= 3; j++) {
+        const x = 55 + j * 4,
+          tip = 55 + j * 11
+        poly(j % 2 ? coat : trim, x, 97, x + 4, 96, tip + 9, h - 6, tip, h + 3 - Math.abs(j) * 3)
+        p.line(tip, h + 2 - Math.abs(j) * 3, tip + 8, h - 6, gold)
+        p.line(x + 2, 102, tip + 2, h - 8, '#26133977')
+      }
+      mark(56, 108)
+    }
+    if (id === 'elf') {
+      poly(coat, 27, 36, 39, 14, 65, 8, 83, 3, 72, 21, 53, 19)
+      p.line(28, 34, 54, 17, gold, 2)
+      poly(trim, 40, 23, 28, 2, 35, 6, 43, 17)
+      poly(skin, 25, 29, 44, 32, 44, 39)
+      p.line(31, 32, 41, 35, rose)
+      for (let j = 0; j < 7; j++) p.line(40 + j * 4, 79, 46 + j * 3, 85, gold)
+    }
+    if (id === 'demon') {
+      for (const side of [-1, 1]) {
+        const X = (n: number) => 56 + side * n
+        poly(ink, X(10), 21, X(25), 16, X(19), 0, X(19), 12, X(12), 14)
+        p.line(X(15), 17, X(22), 14, trim)
+        p.line(X(22), 14, X(20), 6, gem)
+      }
+      poly(ink, 41, 62, 55, 74, 72, 60, 67, 86, 45, 90)
+      for (let j = 0; j < 4; j++) p.line(48, 72 + j * 4, 65, 76 + j * 3, trim)
+      mark(57, 81)
+    }
+    if (id === 'vampire')
+      for (let j = 0; j < 6; j++) {
+        p.oval(40 + Math.sin(j) * 5, 21 + Math.cos(j) * 4, 3, 4, trim)
+        p.star(40, 21, 1, gold)
+      }
+  } else if (id === 'knight' || id === 'guard') {
+    for (let j = 0; j < 3; j++) {
+      const y = 59 + j * 8
+      poly(ink, 37 + j * 2, y, 57, y + 6, 74 - j * 2, y, 70 - j, y + 9, 56, y + 15, 41 + j, y + 10)
+      poly(trim, 38 + j * 2, y, 57, y + 6, 72 - j * 2, y, 69 - j, y + 6, 56, y + 11, 42 + j, y + 7)
+      p.line(42 + j, y + 6, 55, y + 10, bright)
+    }
+    if (id === 'knight') {
+      poly(gem, 42, 47, 10, 37, 4, 30, 29, 33, 54, 42, 74, 42, 55, 55)
+      p.line(15, 36, 55, 50, '#ff7856', 2)
+      mark(55, 64)
+    } else {
+      p.oval(56, 26, 17, 19, coat)
+      p.oval(56, 22, 15, 14, trim)
+      p.r(40, 26, 32, 9, ink)
+      p.r(46, 30, 22, 2, gem)
+      for (let j = 0; j < 5; j++) p.r(46 + j * 5, 29, 2, 14, coat)
+      p.r(54, 9, 4, 28, gold)
+      for (let i = 0; i < 3; i++) p.line(57, 9, 34, 2 + i * 3, gem, 3)
+    }
+  } else if (id === 'werewolf' || id === 'berserker') {
+    for (let j = 0; j < 16; j++) {
+      const x = 22 + j * 4,
+        y = 41 + 12 * Math.sin(j * 0.21)
+      poly(j % 2 ? shade : hair, x, y, x + 9, y + 4, x + 2, y + 13 + (j % 4) * 3)
+      p.line(x + 2, y + 1, x + 4, y + 8, trim)
+    }
+    if (id === 'werewolf') {
+      for (const x of [42, 69]) poly(hair, x - 8, 19, x - 6, 1, x + 6, 16)
+      poly(hair, 43, 32, 55, 38, 68, 34, 65, 44, 55, 48, 45, 42)
+      p.oval(57, 38, 4, 3, ink)
+      for (let i = 0; i < 3; i++) p.line(21 + i * 4, 113, 10 + i * 4, 133, bright, 2)
+    } else {
+      p.line(45, 44, 55, 49, ink, 3)
+      p.line(67, 40, 55, 49, ink, 3)
+      p.line(61, 24, 65, 40, rose)
+    }
+  } else if (id === 'weapon_master') {
+    for (let j = 0; j < 3; j++) {
+      p.line(18 + j * 7, 109, 23 + j * 8, 143, ink, 4)
+      p.line(19 + j * 7, 109, 24 + j * 8, 143, trim, 2)
+    }
+    p.line(26, 55, 69, 86, ink, 5)
+    p.line(26, 55, 69, 86, gold)
+    for (let j = 0; j < 5; j++) p.r(34 + j * 5, 60 + j * 4, 3, 6, trim)
+  } else if (id === 'dealer' || id === 'hunter') {
+    for (let j = 0; j < 17; j++) p.r(32 + j * 2, 54 + Math.sin(j * 0.18) * 12, 2, 2, gold)
+    for (let j = 0; j < 4; j++) {
+      p.r(34 + j * 7, 92 - j, 6, 10, ink)
+      p.r(35 + j * 7, 93 - j, 4, 4, gold)
+    }
+  }
   const url = p.g.canvas.toDataURL()
   cache.set(id, url)
   return url

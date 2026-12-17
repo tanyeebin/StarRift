@@ -1,3 +1,4 @@
+import { outsider } from './outsider'
 import { regalia } from './regalia'
 import { defeatDuration } from '../data/balance'
 import { store } from '../systems/save'
@@ -90,6 +91,32 @@ export function party(
   g.save()
   g.translate(Math.round(x), Math.round(y))
   if (Math.cos(angle) < 0) g.scale(-1, 1)
+  if (!dying) {
+    const colors: Record<string, string> = {
+      knight: '#da4555',
+      elf: '#9dea71',
+      angel: '#fff4ba',
+      demon: '#ff5d49',
+      sage: '#dfa4fa',
+      berserker: '#f78847',
+      hunter: '#69d0ae',
+      guard: '#a2dfff',
+      werewolf: '#b2b5df',
+      vampire: '#bd365b',
+      weapon_master: '#61fff4',
+    }
+    const c = colors[id],
+      lift = Math.sin(t * 6) * 2
+    if (['angel', 'demon'].includes(id)) {
+      for (const side of [-1, 1])
+        for (let j = 0; j < 3; j++) p.line(4 * side, -8, (12 - j) * side, -13 + j * 4 + lift, c, 2)
+    } else if (id === 'werewolf') {
+      p.line(-4, 0, -11, -3, c, 2)
+      p.r(-11, -5, 2, 3, '#fff1dc')
+    } else
+      for (let i = 0; i < 11; i++)
+        p.r(-4 - i, -8 + i * 0.38 + Math.sin(i * 0.4 + t * 5) * 1.5, 1, 3 - i * 0.15, c)
+  }
   g.drawImage(sprites[0], frame * 24, keys[0].indexOf(id) * 24, 24, 24, -12, -18, 24, 24)
   g.restore()
 }
@@ -116,6 +143,11 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
   if (e.elite) {
     p.glow(x, y - 4, 23, '#ff9d2d99')
     p.star(x, y - 23, 2, '#ffd452')
+  }
+  if (a.theme >= 9 || e.variant > 0) {
+    outsider(p, a.theme, e, a.time)
+    if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
+    return
   }
   if (e.mode === 'captain' && e.hp > 0) {
     regalia(p, a.theme, e)

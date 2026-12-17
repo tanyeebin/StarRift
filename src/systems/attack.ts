@@ -88,7 +88,11 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
     proc = { heal: 0 }
   w.held = 0
   w.cd = (id === 'mighty_gauntlet' && a.buffs[id] ? 0.6 : d.cd) * p.rate * (a.buffs.dragon_slayer ? 0.5 : 1)
-  a.cues.add(['gun', 'sword', 'hammer', 'bow'].includes(d.kind) ? d.kind : 'magic')
+  a.cues.add(
+    (['gun', 'sword', 'hammer', 'bow'].includes(d.kind) ? d.kind : d.kind === 'fist' ? 'hit' : 'magic') +
+      ':' +
+      id,
+  )
   p.swing = 0.15
   a.still = 0
   a.used.add(w.id)

@@ -37,7 +37,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
     a.message = '效果已达上限'
     return
   }
-  a.cues.add('skill')
+  a.cues.add('skill:' + id)
   a.heal(0, -d.mana)
   w.skill = d.wait
   a.used.add(id)

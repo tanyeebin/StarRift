@@ -1,3 +1,4 @@
+import { combat } from '../data/balance'
 import { weather } from '../art/weather'
 import { drawUI } from '../ui/menu'
 import { venue, venueMap } from '../art/venues'
@@ -55,6 +56,7 @@ export class Dungeon extends PixelScene {
       this.bg = woodland(this.a.boxes)
     } else {
       this.a = this.run = new Run(data.seed, data.runId, store.data)
+      this.run.contract = !!data.contract
       this.run.select(data.active ?? 0)
       options(this.run)
       window.addEventListener(
@@ -102,7 +104,7 @@ export class Dungeon extends PixelScene {
     const a = this.run!
     this.stop()
     if (this.done) return
-    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training))) {
+    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training && !a.contract))) {
       modal('结算未写入', (store.error || '记录不一致') + button('retry', '重试'))
       return
     }
@@ -129,6 +131,14 @@ export class Dungeon extends PixelScene {
     const a = this.run
     if (!a) return
     const [cmd, k, i, product] = id.split(':')
+    if (id === 'ascend' || id === 'retire') {
+      if (a.resolveHidden(id === 'ascend')) {
+        close()
+        this.stop()
+        if (a.victory) this.finish()
+      }
+      return
+    }
     if (id === 'retry') this.finish()
     if (id === 'copy') {
       if (navigator.clipboard)
@@ -231,6 +241,7 @@ export class Dungeon extends PixelScene {
     }
     if (action) {
       this.stop()
+      if (action === 'portal') return
       if (action === 'choice') options(a)
       else if (action === 'statue') {
         const r = a.room
@@ -255,7 +266,7 @@ export class Dungeon extends PixelScene {
   key(k: string) {
     const a = this.a,
       r = this.run
-    if (this.reveal > 0 || this.done || !a.p.hp || r?.choice || r?.victory) return
+    if (this.reveal > 0 || this.done || !a.p.hp || r?.choice || r?.hiddenOffer || r?.victory) return
     if (k === 'Escape') {
       if (overlay.childElementCount) close()
       else this.pause()
@@ -281,7 +292,10 @@ export class Dungeon extends PixelScene {
     if (!r) return
     if (k === 'KeyM') {
       this.stop()
-      modal('第 ' + r.floor + ' 层　·　' + r.themes.at(-1), mapView(r) + button('close', '返回'))
+      modal(
+        '第 ' + r.floor + ' 层　·　' + r.floor + '-' + r.stage + '　·　' + r.themes.at(-1),
+        mapView(r) + button('close', '返回'),
+      )
     }
     if (k === 'KeyB' || k === 'Tab') {
       this.stop()
@@ -318,15 +332,33 @@ export class Dungeon extends PixelScene {
         this.acc -= 1 / 60
       }
       if (!a.p.hp) a.death = Math.min(0.33, a.death + ms / 1000)
-      if (!this.done) void music(r?.room.kind === 'boss' && r.locked ? 'boss' : 'layer' + (r?.floor || 1))
+      if (!this.done)
+        void music(
+          a.locked
+            ? r?.room.kind === 'boss'
+              ? 'boss'
+              : r?.room.kind === 'elite'
+                ? 'elite'
+                : 'combat'
+            : 'layer' + Math.min(3, r?.floor || 1),
+        )
       for (const sound of a.cues) void play(sound)
       a.cues.clear()
       if (a.message) {
         toast(a.message)
         a.message = ''
       }
-      if (r && (a.death >= 0.33 || (r.victory && !a.fallen.some((e) => e.boss)))) this.finish()
-      else if (r && !r.victory && a.p.hp && !r.locked) {
+      if (r?.hiddenOffer && !r.fallen.some((e) => e.boss)) {
+        this.stop()
+        modal(
+          '第四层裂隙',
+          '<p>20 秒内击败首领，隐藏通道已开启。</p><div class="row">' +
+            button('ascend', '进入第四层', true) +
+            button('retire', '胜利结算') +
+            '</div>',
+        )
+      } else if (r && (a.death >= 0.33 || (r.victory && !a.fallen.some((e) => e.boss)))) this.finish()
+      else if (r && !r.victory && !r.hiddenOffer && a.p.hp && !r.locked) {
         const v = r.pairs()[0]
         if (v && this.prompted !== v.id) {
           this.prompted = v.id
@@ -379,15 +411,17 @@ export class Dungeon extends PixelScene {
           ? '房心物品'
           : room.kind === 'start'
             ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
-            : room.kind === 'boss'
-              ? '层间裂隙'
-              : room.kind === 'shop'
-                ? '地下商店'
-                : room.kind === 'event' && !room.opened
-                  ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
-                  : room.kind === 'chest' && room.loot.length
-                    ? '宝箱'
-                    : ''
+            : room.kind === 'portal'
+              ? '传送 ' + r.floor + '-' + (r.stage + 1)
+              : room.kind === 'boss'
+                ? '层间裂隙'
+                : room.kind === 'shop'
+                  ? '地下商店'
+                  : room.kind === 'event' && !room.opened
+                    ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
+                    : room.kind === 'chest' && room.loot.length
+                      ? '宝箱'
+                      : ''
         if (help)
           extra =
             '<div class="hint">' +
@@ -398,6 +432,11 @@ export class Dungeon extends PixelScene {
       extra += mapView(r, true)
       if (r.locked && r.pairs().length) extra += '<div class="hint">可融合 · 清场后确认</div>'
       const boss = r.enemies.find((e) => e.boss)
+      if (boss && r.floor === 3 && !r.trial && r.time - r.bossStarted < combat.hiddenSeconds)
+        extra +=
+          '<div class="timerift">✦ 4　' +
+          Math.ceil(combat.hiddenSeconds - r.time + r.bossStarted) +
+          ' s</div>'
       if (boss)
         extra +=
           '<div class="boss">' +
@@ -418,6 +457,32 @@ export class Dungeon extends PixelScene {
     drawArena(this.pen, a)
     g.restore()
     if (r && r.gate > 0.25) this.pen.r(0, 0, 480, 270, 'rgba(5,12,26,' + (r.gate - 0.25) / 0.15 + ')')
+    if (r && !r.trial && r.room.kind === 'start' && r.time - r.arrival < 1.6) {
+      const age = r.time - r.arrival
+      g.save()
+      g.globalAlpha = Math.min(1, (1.6 - age) * 2.8, age * 6)
+      const n = r.floor + '-' + r.stage
+      this.pen.r(184, 81, 112, 34, '#0e1136ca')
+      for (const s of [-1, 1]) {
+        const x = 240 + s * 49
+        this.pen.star(x, 98, 3, '#ffc369')
+        this.pen.r(189, s < 0 ? 81 : 114, 102, 1, '#f7c271')
+      }
+      g.font = 'bold 25px monospace'
+      g.textAlign = 'center'
+      g.fillStyle = '#a55447'
+      g.fillText(n, 240, 109)
+      g.fillStyle = '#ffefba'
+      g.fillText(n, 240, 107)
+      g.restore()
+    }
+    if (r && r.gate > 0 && !store.data.settings.reduce) {
+      const k = r.gate / 0.4
+      for (let i = 0; i < 28; i++) {
+        const z = i * 2.4 + k * 3
+        this.pen.r(r.p.x + Math.cos(z) * 34 * k, r.p.y + Math.sin(z) * 19 * k - 60 * k, 2, 3, '#9affff')
+      }
+    }
     const h =
       hud(
         a,
@@ -425,6 +490,10 @@ export class Dungeon extends PixelScene {
           ? '第 ' +
               r.floor +
               ' 层 · ' +
+              r.floor +
+              '-' +
+              r.stage +
+              ' · ' +
               r.themes.at(-1) +
               (r.trial ? ' · 试炼' : '') +
               ' / ' +

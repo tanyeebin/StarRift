@@ -18,8 +18,8 @@ it('图集索引与运行时一致，武器参数、角色引用与配方均合�
     expect(atlas[k].keys).toEqual(Object.keys(data))
   expect(atlas['bosses/lords'].keys).toHaveLength(9)
   expect(atlas['enemies/foes'].keys).toHaveLength(27)
-  expect(new Set(biomes.flatMap((b) => b.cast.map((entry) => entry[0]))).size).toBe(27)
-  expect(new Set(biomes.map((b) => b.boss)).size).toBe(9)
+  expect(new Set(biomes.flatMap((b) => b.cast.map((entry) => entry[0]))).size).toBe(33)
+  expect(new Set(biomes.map((b) => b.boss)).size).toBe(11)
   for (const b of biomes) {
     expect(b.hp).toBeGreaterThan(0)
     expect(new Set(b.moves).size).toBe(3)

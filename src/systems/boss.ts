@@ -1,3 +1,4 @@
+import { moveSet } from '../data/rivals'
 import { combat } from '../data/balance'
 import { at, dir, dist, move, solid, clamp, type Point } from '../core/math'
 import { biomes } from '../data/biomes'
@@ -28,7 +29,7 @@ function summon(a: Arena, e: Enemy, n: number, crystal = false) {
 }
 export function bossAI(a: Arena, e: Enemy, dt: number) {
   const p = a.p,
-    t = biomes[a.theme],
+    moves = moveSet(a.theme, e.variant),
     angle = dir(e, p)
   if (e.hp < e.max * 0.5 && e.phase === 1) {
     e.phase = 2
@@ -53,9 +54,10 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
   const ring = (n: number, off = 0, gap = 0, s = 112) => {
     for (let j = 0; j < n; j++) if (!gap || j % (n / 2) >= gap) fire(e.angle + (j * turn) / n + off, s)
   }
-  const cast = t.moves[e.pattern % 3]
+  const cast = moves[e.pattern % 3]
   if (e.warn > 0) {
     if ((e.warn -= dt) > 1e-7) return
+    a.cues.add(['hammer:', 'magic:', 'gun:'][e.pattern % 3] + (0.55 + a.theme * 0.05))
     switch (cast) {
       case 'fan':
         for (let j = -1; j <= 1; j++) fire(e.angle + j * 0.29)
@@ -96,6 +98,10 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
         ring(6, -0.19, 0, 145)
         break
     }
+    if (e.variant === 1) {
+      for (const side of [-1, 1]) line(a, e, e.angle + side * 0.3, 4, 176, 0.62)
+    }
+    if (e.variant === 2) ring(hard ? 12 : 8, 0.18, 1, 94)
     if (hard && a.theme >= 6) {
       for (let j = 0; j < 3; j++)
         mark(a, e, at(e.target, e.angle + (j * turn) / 3 + e.pattern, 39), 14, 0.62 + j * 0.16)
@@ -131,7 +137,7 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
   e.pattern++
   e.angle = angle
   e.warn = 0.7
-  const mode = t.moves[e.pattern % 3]
+  const mode = moves[e.pattern % 3]
   e.target = { x: clamp(p.x, 100, 380), y: clamp(p.y, 68, 204) }
   switch (mode) {
     case 'roots':

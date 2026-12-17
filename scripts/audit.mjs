@@ -5,7 +5,7 @@ const root = 'dist/assets/'
 const manifest = JSON.parse(readFileSync(root + 'manifest.json', 'utf8'))
 for (const [name, v] of Object.entries(manifest)) {
   if (name === 'audio') {
-    assert.equal(v.length, 25)
+    assert.equal(v.length, 27)
     for (const sound of v) assert(statSync(root + 'audio/' + sound + '.wav').size > 400)
     continue
   }
@@ -48,4 +48,4 @@ for (const file of readdirSync(root).filter((s) => s.endsWith('.js'))) {
   ])
     assert(!text.includes(token), '生产包存在 ' + token)
 }
-console.log('已逐帧检查精灵透明边距、非空帧和图集尺寸。25 个音频齐全，未检出已知测试标记。')
+console.log('已逐帧检查精灵透明边距、非空帧和图集尺寸。27 个音频齐全，未检出已知测试标记。')

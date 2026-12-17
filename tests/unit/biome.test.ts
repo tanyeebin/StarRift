@@ -11,8 +11,10 @@ function stage(theme: number) {
   a.choose('' + a.offers[0])
   a.floor = 1 + Math.floor(theme / 3)
   a.theme = theme
+  a.beginStage(3)
   const boss = a.rooms.find((r) => r.kind === 'boss')!
   a.enter(boss.id, 2)
+  a.enemies[0].variant = 0
   return a
 }
 it('三层随机覆盖、八种模板、每门两格净宽、危险比例和出生容量', () => {

@@ -68,6 +68,7 @@ export function mob(
     angle: 0,
     phase: 1,
     pattern: 0,
+    variant: 0,
     walk: 0,
     route: 0,
     bearing: 0,

@@ -1,3 +1,4 @@
+import { bossName, roaming, flying } from '../data/rivals'
 import { captains } from './captains'
 import { combat } from '../data/balance'
 import { difference, type Snapshot } from './statistics'
@@ -7,7 +8,7 @@ import { initialize } from './passives'
 import { gear, arms } from '../data/weapons'
 import { catalog, instance, stockRoom } from '../data/loot'
 import { buffs, cards, grant, upgrades, useful } from '../data/rewards'
-import { trialGraph, type Room, graph, destination, opposite, entrance, exits } from '../world/map'
+import { trialGraph, type Room, sector, graph, destination, opposite, entrance, exits } from '../world/map'
 import { Arena, mob, forest, type Controls } from './arena'
 import { Random } from '../core/random'
 import type { Save, Score } from './save'
@@ -15,6 +16,25 @@ import { dist, center } from '../core/math'
 export class Run extends Arena {
   trial?: { rooms: Room[]; parent: Room; x: number; y: number }
   trials = 0
+  hiddenOffer = false
+  bossStarted = 0
+  resolveHidden(accept: boolean) {
+    if (!this.hiddenOffer || this.floor !== 3 || !this.p.hp) return false
+    this.hiddenOffer = false
+    if (!accept) {
+      this.victory = true
+      return true
+    }
+    this.checkpoints.push(this.snapshot())
+    this.floor = 4
+    this.theme = biomeFor(this.seed, 4)
+    this.themes.push(biomes[this.theme].name)
+    this.beginStage(1)
+    return true
+  }
+  contract = false
+  stage = 1
+  arrival = 0
   floor = 0
   rooms = graph(0, 1)
   room = this.rooms[0]
@@ -68,8 +88,14 @@ export class Run extends Arena {
     this.floor++
     this.theme = biomeFor(this.seed, this.floor)
     this.themes.push(biomes[this.theme].name)
-    this.rooms = graph(this.seed, this.floor)
-    for (const r of this.rooms) stockRoom(r, this.floor)
+    this.beginStage(this.contract && this.floor === 1 ? 3 : 1)
+    return true
+  }
+  beginStage(stage: number) {
+    this.stage = stage
+    this.arrival = this.time
+    this.rooms = sector(this.seed, this.floor, stage)
+    for (const r of this.rooms) stockRoom(r, Math.min(this.floor, 3))
     this.enter(0, -1)
     return true
   }
@@ -110,6 +136,9 @@ export class Run extends Arena {
           Math.round(theme.hp * combat.bossHealth[this.floor - 1] * (this.trial ? 0.8 : 1)),
           theme.boss,
         )
+      if (!this.trial) this.bossStarted = this.time
+      e.variant = this.contract && this.floor === 1 ? 0 : new Random(r.seed).fork('sovereign').int(3)
+      e.name = bossName(this.theme, e.variant)
       e.r = 16
       e.boss = true
       e.mode = 'boss'
@@ -134,6 +163,12 @@ export class Run extends Arena {
       e.cd += i * 0.14
       e.speed += this.floor * 3
       e.damage = this.floor === 1 ? 1 : (this.floor + Number(type === 2)) * 0.5
+      if (!elite && this.theme < 9 && this.stage === 2 && i === 0) {
+        e.variant = 2
+        e.name = roaming[this.theme]
+        e.mode = ['triple', 'bubble', 'seek', 'orb', 'mist', 'turret', 'fire', 'arrows', 'bolt'][this.theme]
+        e.speed = 31 + this.floor * 2
+      }
       if (!i && elite) {
         e.max = e.hp = 18 + this.floor * 14
         e.speed = 33 + this.floor * 3
@@ -142,7 +177,8 @@ export class Run extends Arena {
         e.elite = true
         e.mode = 'captain'
         e.pattern = rng.int(3)
-        e.name = captains[this.theme]
+        e.variant = this.stage === 2 ? 2 : 0
+        e.name = e.variant ? flying[this.theme] + '领主' : captains[this.theme]
       }
       return e
     })
@@ -175,10 +211,14 @@ export class Run extends Arena {
       Object.assign(this.p, { x, y })
       parent.ground.push(...parent.prize.map(instance))
       this.message = '试炼胜利　·　两件奖励已落在房心'
-    } else if (boss && this.floor === 3) this.victory = true
+    } else if (boss && this.floor >= 3) {
+      if (this.p.hp && this.floor === 3 && this.time - this.bossStarted <= combat.hiddenSeconds + 1e-6)
+        this.hiddenOffer = true
+      else this.victory = true
+    }
   }
   step(c: Controls, dt: number) {
-    if (this.victory) {
+    if (this.victory || this.hiddenOffer) {
       this.tickFallen(dt)
       return
     }
@@ -192,7 +232,7 @@ export class Run extends Arena {
     if (this.delay > 0 && (this.delay -= dt) <= 0) this.spawn()
     super.step(c, dt)
     const d = destination(this.p, this.room)
-    if (this.p.hp && !this.victory && d >= 0 && !this.locked && this.gate <= 0)
+    if (this.p.hp && !this.hiddenOffer && !this.victory && d >= 0 && !this.locked && this.gate <= 0)
       this.enter(this.room.edges[d], opposite(d))
   }
   get near() {
@@ -201,6 +241,7 @@ export class Run extends Arena {
   get facility() {
     const r = this.room
     return (
+      r.kind === 'portal' ||
       (r.kind === 'boss' && this.floor < 3) ||
       (r.kind === 'event' && !r.opened) ||
       (r.kind === 'chest' && r.loot.length > 0) ||
@@ -210,6 +251,10 @@ export class Run extends Arena {
   interact() {
     if (!this.near) return ''
     const r = this.room
+    if (r.kind === 'portal' && this.stage < 3) {
+      this.beginStage(this.stage + 1)
+      return 'portal'
+    }
     if (r.kind === 'boss' && this.floor < 3) {
       this.choice = true
       return 'choice'

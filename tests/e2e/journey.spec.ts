@@ -1,3 +1,4 @@
+import { sector } from '../../src/world/map'
 import { test, expect, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 test.skip(!process.env.JOURNEY || !process.env.PREVIEW, '生产跑局专用')
@@ -30,7 +31,7 @@ async function aim(page: Page) {
   else await page.mouse.move(735, 510)
 }
 test('新档 · 生产三层正常操作和下一局失败', async ({ page }) => {
-  test.setTimeout(240000)
+  test.setTimeout(480000)
   const extended = !!process.env.TRIAL_PATH,
     folder = extended ? 'extended' : 'production',
     seed = extended ? '833652' : '43488',
@@ -133,6 +134,31 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
   await page.getByLabel('种子', { exact: true }).fill(seed)
   await click('出发')
   await page.locator('article').filter({ hasText: '局内金币 +2' }).getByRole('button').click()
+  async function stages(floor: number) {
+    for (let stage = 1; stage <= 2; stage++) {
+      const rooms = sector(Number(seed), floor, stage)
+      const direction = 'wdsa'[rooms[0].edges.indexOf(1)]
+      await go(direction, '战斗')
+      await center(direction)
+      if (floor === 1) {
+        await page.mouse.down()
+        for (let n = 0; n < 360; n++) {
+          if ((await region.innerText()).includes('已清')) break
+          await aim(page)
+          await page.waitForTimeout(135)
+        }
+        await page.mouse.up()
+      }
+      await expect(region).toContainText('已清', { timeout: 42000 })
+      await go(direction, '传送')
+      await center(direction)
+      await page.keyboard.press('e')
+      await expect(region).toContainText(floor + '-' + (stage + 1))
+      await page.waitForTimeout(350)
+      await shot('portal-' + floor + '-' + stage)
+    }
+  }
+  await stages(1)
   await go(first, '战斗')
   await center(first)
   await page.mouse.down()
@@ -186,6 +212,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await shot('boss1')
     await exit('d')
     await pick(2)
+    await stages(2)
     await go('d', '雕像')
     await center('d')
     await page.keyboard.press('e')
@@ -209,6 +236,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await shot('boss2')
     await exit('d')
     await pick(2)
+    await stages(3)
     await fight('w')
     await chest('w')
     await go('w', '首领')
@@ -220,6 +248,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await shot('boss1')
     await exit('w')
     await pick(1)
+    await stages(2)
     for (let i = 0; i < 3; i++) {
       await go('a', '战斗')
       await center('a')
@@ -230,6 +259,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await shot('boss2')
     await exit('a')
     await pick(3)
+    await stages(3)
     await go('w', '雕像')
     for (let i = 0; i < 2; i++) {
       await go('w', '战斗')
@@ -240,7 +270,9 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await page.waitForTimeout(3200)
     await shot('boss3')
   }
-  await expect(page.getByText(/星核复燃/)).toBeVisible({ timeout: 23000 })
+  await expect(page.getByText(/胜利结算|星核复燃/).first()).toBeVisible({ timeout: 32000 })
+  if (await page.getByText('胜利结算').count()) await click('胜利结算')
+  await expect(page.getByText(/星核复燃/)).toBeVisible()
   await shot('win')
   await page.locator('summary').click()
   const breakdown = await page.locator('.breakdown').innerText()
@@ -259,7 +291,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
   await page.getByLabel('种子', { exact: true }).fill('1238356')
   await click('出发')
   await pick(1)
-  await go('w', '战斗')
+  await go('wdsa'[sector(1238356, 1, 1)[0].edges.indexOf(1)], '战斗')
   await expect(page.getByText('旅程结束')).toBeVisible({ timeout: 35000 })
   await shot('loss')
   await click('回到星港')

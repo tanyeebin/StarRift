@@ -40,6 +40,13 @@ test('开发隔离档三层、商店、宝箱、死亡和中断', async ({ page 
       await enter(page, 'fight')
       await page.screenshot({ path: 'artifacts/battle.png' })
     }
+    for (const stage of [1, 2]) {
+      await enter(page, 'portal')
+      await page.keyboard.press('e')
+      await expect(page.locator('.region').first()).toContainText(i + '-' + (stage + 1))
+      await page.waitForTimeout(350)
+      if (i === 1 && stage === 1) await page.screenshot({ path: 'artifacts/sector.png' })
+    }
     await enter(page, 'boss')
     await page.waitForTimeout(1000)
     await page.screenshot({ path: 'artifacts/boss' + i + '.png' })
@@ -54,6 +61,7 @@ test('开发隔离档三层、商店、宝箱、死亡和中断', async ({ page 
       await page.keyboard.press('e')
     }
   }
+  await click(page, '胜利结算')
   await expect(page.getByText(/星核复燃/)).toBeVisible()
   await page.screenshot({ path: 'artifacts/result.png' })
   await click(page, '回到星港')

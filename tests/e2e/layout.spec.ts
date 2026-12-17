@@ -10,7 +10,7 @@ test('多分辨率、设置存储和请求检查', async ({ page, browser }) => 
   })
   page.on('response', (res) => {
     if (res.status() >= 400) faults.push(res.url())
-    if (res.url().endsWith('.wav')) sounds.add(res.url().split('/').pop()!)
+    if (new URL(res.url()).pathname.endsWith('.wav')) sounds.add(res.url().split('/').pop()!)
   })
   const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
   const check = async () => {

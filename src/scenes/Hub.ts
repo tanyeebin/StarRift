@@ -156,7 +156,12 @@ export class Hub extends PixelScene {
       }
       void play('door')
       this.busy = true
-      this.scene.start('Dungeon', { runId, seed, active: this.practice?.active })
+      this.scene.start('Dungeon', {
+        runId,
+        seed,
+        active: this.practice?.active,
+        contract: id === 'contract',
+      })
     }
   }
   update(t: number, dt: number) {

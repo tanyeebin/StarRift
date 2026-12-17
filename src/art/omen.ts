@@ -2,7 +2,7 @@ import { defeatDuration } from '../data/balance'
 import type { Arena, Enemy, Bullet } from '../systems/arena'
 import type { Hazard } from '../systems/hazards'
 import { at } from '../core/math'
-import { biomes } from '../data/biomes'
+import { moveSet } from '../data/rivals'
 import type { Pen } from './pixel'
 import { store } from '../systems/save'
 const light = [
@@ -15,6 +15,8 @@ const light = [
   '#ff8037',
   '#9ffaff',
   '#d6a5ff',
+  '#ffde92',
+  '#ff6844',
 ]
 const shade = [
   '#488445',
@@ -26,6 +28,8 @@ const shade = [
   '#f53330',
   '#3389ef',
   '#7565fd',
+  '#70fbff',
+  '#bd2242',
 ]
 const white = '#fff2c7'
 export function fragments(p: Pen, k: number, e: Enemy) {
@@ -112,7 +116,7 @@ export function bossAura(p: Pen, a: Arena, e: Enemy) {
     }
   }
   if (e.warn <= 0 && e.sequence <= 0.82) return
-  const attack = biomes[k].moves[e.pattern % 3]
+  const attack = moveSet(k, e.variant)[e.pattern % 3]
   const u = e.warn > 0 ? 1 - e.warn / 0.7 : 1 + (1.15 - e.sequence) * 3
   const radius = e.warn > 0 ? 38 - u * 14 : 22 + (u - 1) * 18
   g.save()
@@ -221,7 +225,7 @@ export function spell(p: Pen, h: Hazard, k: number, t: number) {
   if (h.length) {
     const r = h.r,
       L = h.length
-    if (k === 3 || k === 5) {
+    if (k === 3 || k === 5 || k >= 9) {
       p.r(0, -r, L, r * 2, shade[k] + 'ce')
       p.r(0, -1, L, 3, white)
     }
