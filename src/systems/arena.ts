@@ -300,7 +300,7 @@ export class Arena extends Inventory {
     this.cues.add('hit')
     e.hp = Math.max(0, round(e.hp - d))
     e.flash = 0.11
-    this.effect(e, 'hit', '#ffe7a1', 8, 0.35, 0, String(round(d)))
+    this.effect(e, 'hit', '#ffe7a1', 8, 0.35, dir(this.p, e), String(round(d)), w?.id)
     if (!e.hp) {
       this.fallen.push(e)
       this.kills++

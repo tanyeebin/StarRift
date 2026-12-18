@@ -1103,3 +1103,35 @@ body:has(#overlay:not(:empty)) .pads {
 .tank .adventurer {
   left: 0.5%;
 }
+
+.sovereign {
+  position: absolute;
+  pointer-events: none;
+  left: 0.2%;
+  top: 34%;
+  width: 15.6%;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse, #231735ed 12%, #181124b0 49%, transparent 71%);
+}
+.sovereign:before {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  transform: rotate(45deg);
+  border: 1px solid #efbe6980;
+  outline: 1px solid #ffc16c44;
+  outline-offset: 4px;
+}
+.sovereign div {
+  position: absolute;
+  inset: 0;
+  background-size: 600% 900%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 2px #130b29);
+}
+.sovereign.phase2 div {
+  filter: drop-shadow(0 0 0.5cqw #ff522b);
+}
+.sovereign.phase2:before {
+  border-color: #ff7656;
+}

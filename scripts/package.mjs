@@ -70,6 +70,8 @@ const files = [
 ]
 const take = (dir, pattern) => files.push(...collect(dir, (p) => pattern.test(p)).map((p) => dir + '/' + p))
 for (const dir of ['src', 'scripts', 'assets/source', 'tests']) take(dir, /\.(ts|mjs|css)$/)
+take('assets/source', /^court[0-4]\.png$/)
+take('public', /^assets\/court(192|52|36|24)\.png$/)
 take('assets/source', /^journey[123]\.png$/)
 take('public', /^assets\/portraits\/[a-z_]+\.png$/)
 take('public', /^(THIRD_PARTY\.txt|assets\/(manifest\.json|sprites\/.+\.png|audio\/.+\.wav))$/)

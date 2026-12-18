@@ -1,3 +1,4 @@
+import { medallion } from '../art/court'
 import { combat } from '../data/balance'
 import { weather } from '../art/weather'
 import { drawUI } from '../ui/menu'
@@ -446,6 +447,7 @@ export class Dungeon extends PixelScene {
           ' s</div>'
       if (boss)
         extra +=
+          medallion(r.theme, boss.variant, boss.phase) +
           '<div class="boss">' +
           boss.name +
           '　阶段 ' +

@@ -1,3 +1,4 @@
+import { court, loadCourt } from './court'
 import { outsider } from './outsider'
 import { regalia } from './regalia'
 import { defeatDuration } from '../data/balance'
@@ -45,6 +46,7 @@ const keys = [
 const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.7.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
+  await loadCourt()
   await Promise.all(
     refs.map(async (_, i) => {
       const img = new Image()
@@ -143,6 +145,10 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
   if (e.elite) {
     p.glow(x, y - 4, 23, '#ff9d2d99')
     p.star(x, y - 23, 2, '#ffd452')
+  }
+  if (court(p, a, e)) {
+    if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
+    return
   }
   if (a.theme >= 9 || e.variant > 0) {
     outsider(p, a.theme, e, a.time)

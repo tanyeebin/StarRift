@@ -1,4 +1,4 @@
-import { bossName, roaming, flying } from '../data/rivals'
+import { sentries, tactics, bossName, roaming, flying } from '../data/rivals'
 import { captains } from './captains'
 import { combat } from '../data/balance'
 import { difference, type Snapshot } from './statistics'
@@ -6,7 +6,7 @@ import { layout, spawnSites } from '../world/layout'
 import { biomes, biomeFor } from '../data/biomes'
 import { initialize } from './passives'
 import { gear, arms } from '../data/weapons'
-import { catalog, instance, stockRoom, marketPool } from '../data/loot'
+import { shrineOrder, catalog, instance, stockRoom, marketPool } from '../data/loot'
 import { buffs, cards, grant, upgrades, useful } from '../data/rewards'
 import { trialGraph, type Room, sector, graph, destination, opposite, entrance, exits } from '../world/map'
 import { Arena, mob, forest, type Controls } from './arena'
@@ -95,7 +95,8 @@ export class Run extends Arena {
     this.stage = stage
     this.arrival = this.time
     this.rooms = sector(this.seed, this.floor, stage)
-    for (const r of this.rooms) stockRoom(r, Math.min(this.floor, 3))
+    const shrine = shrineOrder(this.seed, this.floor)[stage - 1]
+    for (const r of this.rooms) stockRoom(r, Math.min(this.floor, 3), shrine)
     this.enter(0, -1)
     return true
   }
@@ -153,8 +154,17 @@ export class Run extends Arena {
       multi = !elite && !!new Random(r.seed).fork('waves').int(2)
     const total = elite
       ? this.floor + 2
-      : 2 + this.floor + new Random(r.seed).fork('count').int(2 + this.floor)
+      : combat.reinforcements[this.floor - 1] +
+        2 +
+        this.floor +
+        new Random(r.seed).fork('count').int(2 + this.floor)
     const count = multi ? Math.floor((total + this.waves) / 2) : total
+    if (spawns.length < count) {
+      for (const pt of rng.shuffle(spawnSites(this.boxes, this.terrain, 8))) {
+        if (dist(pt, this.p) > 46 && spawns.every((o) => dist(pt, o) >= 19)) spawns.push(pt)
+        if (spawns.length >= count) break
+      }
+    }
     this.enemies = spawns.slice(0, count).map((v, i) => {
       const type = rng.int(3),
         [name, hp, mode] = biomes[this.theme].cast[type]
@@ -168,6 +178,13 @@ export class Run extends Arena {
         e.name = roaming[this.theme]
         e.mode = ['triple', 'bubble', 'seek', 'orb', 'mist', 'turret', 'fire', 'arrows', 'bolt'][this.theme]
         e.speed = 31 + this.floor * 2
+      }
+      if (!elite && i === Math.min(count, spawns.length) - 1 && (!multi || this.waves === 0)) {
+        e.name = sentries[this.theme]
+        e.mode = tactics[this.theme]
+        e.variant = 3
+        e.hp = e.max = biomes[this.theme].cast[0][1] + this.floor
+        e.damage = Math.max(1, this.floor * 0.5)
       }
       if (!i && elite) {
         e.max = e.hp = 18 + this.floor * 14

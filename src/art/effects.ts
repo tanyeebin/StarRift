@@ -1,3 +1,4 @@
+import { flare } from './burst'
 import { cast, detonate } from './surge'
 import { at } from '../core/math'
 import type { Pen } from './pixel'
@@ -68,6 +69,13 @@ export function missile(p: Pen, b: Bullet, id: string, t: number) {
   g.rotate(b.dir)
   const line = (x: number, y: number, u: number, v: number, col = c, w = 1) => p.line(x, y, u, v, col, w)
   p.glow(0, 0, 9, c + '90')
+  if (k === 'staff' || k === 'bow' || id === 'stellar_cannon') {
+    for (const side of [-1, 1])
+      for (let i = 1; i <= 15; i++) {
+        const w = side * Math.sin(t * 23 - i * 0.36) * (k === 'bow' ? 1.6 : 3.2)
+        p.r(-i, w, 2, 1, i < 5 ? white : c + (i < 9 ? 'cf' : '72'))
+      }
+  }
   if (k === 'bow') {
     const len = id === 'crossbow' ? 7 : id === 'rapid_bow' ? 16 : 11
     line(-len, 0, 2, 0, '#181631', 2)
@@ -155,6 +163,11 @@ export function impact(p: Pen, f: Fx, id: string, u: number) {
     kind = arms[id].kind,
     r = f.r * (0.5 + 0.5 * u),
     hammer = kind === 'hammer'
+  if (f.kind === 'muzzle' || f.kind === 'hit') {
+    flare(p, f, u, c, id)
+    return f.kind === 'muzzle'
+  }
+  if (f.kind !== 'beam') flare(p, f, u, c, id)
   if (f.kind === 'cast') {
     cast(p, f, id, u, c)
     return true

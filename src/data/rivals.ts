@@ -26,3 +26,30 @@ export const roaming = [
   '雷云灵',
 ]
 export const flying = ['绿翼', '水镜', '日蚀', '棱晶', '毒雾', '钢翅', '烈焰', '霜翎', '惊雷']
+
+export const sentries = [
+  '伞火菇童',
+  '螺潮咒师',
+  '曜日圣甲虫',
+  '紫晶织蛛',
+  '瘴沼蛞蝓',
+  '发条猎犬',
+  '焰尾蜥',
+  '冰镜狐',
+  '雷角羊',
+  '圣环瞳',
+  '狱叉小鬼',
+]
+export const tactics = [
+  'bloom',
+  'fork',
+  'pounce',
+  'snare',
+  'bloom',
+  'pounce',
+  'fork',
+  'snare',
+  'pounce',
+  'bloom',
+  'fork',
+]

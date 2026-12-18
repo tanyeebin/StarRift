@@ -22,10 +22,10 @@ export function layout(r: Room, theme: number) {
   if (r.kind === 'event') boxes.push({ x: 226, y: 125, w: 28, h: 17 })
   return { boxes, terrain, pattern }
 }
-export function spawnSites(boxes: Box[], terrain: Box[]) {
+export function spawnSites(boxes: Box[], terrain: Box[], spacing = 32) {
   const points = []
-  for (let x = 104; x <= 376; x += 32)
-    for (let y = 70; y <= 205; y += 32) {
+  for (let x = 104; x <= 376; x += spacing)
+    for (let y = 70; y <= 205; y += spacing) {
       const v = { x, y }
       if (
         !solid(v, [...boxes, ...terrain], 11) &&

@@ -1,10 +1,10 @@
 {
   "name": "star-rift",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "assets": "node assets/source/portraits.mjs && node assets/source/atlas.mjs && node assets/source/music.mjs",
+    "assets": "node assets/source/court.mjs && node assets/source/portraits.mjs && node assets/source/atlas.mjs && node assets/source/music.mjs",
     "dev": "vite --host 127.0.0.1",
     "preview": "vite preview --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

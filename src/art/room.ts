@@ -159,10 +159,7 @@ function drawPlayer(p: Pen, a: Arena) {
 function drawShots(p: Pen, a: Arena) {
   for (const e of a.enemies) lifeBar(p, e)
   for (const b of a.bullets) {
-    if (b.source) {
-      hostileShot(p, b, a.theme, a.time)
-      continue
-    }
+    if (b.source) continue
     if (b.gun) {
       missile(p, b, b.gun.id, a.time)
       continue
@@ -193,9 +190,12 @@ function drawShots(p: Pen, a: Arena) {
       p.g.fillStyle = f.color
       p.g.fillText(f.text, f.x, f.y - 17 - u * 14)
     }
+    if (f.kind === 'hit' && f.weapon) continue
     for (let i = 0; i < 20; i++) {
       const pt = at(f, f.kind === 'arc' ? f.angle - 1 + i * 0.1 : i * 0.314, f.r * (0.55 + u * 0.45))
       p.r(pt.x, pt.y, 2, 1, f.color)
     }
   }
+  // Enemy projectiles must remain readable above friendly effects.
+  for (const b of a.bullets) if (b.source) hostileShot(p, b, a.theme, a.time)
 }

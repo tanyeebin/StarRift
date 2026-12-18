@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 const prod = !!process.env.PREVIEW
-const baseURL = 'http://127.0.0.1:' + (prod ? 4185 : 5185)
+const baseURL = 'http://127.0.0.1:' + (prod ? process.env.PREVIEW_PORT || 4185 : 5185)
 export default defineConfig({
   testDir: 'tests/e2e',
   workers: 1,

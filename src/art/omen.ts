@@ -1,3 +1,4 @@
+import { eruption } from './burst'
 import { defeatDuration } from '../data/balance'
 import type { Arena, Enemy, Bullet } from '../systems/arena'
 import type { Hazard } from '../systems/hazards'
@@ -179,6 +180,12 @@ export function hostileShot(p: Pen, b: Bullet, k: number, t: number) {
   g.save()
   g.translate(Math.round(x), Math.round(y))
   g.rotate(b.dir)
+  if (b.source?.boss || b.source?.elite) {
+    for (let i = 0; i < 14; i++) {
+      const v = Math.sin(i * 0.4 + t * 14) * i * 0.2
+      for (const side of [-1, 1]) p.r(-i, side * (2 + v), 2, 1, i < 5 ? white : c + 'aa')
+    }
+  }
   p.glow(0, 0, 9, '#ff462aaa')
   p.line(-7, 0, 0, 0, '#ff402f99', 2)
   // Red outline and white center stay consistent for all damaging enemy shots.
@@ -217,6 +224,7 @@ export function hostileShot(p: Pen, b: Bullet, k: number, t: number) {
 // Extra pixels stay inside the actual telegraph, with its outline drawn separately.
 export function spell(p: Pen, h: Hazard, k: number, t: number) {
   if (h.wait > 0) return
+  eruption(p, h, k, light[k], shade[k])
   const c = light[k],
     g = p.g
   g.save()

@@ -42,7 +42,9 @@ export function marketPool(r: Random, floor = 0) {
   if (floor) for (let j = 0; j < 3; j++) ids.push(draw(r, 3 + weighted(r, itemWeights[floor - 1]), ids))
   return ids
 }
-export function stockRoom(room: Room, floor: number) {
+export const shrineOrder = (seed: number, floor: number) =>
+  new Random(seed).fork('shrines:' + floor).shuffle([0, 1, 2])
+export function stockRoom(room: Room, floor: number, shrine?: number) {
   const r = new Random(room.seed).fork('loot')
   if (room.kind === 'shop') room.stock = marketPool(r, floor)
   if (room.kind === 'chest') {
@@ -50,7 +52,7 @@ export function stockRoom(room: Room, floor: number) {
     room.loot = [draw(r, weighted(r, chestWeights[room.tier]))]
   }
   if (room.kind === 'event') {
-    room.statue = r.int(3)
+    room.statue = shrine ?? r.int(3)
     room.cost = r.int(2) + 1
     room.blood = r.int(2) === 1
     room.prize =

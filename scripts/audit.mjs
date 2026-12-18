@@ -2,6 +2,24 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 const root = 'dist/assets/'
+for (const n of [192, 52, 36, 24]) {
+  const sheet = PNG.sync.read(readFileSync(root + 'court' + n + '.png'))
+  assert.equal(sheet.width, n * 6)
+  assert.equal(sheet.height, n * 9)
+  const silhouettes = new Set()
+  for (let id = 0; id < 53; id++) {
+    const rows = []
+    for (let j = 0; j < n; j++) {
+      const start = ((Math.floor(id / 6) * n + j) * sheet.width + (id % 6) * n) * 4
+      rows.push(sheet.data.subarray(start, start + n * 4))
+    }
+    const mask = Buffer.concat(rows).filter((_, i) => i % 4 === 3)
+    assert(mask.filter((x) => x).length > n * n * 0.12, 'empty sprite ' + id)
+    silhouettes.add(mask.toString('base64'))
+  }
+  assert.equal(silhouettes.size, 53)
+}
+console.log('33 名首领、9 名统领和 11 种普通敌人四档轮廓验证通过')
 const figures = readdirSync(root + 'portraits/')
 assert.equal(figures.length, 12)
 const silhouettes = new Set()

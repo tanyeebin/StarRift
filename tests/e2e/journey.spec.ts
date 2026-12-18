@@ -31,7 +31,7 @@ async function aim(page: Page) {
   else await page.mouse.move(735, 510)
 }
 test('新档 · 生产三层正常操作和下一局失败', async ({ page }) => {
-  test.setTimeout(480000)
+  test.setTimeout(640000)
   const extended = !!process.env.TRIAL_PATH,
     folder = extended ? 'extended' : 'production',
     seed = extended ? '833652' : '43488',
@@ -89,7 +89,21 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
   }
   const center = async (k: string) => hold(k, ['w', 's'].includes(k) ? 640 : 1370)
   const clear = async () => {
-    await expect(region).toContainText('已清', { timeout: 26000 })
+    await expect(region).toContainText('已清', { timeout: 49000 })
+  }
+  // Return to the door axis after each sidestep, including after a second wave.
+  const bowFight = async () => {
+    for (let j = 0; j < 10; j++) {
+      if ((await region.innerText()).includes('已清')) return
+      await page.waitForTimeout(j === 0 ? 6200 : 1700)
+      if ((await region.innerText()).includes('已清')) return
+      const key = ['s', 'w', 'a', 'd'][j % 4]
+      const ms = j % 4 < 2 ? 365 : 290
+      await hold(key, ms)
+      await page.waitForTimeout(2600)
+      await hold(({ s: 'w', w: 's', a: 'd', d: 'a' } as Record<string, string>)[key], ms)
+    }
+    await clear()
   }
   const pick = async (index: number) => {
     await click('选择 ' + index)
@@ -142,14 +156,14 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
       await center(direction)
       if (floor === 1) {
         await page.mouse.down()
-        for (let n = 0; n < 360; n++) {
+        for (let n = 0; n < 490; n++) {
           if ((await region.innerText()).includes('已清')) break
           await aim(page)
           await page.waitForTimeout(135)
         }
         await page.mouse.up()
       }
-      await expect(region).toContainText('已清', { timeout: 42000 })
+      await expect(region).toContainText('已清', { timeout: 63000 })
       await go(direction, '传送')
       await center(direction)
       await page.keyboard.press('e')
@@ -162,7 +176,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
   await go(first, '战斗')
   await center(first)
   await page.mouse.down()
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; i < 400; i++) {
     if ((await region.textContent())?.includes('已清')) break
     await aim(page)
     await page.waitForTimeout(155)
@@ -252,14 +266,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     for (let i = 0; i < 3; i++) {
       await go('a', '战斗')
       await center('a')
-      // Step around cover if the bow has no open line from its raised grip.
-      await page.waitForTimeout(3500)
-      if (!(await region.innerText()).includes('已清')) {
-        await hold('s', 320)
-        await page.waitForTimeout(2400)
-        await hold('w', 320)
-      }
-      await clear()
+      await bowFight()
     }
     await go('a', '首领')
     await page.waitForTimeout(2200)
@@ -277,7 +284,7 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await page.waitForTimeout(3200)
     await shot('boss3')
   }
-  await expect(page.getByText(/胜利结算|星核复燃/).first()).toBeVisible({ timeout: 32000 })
+  await expect(page.getByText(/胜利结算|星核复燃/).first()).toBeVisible({ timeout: 55000 })
   if (await page.getByText('胜利结算').count()) await click('胜利结算')
   await expect(page.getByText(/星核复燃/)).toBeVisible()
   await shot('win')

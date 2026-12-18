@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
   test.skip(!process.env.PREVIEW, '仅在生产包回归')
+  test.setTimeout(90000)
   const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -43,8 +44,8 @@ test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
     await page.waitForTimeout(160)
     await page.mouse.move(680, down ? 565 : 200)
   }
-  for (let i = 0; i < 5; i++) {
-    await dodge(entered, 1090 + 2800 * i, i % 2 === 0)
+  for (let i = 0; i < 7; i++) {
+    await dodge(entered, 1090 + 2540 * i, i % 2 === 0)
     if (!i) await page.screenshot({ path: 'artifacts/starter-fight.png' })
   }
   await page.waitForFunction(
@@ -55,7 +56,7 @@ test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
   const changed = Date.now()
   await page.screenshot({ path: 'artifacts/starter-half.png' })
   // The previous dodge is still on cooldown when phase two starts.
-  for (let i = 0; i < 3; i++) await dodge(changed, 3990 + 2800 * i, i % 2 === 1)
+  for (let i = 0; i < 7; i++) await dodge(changed, 1260 + 2540 * i, i % 2 === 1)
   await expect(page.locator('.hud').first()).toContainText('首领 · 已清', { timeout: 17000 })
   await page.mouse.up()
   await page.screenshot({ path: 'artifacts/starter-clear.png' })

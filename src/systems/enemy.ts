@@ -5,6 +5,10 @@ import { shoot } from './attack'
 import { mark, line } from './hazards'
 import { bossAI } from './boss'
 const ranges: Record<string, number> = {
+  pounce: 98,
+  bloom: 110,
+  snare: 150,
+  fork: 165,
   touch: 16,
   crab: 20,
   hot: 20,
@@ -74,6 +78,7 @@ export function ai(a: Arena, e: Enemy, dt: number) {
       if (mode === 'push') move(target, angle, 24, a.boxes)
       e.rush = 0
     }
+    if (e.rush <= 0 && mode === 'pounce') mark(a, e, e, 18, 0.5)
     if (e.rush <= 0 && mode === 'worm' && e.chain > 0) {
       e.chain--
       e.angle = dir(e, target)
@@ -85,6 +90,29 @@ export function ai(a: Arena, e: Enemy, dt: number) {
   if (e.warn > 0) {
     if ((e.warn -= dt) <= 0) {
       switch (mode) {
+        case 'bloom':
+          for (let i = 0; i < 5; i++) fire(e.angle + (i * 2 * Math.PI) / 5, 83)
+          break
+        case 'fork':
+          fire(e.angle - 0.21, 108)
+          fire(e.angle + 0.21, 108)
+          e.burst = 1
+          e.interval = 0.32
+          break
+        case 'snare':
+          for (const side of [-1, 1])
+            mark(
+              a,
+              e,
+              at(e.target, e.angle + Math.PI / 2, side * 13),
+              17,
+              0.67,
+              a.theme === 7 ? 'freeze' : 'root',
+            )
+          break
+        case 'pounce':
+          e.rush = 0.44
+          break
         case 'touch':
         case 'crab':
         case 'hot':
