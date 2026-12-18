@@ -1,3 +1,4 @@
+import { finishRebirth } from './lives'
 import { test, expect } from '@playwright/test'
 test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
   test.skip(!!process.env.PREVIEW, '仅开发模式')
@@ -49,6 +50,7 @@ test('九种首领真场景，隔离切换与伤害', async ({ page }) => {
       a.floor = 1
       a.hit(a.enemies[0], 9999)
     })
+    await finishRebirth(page)
     await expect(page.locator('.boss')).toHaveCount(0)
     await page.waitForTimeout(240)
     await page.screenshot({ path: 'artifacts/defeated/' + i + '.png' })

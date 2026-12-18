@@ -1,3 +1,4 @@
+import { defeat } from './lives'
 import { it, expect } from 'vitest'
 import { Run } from '../../src/systems/run'
 import { fresh, valid, settle } from '../../src/systems/save'
@@ -32,7 +33,7 @@ it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档�
     expect(a.rooms.every((r) => ['fight', 'start', 'shop', 'boss'].includes(r.kind))).toBe(true)
     expect(a.rooms.find((r) => r.kind === 'shop')!.stock).toHaveLength(6)
     a.enter(a.rooms.find((r) => r.kind === 'boss')!.id, 2)
-    a.hit(a.enemies[0], 99999)
+    defeat(a, a.enemies[0])
     a.step(controls(), 1 / 60)
     expect(a.victory).toBe(true)
     const s = fresh()
@@ -63,7 +64,7 @@ it('33位首领都有三招，能出招、按血量转阶段、死亡', () => {
       a.step(controls(), 1 / 60)
       expect(e.phase).toBe(2)
       for (let j = 0; j < 550; j++) a.step(controls(), 1 / 60)
-      a.hit(e, 99999)
+      defeat(a, e)
       a.step(controls(), 1 / 60)
       expect(a.locked).toBe(false)
     }

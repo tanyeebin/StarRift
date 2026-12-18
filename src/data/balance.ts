@@ -1,4 +1,8 @@
 export const combat = {
+  defenseCap: 0.8,
+  rebirthTime: 1.35,
+  rebirthHealth: 0.45,
+  rebirthRate: 0.82,
   hiddenSeconds: 20,
   manaOnKill: 0.12,
   bossHealth: [1.4, 1.5, 1.6, 1.7],
@@ -7,3 +11,5 @@ export const combat = {
 }
 
 export const defeatDuration = (boss: boolean) => (boss ? 0.76 : 0.27)
+
+export const secondLife = (theme: number, variant: number) => [9, 15, 27, 32].includes(theme * 3 + variant)

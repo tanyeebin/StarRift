@@ -110,6 +110,10 @@ const phrases = `裂隙旅团=Rift Company
 初始护盾=Starting shield
 局内金币=Run gold
 主伤=Base damage
+常驻上限80%=80% passive cap
+命印=Lives
+复苏中=Rising
+再临=Reborn
 敌伤=Damage taken
 移动速度=Speed
 攻击间隔=Attack interval

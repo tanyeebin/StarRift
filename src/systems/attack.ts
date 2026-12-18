@@ -258,9 +258,17 @@ export function tickBullets(a: Arena, dt: number) {
     return true
   }
   let kept = 0
-  for (const b of live)
-    if (advance(b)) live[kept++] = b
+  // A lethal hit may cancel hostile shots while we are iterating this very list.
+  let rising = false
+  for (const b of live) {
+    if (!(rising && b.source) && advance(b)) live[kept++] = b
     else a.releaseShot(b)
+    if (!rising && live !== a.bullets && a.enemies.some((e) => e.rebirth > 0)) rising = true
+  }
   live.length = kept
-  a.bullets = revives === a.revives ? live : live.filter((b) => !b.source || dist(a.p, b) > 42)
+  a.bullets = rising
+    ? live.filter((b) => !b.source)
+    : revives === a.revives
+      ? live
+      : live.filter((b) => !b.source || dist(a.p, b) > 42)
 }

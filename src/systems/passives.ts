@@ -1,3 +1,4 @@
+import { combat } from '../data/balance'
 import { at, clamp, dir, dist, move, round, steer, type Point } from '../core/math'
 import { starters, heroes } from '../data/heroes'
 import { type Gear, gear } from '../data/weapons'
@@ -48,7 +49,7 @@ export function damagePlayer(a: Arena, damage: number, source?: Enemy, terrain =
   }
   if (!terrain && (b.meteor_gun || (b.mineral_water && a.rng.next() < 0.4))) return
   const flat =
-    p.def +
+    Math.min(p.def, damage * combat.defenseCap) +
     (b.guard_potion ? 1 : 0) +
     (b.shield_will ? 3 : 0) +
     (b.pan ? 6 : 0) +

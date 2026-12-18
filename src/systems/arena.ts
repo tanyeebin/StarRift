@@ -1,4 +1,4 @@
-import { combat, defeatDuration } from '../data/balance'
+import { secondLife, combat, defeatDuration } from '../data/balance'
 import { type Point, type Box, dir, dist, move, round, clamp, center } from '../core/math'
 import { CombatLog } from './statistics'
 import { Random } from '../core/random'
@@ -37,6 +37,10 @@ export function mob(
   return {
     death: 0,
     awakened: -1,
+    rebirth: 0,
+    reborn: false,
+    moving: false,
+    facing: 1,
     mode: ['touch', 'thorn', 'charge'][type],
     target: { x, y },
     sequence: 0,
@@ -282,7 +286,7 @@ export class Arena extends Inventory {
     damagePlayer(this, damage, source, terrain)
   }
   hit(e: Enemy, d: number, w?: Gear, primary = true, proc = { heal: 0 }) {
-    if (e.hp <= 0) return
+    if (e.hp <= 0 || e.rebirth > 0) return
     if (primary && w) {
       if (this.p.hero === 'werewolf' && e.effects.bleed) d++
       if (w.id === 'bone_bow' && this.rng.next() < 0.15) d *= 2
@@ -299,9 +303,21 @@ export class Arena extends Inventory {
       d = e.hp
     this.cues.add('hit')
     e.hp = Math.max(0, round(e.hp - d))
-    e.flash = 0.11
+    e.flash = e.boss ? 0.18 : 0.11
     this.effect(e, 'hit', '#ffe7a1', 8, 0.35, dir(this.p, e), String(round(d)), w?.id)
     if (!e.hp) {
+      if (e.boss && !e.reborn && secondLife(this.theme, e.variant)) {
+        e.reborn = true
+        e.rebirth = combat.rebirthTime
+        e.hp = e.max = Math.ceil(e.max * combat.rebirthHealth)
+        e.warn = e.sequence = e.flash = e.burn = e.bleed = 0
+        e.effects = {}
+        this.bullets = this.bullets.filter((b) => !b.source)
+        this.dangers = []
+        this.ice = []
+        this.cues.add('warn')
+        return
+      }
       this.fallen.push(e)
       this.kills++
       if (this.manaRoll.next() < combat.manaOnKill && this.p.mp < this.p.cap) {
@@ -390,7 +406,21 @@ export class Arena extends Inventory {
     if (!this.locked) {
       if (this.bullets.length) tickBullets(this, dt)
     } else {
-      for (const e of this.enemies)
+      for (const e of this.enemies) {
+        e.moving = false
+        if (e.rebirth > 0) {
+          e.rebirth = Math.max(0, e.rebirth - dt)
+          if (!e.rebirth) {
+            e.phase = 2
+            e.awakened = this.time
+            e.cd = 0.85
+            e.speed *= 1.35
+            e.pattern = -1
+            this.effect(e, 'burst', '#ffbf4d', 42, 0.6)
+            this.cues.add('magic:1')
+          }
+          continue
+        }
         if (e.hp > 0 && ailments(this, e, dt)) {
           const speed = e.speed,
             s = e.effects
@@ -407,6 +437,7 @@ export class Arena extends Inventory {
           else e.flash = Math.max(0, e.flash - dt)
           e.speed = speed
         }
+      }
       tickBullets(this, dt)
       if (this.enemies.some((e) => e.boss && e.hp <= 0)) {
         this.enemies = []

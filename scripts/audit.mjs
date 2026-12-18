@@ -80,3 +80,39 @@ for (const file of readdirSync(root).filter((s) => s.endsWith('.js'))) {
     assert(!text.includes(token), '生产包存在 ' + token)
 }
 console.log('已逐帧检查精灵透明边距、非空帧和图集尺寸。27 个音频齐全，未检出已知测试标记。')
+
+const poses = new Set()
+for (let sheet = 0; sheet < 3; sheet++) {
+  const image = PNG.sync.read(readFileSync(root + 'motion' + sheet + '.png'))
+  assert.equal(image.width, 1536)
+  assert.equal(image.height, 2112)
+  for (let id = 0; id < 11; id++) {
+    const rig = []
+    for (let clip = 0; clip < 9; clip++) {
+      const frames = new Set()
+      for (let j = 0; j < 8; j++) {
+        const bytes = Buffer.alloc(64 * 64 * 4)
+        PNG.bitblt(
+          image,
+          { data: bytes, width: 64, height: 64 },
+          ((clip % 3) * 8 + j) * 64,
+          (id * 3 + Math.floor(clip / 3)) * 64,
+          64,
+          64,
+          0,
+          0,
+        )
+        assert(
+          bytes.some((n, i) => i % 4 === 3 && n),
+          'empty motion frame',
+        )
+        frames.add(bytes.toString('base64'))
+      }
+      assert(frames.size >= 3, 'static animation ' + [sheet, id, clip])
+      rig.push([...frames][0])
+    }
+    poses.add(rig.join(''))
+  }
+}
+assert.equal(poses.size, 33)
+console.log('33 位首领 × 9 组动作 × 8 帧检查通过')

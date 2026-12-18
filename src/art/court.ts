@@ -1,3 +1,4 @@
+import { motionFrame } from '../systems/choreography'
 import type { Arena, Enemy } from '../systems/arena'
 import { defeatDuration } from '../data/balance'
 import { store } from '../systems/save'
@@ -5,6 +6,14 @@ import type { Pen } from './pixel'
 import { biomes } from '../data/biomes'
 const plates = new Map<number, HTMLImageElement>()
 export async function loadCourt() {
+  await Promise.all(
+    [0, 1, 2].map(async (i) => {
+      const img = new Image()
+      img.src = import.meta.env.BASE_URL + 'assets/motion' + i + '.png?v=9'
+      await img.decode()
+      plates.set(1000 + i, img)
+    }),
+  )
   await Promise.all(
     [24, 36, 52, 192].map(async (n) => {
       const img = new Image()
@@ -63,21 +72,49 @@ export function court(p: Pen, a: Arena, e: Enemy) {
     }
     p.star(0, -half, 3, '#ffcf69')
   }
-  if (!still) {
+  if (!boss && !still) {
     g.translate(
       Math.round(surge * Math.cos(e.angle) * 5),
       Math.round(step * (float ? 3 : 1) + surge * Math.sin(e.angle) * 4 + (e.warn > 0 ? 2 : 0)),
     )
     if (e.flash > 0) g.translate(-2, 0)
   }
-  if (e.hp <= 0) {
+  const animate = () => {
+    if (!boss) {
+      g.drawImage(img, sx, sy, size, size, -half, -half, size, size)
+      return
+    }
+    const frame = motionFrame(e, a.time)
+    const atlas = plates.get(1000 + Math.floor(id / 11))!
+    g.save()
+    g.scale(e.facing, 1)
+    if (e.hp <= 0) g.globalAlpha = 1 - dying
+    g.drawImage(
+      atlas,
+      (frame % 24) * 64,
+      ((id % 11) * 3 + Math.floor(frame / 24)) * 64,
+      64,
+      64,
+      -32,
+      -32,
+      64,
+      64,
+    )
+    g.restore()
+    if (e.rebirth > 0 || (e.reborn && e.hp > 0)) {
+      for (let j = 0; j < 8; j++)
+        p.star(Math.cos(j * 0.785 + t) * 20, Math.sin(j * 0.785 + t) * 6 + 16, 1, '#ff7052')
+    }
+  }
+  if (boss && e.hp <= 0) animate()
+  else if (e.hp <= 0) {
     g.globalAlpha = 1 - dying
     for (let j = 0; j < size; j += 4) {
       const off = still ? 0 : Math.round(Math.sin(j * 13 + id) * dying * 21)
       g.drawImage(img, sx, sy + j, size, 4, -half + off, -half + j + Math.round(dying * 6), size, 4)
     }
   } else {
-    g.drawImage(img, sx, sy, size, size, -half, -half, size, size)
+    animate()
     if (boss && e.sequence > 0.68 && !still) {
       // Release follows the direction locked during the telegraph.
       const u = (1.15 - e.sequence) / 0.47

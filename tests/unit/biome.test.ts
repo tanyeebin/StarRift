@@ -1,3 +1,4 @@
+import { defeat } from './lives'
 import { it, expect } from 'vitest'
 import { Run } from '../../src/systems/run'
 import { biomes, biomeFor } from '../../src/data/biomes'
@@ -62,7 +63,7 @@ for (const [i, b] of biomes.entries())
     a.step(c, 1 / 60)
     expect(e.phase).toBe(2)
     for (let j = 0; j < 600; j++) a.step(c, 1 / 60)
-    a.hit(e, 9999)
+    defeat(a, e)
     a.step(c, 1 / 60)
     expect(a.locked).toBe(false)
     expect(a.gold).toBeGreaterThanOrEqual(3)

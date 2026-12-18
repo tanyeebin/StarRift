@@ -30,7 +30,7 @@ for (const i of [1, 2, 3]) {
   if (i < 3) buffs['shield' + i] = { name: '初始护盾 +' + (i + 2), price: i, apply: (a) => a.shield(i + 2) }
 }
 buffs.def3 = {
-  name: '敌伤 -1',
+  name: '敌伤 -1（常驻上限80%）',
   price: 3,
   apply: (a) => {
     a.p.def++

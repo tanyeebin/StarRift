@@ -1,3 +1,4 @@
+import { breathBoss, jawPoint } from './choreography'
 import { moveSet } from '../data/rivals'
 import { combat } from '../data/balance'
 import { at, dir, dist, move, solid, clamp, type Point } from '../core/math'
@@ -31,6 +32,8 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
   const p = a.p,
     moves = moveSet(a.theme, e.variant),
     angle = dir(e, p)
+  if (e.rebirth > 0) return
+  if (e.warn <= 0 && e.sequence <= 0) e.facing = p.x < e.x ? -1 : 1
   if (e.hp < e.max * 0.5 && e.phase === 1) {
     e.phase = 2
     e.awakened = a.time
@@ -107,7 +110,7 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
         mark(a, e, at(e.target, e.angle + (j * turn) / 3 + e.pattern, 39), 14, 0.62 + j * 0.16)
     }
     e.sequence = 1.15
-    e.cd = combat.bossRecovery[Math.floor(a.theme / 3)]
+    e.cd = combat.bossRecovery[Math.floor(a.theme / 3)] * (e.reborn ? combat.rebirthRate : 1)
     return
   }
   if (e.sequence > 0) {
@@ -130,7 +133,11 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
     return
   }
   if (e.cd > 0) {
-    if (dist(e, p) > 55) move(e, angle, e.speed * dt, [...a.boxes, ...a.ice], e.r)
+    if (dist(e, p) > 55) {
+      const before = { x: e.x, y: e.y }
+      move(e, angle, e.speed * dt, [...a.boxes, ...a.ice], e.r)
+      e.moving = dist(before, e) > 0.001
+    }
     return
   }
   a.cues.add('warn')
@@ -139,6 +146,13 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
   e.warn = 0.7
   const mode = moves[e.pattern % 3]
   e.target = { x: clamp(p.x, 100, 380), y: clamp(p.y, 68, 204) }
+  if (breathBoss(a.theme, e.variant) && e.pattern % 3 === (moves[0] === 'burrow' ? 1 : 0)) {
+    const mouth = jawPoint(e)
+    mark(a, e, mouth, 7, e.warn, 'breath', 0.32, dir(mouth, e.target), 148)
+  }
+  if (e.reborn) {
+    for (const s of [-1, 1]) mark(a, e, at(e.target, angle + Math.PI / 2, s * 36), 13, 0.95)
+  }
   switch (mode) {
     case 'roots':
     case 'tide':

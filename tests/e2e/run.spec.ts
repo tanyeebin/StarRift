@@ -1,3 +1,4 @@
+import { finishRebirth } from './lives'
 import { test, expect, type Page } from '@playwright/test'
 test.skip(!!process.env.PREVIEW, '隔离调试流程')
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
@@ -54,6 +55,7 @@ test('开发隔离档三层、商店、宝箱、死亡和中断', async ({ page 
       const a = (window as any).riftLab
       for (const e of a.enemies) a.hit(e, 10000)
     })
+    await finishRebirth(page)
     if (i < 3) {
       await page.keyboard.down('w')
       await page.waitForTimeout(620)

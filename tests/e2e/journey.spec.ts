@@ -30,7 +30,8 @@ async function aim(page: Page) {
   if (target) await page.mouse.move(target.x, target.y)
   else await page.mouse.move(735, 510)
 }
-test('新档 · 生产三层正常操作和下一局失败', async ({ page }) => {
+const passive = process.env.JOURNEY === 'defense'
+test(passive ? '天使叠加减伤在战斗房仍会阵亡' : '新档 · 生产三层正常操作和下一局失败', async ({ page }) => {
   test.setTimeout(640000)
   const extended = !!process.env.TRIAL_PATH,
     folder = extended ? 'extended' : 'production',
@@ -143,11 +144,22 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     await click('确认放弃')
     await click('回到星港')
   }
+  if (passive) await expect(page.locator('.prep')).toContainText('敌伤')
   await shot('hub')
   await click('指定种子')
   await page.getByLabel('种子', { exact: true }).fill(seed)
   await click('出发')
   await page.locator('article').filter({ hasText: '局内金币 +2' }).getByRole('button').click()
+  if (passive) {
+    await expect(page.locator('.hud').first()).toContainText('天使')
+    await go('wdsa'[sector(Number(seed), 1, 1)[0].edges.indexOf(1)], '战斗')
+    await page.waitForTimeout(7000)
+    await shot('defense')
+    await expect(page.getByText('旅程结束')).toBeVisible({ timeout: 80000 })
+    await shot('defense-loss')
+    expect(errors).toEqual([])
+    return
+  }
   async function stages(floor: number) {
     for (let stage = 1; stage <= 2; stage++) {
       const rooms = sector(Number(seed), floor, stage)

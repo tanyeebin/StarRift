@@ -1,3 +1,4 @@
+import { finishRebirth } from './lives'
 import { test, expect } from '@playwright/test'
 test('地下消费、用药、五房试炼返回', async ({ page }) => {
   test.skip(!!process.env.PREVIEW, '开发隔离档')
@@ -49,6 +50,7 @@ test('地下消费、用药、五房试炼返回', async ({ page }) => {
       a.waves = 0
       for (const e of a.enemies) a.hit(e, 9999)
     }, i)
+    await finishRebirth(page)
     await page.waitForTimeout(180)
   }
   await expect(page.locator('.region').first()).toContainText('/ 雕像')

@@ -1,5 +1,5 @@
 import { medallion } from '../art/court'
-import { combat } from '../data/balance'
+import { secondLife, combat } from '../data/balance'
 import { weather } from '../art/weather'
 import { drawUI } from '../ui/menu'
 import { venue, venueMap } from '../art/venues'
@@ -450,6 +450,13 @@ export class Dungeon extends PixelScene {
           medallion(r.theme, boss.variant, boss.phase) +
           '<div class="boss">' +
           boss.name +
+          (secondLife(r.theme, boss.variant)
+            ? boss.rebirth > 0
+              ? '　复苏中'
+              : boss.reborn
+                ? '　再临'
+                : '　命印 2'
+            : '') +
           '　阶段 ' +
           boss.phase +
           '　' +

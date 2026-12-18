@@ -1,3 +1,4 @@
+import { finishRebirth } from './lives'
 import { test, expect } from '@playwright/test'
 test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)
@@ -45,6 +46,7 @@ test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ pa
     const a = (window as any).riftLab
     a.hit(a.enemies[0], 99999)
   })
+  await finishRebirth(page)
   await expect(page.getByText(/星核复燃/)).toBeVisible()
   await page.getByText('回到星港').click()
   expect(errors).toEqual([])

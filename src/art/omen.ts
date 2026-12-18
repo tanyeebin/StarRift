@@ -230,6 +230,21 @@ export function spell(p: Pen, h: Hazard, k: number, t: number) {
   g.save()
   g.translate(h.x, h.y)
   g.rotate(h.angle)
+  if (h.tag === 'breath') {
+    const hot = k === 6 || k === 10,
+      core = hot ? '#ffee81' : light[k],
+      rim = hot ? '#ff4612' : shade[k]
+    for (let i = 0; i < h.length; i++) {
+      const hgt = 2 + Math.floor((0.4 + i / 250) * (4 + Math.sin(i * 0.41 - t * 38) * 2))
+      const y = Math.sin(i * 0.1 - t * 24) * 1.7
+      p.r(i, y - hgt, 1, hgt * 2 + 1, rim)
+      p.r(i, y - hgt * 0.63, 1, hgt * 1.26, core)
+      p.r(i, y, 1, 1, white)
+      if (i % 8 === 0) p.r(i, y + Math.sin(i * 1.7 + t * 19) * 8, 2, 2, core)
+    }
+    g.restore()
+    return
+  }
   if (h.length) {
     const r = h.r,
       L = h.length
