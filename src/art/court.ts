@@ -1,4 +1,4 @@
-import { motionFrame } from '../systems/choreography'
+import { lord, loadActors } from './actors'
 import type { Arena, Enemy } from '../systems/arena'
 import { defeatDuration } from '../data/balance'
 import { store } from '../systems/save'
@@ -6,14 +6,7 @@ import type { Pen } from './pixel'
 import { biomes } from '../data/biomes'
 const plates = new Map<number, HTMLImageElement>()
 export async function loadCourt() {
-  await Promise.all(
-    [0, 1, 2].map(async (i) => {
-      const img = new Image()
-      img.src = import.meta.env.BASE_URL + 'assets/motion' + i + '.png?v=9'
-      await img.decode()
-      plates.set(1000 + i, img)
-    }),
-  )
+  await loadActors()
   await Promise.all(
     [24, 36, 52, 192].map(async (n) => {
       const img = new Image()
@@ -51,7 +44,7 @@ export function court(p: Pen, a: Arena, e: Enemy) {
     t = still ? 0 : a.time,
     c = biomes[k].colors[2]
   const x = Math.round(e.x),
-    y = Math.round(e.y - (boss ? 7 : captain ? 6 : 4))
+    y = Math.round(e.y - (boss ? 12 : captain ? 6 : 4))
   const dying = Math.min(1, e.death / defeatDuration(boss))
   const sx = (id % 6) * size,
     sy = Math.floor(id / 6) * size,
@@ -84,22 +77,10 @@ export function court(p: Pen, a: Arena, e: Enemy) {
       g.drawImage(img, sx, sy, size, size, -half, -half, size, size)
       return
     }
-    const frame = motionFrame(e, a.time)
-    const atlas = plates.get(1000 + Math.floor(id / 11))!
     g.save()
     g.scale(e.facing, 1)
     if (e.hp <= 0) g.globalAlpha = 1 - dying
-    g.drawImage(
-      atlas,
-      (frame % 24) * 64,
-      ((id % 11) * 3 + Math.floor(frame / 24)) * 64,
-      64,
-      64,
-      -32,
-      -32,
-      64,
-      64,
-    )
+    lord(p, a, e, id)
     g.restore()
     if (e.rebirth > 0 || (e.reborn && e.hp > 0)) {
       for (let j = 0; j < 8; j++)
@@ -115,7 +96,12 @@ export function court(p: Pen, a: Arena, e: Enemy) {
     }
   } else {
     animate()
-    if (boss && e.sequence > 0.68 && !still) {
+    if (
+      boss &&
+      e.sequence > 0.68 &&
+      !still &&
+      !a.dangers.some((h) => h.source === e && h.tag === 'breath')
+    ) {
       // Release follows the direction locked during the telegraph.
       const u = (1.15 - e.sequence) / 0.47
       g.save()

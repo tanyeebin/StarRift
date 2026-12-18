@@ -12,4 +12,5 @@ export const combat = {
 
 export const defeatDuration = (boss: boolean) => (boss ? 0.76 : 0.27)
 
-export const secondLife = (theme: number, variant: number) => [9, 15, 27, 32].includes(theme * 3 + variant)
+export const secondLife = (theme: number, variant: number, level = 0) =>
+  level >= 2 || [9, 15, 27, 32].includes(theme * 3 + variant)

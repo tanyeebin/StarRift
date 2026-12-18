@@ -1,6 +1,5 @@
+import { actor, opponent } from './actors'
 import { court, loadCourt } from './court'
-import { outsider } from './outsider'
-import { regalia } from './regalia'
 import { defeatDuration } from '../data/balance'
 import { store } from '../systems/save'
 import { bossAura, fragments, wound } from './omen'
@@ -43,7 +42,7 @@ const keys = [
     'hide',
   ],
 ]
-const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.7.0'
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.10.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   await loadCourt()
@@ -58,8 +57,27 @@ export async function atlases() {
 }
 export function icon(id: string, size = 3) {
   const i = heroes[id] ? 0 : arms[id] ? 3 : items[id] ? 4 : 5
-  const alias: Record<string, string> = { hp: 'life', mp: 'mana', shield: 'armor', atk: 'attack' }
+  const alias: Record<string, string> = {
+    ember_oath: 'life',
+    moon_well: 'mana',
+    feather: 'speed',
+    bastion: 'armor',
+    gilded: 'coins',
+    pulse: 'numb',
+    glass: 'attack',
+    vengeance: 'bleed',
+    tide: 'rapid',
+    oracle: 'def',
+    hp: 'life',
+    mp: 'mana',
+    shield: 'armor',
+    atk: 'attack',
+  }
   const base = id.replace(/[0-9]+$/, '')
+  if (i === 0) {
+    const row = keys[0].indexOf(id)
+    return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${import.meta.env.BASE_URL}assets/actors.png?v=10');background-size:${16 * size}cqw auto;background-position:-${(row % 4) * 4 * size}cqw -${Math.floor(row / 4) * size}cqw"></i>`
+  }
   const n = keys[i].indexOf(i === 5 ? alias[base] || base : id)
   if (n < 0) return ''
   return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${url(i)}');background-size:auto ${size * keys[i].length}cqw;background-position:0 -${size * n}cqw"></i>`
@@ -75,52 +93,15 @@ export function party(
   swing = 0,
   hurt = 0,
   dying = 0,
+  kind = '',
+  held = 0,
 ) {
-  const face = Math.abs(Math.cos(angle)) > 0.68 ? 0 : Math.sin(angle) < 0 ? 1 : 2
-  const frame =
-    face * 18 +
-    (dying
-      ? 14 + Math.min(3, Math.floor(dying * 12))
-      : hurt > 0.26
-        ? 12 + (Math.floor(t * 15) % 2)
-        : swing
-          ? 8 + Math.min(3, Math.floor((0.15 - swing) * 26))
-          : walk
-            ? 4 + (Math.floor(walk * 12) % 4)
-            : Math.floor(t * 5) % 4)
   p.oval(x, y + 3, 9, 3, '#0b142688')
-  const g = p.g
-  g.save()
-  g.translate(Math.round(x), Math.round(y))
-  if (Math.cos(angle) < 0) g.scale(-1, 1)
-  if (!dying) {
-    const colors: Record<string, string> = {
-      knight: '#da4555',
-      elf: '#9dea71',
-      angel: '#fff4ba',
-      demon: '#ff5d49',
-      sage: '#dfa4fa',
-      berserker: '#f78847',
-      hunter: '#69d0ae',
-      guard: '#a2dfff',
-      werewolf: '#b2b5df',
-      vampire: '#bd365b',
-      weapon_master: '#61fff4',
-    }
-    const c = colors[id],
-      lift = Math.sin(t * 6) * 2
-    if (['angel', 'demon'].includes(id)) {
-      for (const side of [-1, 1])
-        for (let j = 0; j < 3; j++) p.line(4 * side, -8, (12 - j) * side, -13 + j * 4 + lift, c, 2)
-    } else if (id === 'werewolf') {
-      p.line(-4, 0, -11, -3, c, 2)
-      p.r(-11, -5, 2, 3, '#fff1dc')
-    } else
-      for (let i = 0; i < 11; i++)
-        p.r(-4 - i, -8 + i * 0.38 + Math.sin(i * 0.4 + t * 5) * 1.5, 1, 3 - i * 0.15, c)
-  }
-  g.drawImage(sprites[0], frame * 24, keys[0].indexOf(id) * 24, 24, 24, -12, -18, 24, 24)
-  g.restore()
+  p.g.save()
+  p.g.translate(Math.round(x), Math.round(y))
+  if (Math.cos(angle) < 0) p.g.scale(-1, 1)
+  actor(p, id, t, walk, swing, hurt, dying, kind, held)
+  p.g.restore()
 }
 export function enemyFrame(e: Enemy, t: number) {
   const base = e.boss && e.phase === 2 ? 26 : 0
@@ -136,9 +117,6 @@ export function enemyFrame(e: Enemy, t: number) {
 export function foe(p: Pen, a: Arena, e: Enemy) {
   const x = Math.round(e.x),
     y = Math.round(e.y)
-  const n = e.boss ? 64 : 24,
-    r = e.boss ? a.theme : a.theme * 3 + e.type
-  const f = enemyFrame(e, a.time)
   if (e.hp > 0) p.oval(x, y + 5, e.boss ? 20 : 8, e.boss ? 7 : 3, '#09142699')
   if (e.boss) bossAura(p, a, e)
   else if (e.hp <= 0) fragments(p, a.theme, e)
@@ -146,17 +124,8 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
     p.glow(x, y - 4, 23, '#ff9d2d99')
     p.star(x, y - 23, 2, '#ffd452')
   }
-  if (court(p, a, e)) {
+  if (e.boss && court(p, a, e)) {
     if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
-    return
-  }
-  if (a.theme >= 9 || e.variant > 0) {
-    outsider(p, a.theme, e, a.time)
-    if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
-    return
-  }
-  if (e.mode === 'captain' && e.hp > 0) {
-    regalia(p, a.theme, e)
     return
   }
   const jump = (e.mode === 'jump' || e.mode === 'leap') && e.rush > 0
@@ -178,19 +147,11 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
       )
     return
   }
-  const recoil = !store.data.settings.reduce && e.flash > 0 && e.hp > 0 ? Math.round(e.flash * 20) : 0
-  p.g.drawImage(
-    sprites[e.boss ? 2 : 1],
-    n * f,
-    r * n,
-    n,
-    n,
-    x - n / 2 + recoil,
-    y - n / 2 - (e.boss ? 9 : 4) + u,
-    n,
-    n,
-  )
-  if (e.boss && e.hp > 0 && e.flash > 0) wound(p, e, a.theme)
+  p.g.save()
+  p.g.translate(0, u)
+  opponent(p, a, e)
+  p.g.restore()
+  if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
   if (e.mode === 'crystal') {
     p.star(x, y - 4, 6, '#beffff')
     p.glow(x, y - 4, 22, '#8beaffaa')
@@ -204,7 +165,7 @@ export function lifeBar(p: Pen, e: Enemy) {
   const x = Math.round(e.x),
     y = Math.round(e.y)
   if (!e.boss && e.hp > 0) {
-    p.r(x - 8, y - 18, 16, 2, '#23162a')
+    p.r(x - 8, y - (e.elite ? 34 : 19), 16, 2, '#23162a')
     p.r(x - 8, y - 18, Math.max(1, (16 * e.hp) / e.max), 2, e.elite ? '#ffba44' : '#ed4853')
   }
 }

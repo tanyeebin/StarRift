@@ -39,7 +39,7 @@ test('公会第四次刷新扣一金并保留，11 幅立绘像素独立', async
   expect(count).toBe(11)
   await page.locator('#sheet').screenshot({ path: 'artifacts/portraits.png' })
 })
-test('六把融合武器在非战斗房施法有真实效果', async ({ page }) => {
+test('七把融合武器在非战斗房施法有真实效果', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -50,6 +50,7 @@ test('六把融合武器在非战斗房施法有真实效果', async ({ page }) 
     await page.evaluate((id) => {
       const a = (window as any).riftLab
       a.enter(0, -1)
+      a.arrival = -10
       a.p.cap = a.p.mp = 12
       a.buffs = {}
       Object.assign(a.slots[0], { id, skill: 0, cd: 0, soul: 1, alt: 0 })

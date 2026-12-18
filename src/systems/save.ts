@@ -35,6 +35,7 @@ export function visit(seed = randomSeed()) {
 export function fresh() {
   return {
     schemaVersion: 1,
+    difficulty: 0,
     metaGold: 5,
     unlockedCharacterIds: ['knight'],
     selectedCharacterId: 'knight',
@@ -57,6 +58,8 @@ export function valid(s: Save) {
     return (
       s.schemaVersion === 1 &&
       nat(s.metaGold) &&
+      nat(s.difficulty) &&
+      s.difficulty <= 10 &&
       nat(s.hubVisitId) &&
       s.hubVisitId <= 4294967295 &&
       nat(s.sharedRerolls) &&
@@ -148,9 +151,10 @@ export function reroll(s: Save, tab: 'weapon' | 'buff') {
   else s.metaGold--
   return true
 }
-export function settle(s: Save, score: Score, gold: number, win: boolean, rank = true) {
+export function settle(s: Save, score: Score, gold: number, win: boolean, rank = true, floor = 3) {
   if (!nat(gold) || !score.runId || s.runInProgress !== score.runId || score.runId === s.lastSettledRunId)
     return false
+  if (win) s.difficulty = Math.min(10, s.difficulty + (floor === 4 ? 2 : 1))
   s.metaGold += win ? gold : Math.floor(gold / 2)
   if (win && rank)
     s.topRuns = [...s.topRuns, score]
@@ -171,6 +175,7 @@ export class Storage {
       if (this.raw) {
         const s = JSON.parse(this.raw)
         if (s.schemaVersion === 1 && s.settings) {
+          s.difficulty ??= 0
           s.settings.language ??= 'zh'
           s.settings.zoom ??= 0
           s.settings.numbers ??= true

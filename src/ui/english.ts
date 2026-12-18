@@ -9,7 +9,45 @@ for (const table of [arms, items, heroes])
       .split('_')
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join(' ')
-const phrases = `裂隙旅团=Rift Company
+const phrases = `割伤 2 秒=Bleed for 2 s
+推开目标 8 像素=Push 8 px
+蓄力至 7，灼烧 1 秒=Charge to 7, burn 1 s
+减速 0.4 秒=Slow for 0.4 s
+20% 麻痹 1 秒=20% stun for 1 s
+30% 定身 0.5 秒=30% root for 0.5 s
+双发散射，技能点燃周围敌人=Twin shot. Ignite nearby foes
+双发散射=Twin shot
+命中回复 0.1 生命=Heal 0.1 on hit
+双箭蓄力至每箭 4=Twin arrows, up to 4 each
+推开目标 16 像素=Push 16 px
+命中回复 0.15 生命=Heal 0.15 on hit
+三枚蝶弹=Three butterfly bolts
+蓄力至 12，25% 冰冻 1 秒=Charge to 12, 25% freeze 1 s
+20% 麻痹 0.8 秒=20% stun for 0.8 s
+减速 2 秒，技能冰冻周围敌人=Slow 2 s. Freeze nearby foes
+减速 2 秒=Slow for 2 s
+割伤 4 秒=Bleed for 4 s
+三重星弹，技能日月双环爆发=Triple stars. Twin nova
+获得 2 护盾=Gain 2 shield
+恢复 1 法术并获得 1 护盾=Gain 1 MP and 1 shield
+重置闪避，获得 1 护盾=Reset dodge and gain 1 shield
+重置双武器技能冷却=Reset both weapon skills
+支付 1 生命，获得 5 护盾=Trade 1 HP for 5 shield
+获得 1 次魔法盾并恢复 1 法术=Gain 1 ward and 1 MP
+恢复 3 生命并获得 3 护盾=Gain 3 HP and 3 shield
+获得 3 次魔法盾=Gain 3 wards
+重置技能和闪避，恢复 3 法术=Reset skills and dodge, gain 3 MP
+火誓 · 每 5 杀回复 1 生命=Ember: +1 HP per 5 kills
+月井 · 每 4 杀回复 1 法术=Well: +1 MP per 4 kills
+轻羽 · 闪避冷却缩短 20%=Feather: dodge CD -20%
+堡垒 · 每次清房获得 1 护盾=Bastion: +1 shield per clear
+镀金 · 每次清房多得 1 金=Gild: +1 G per clear
+脉冲 · 闪避时对周围造成 4 伤害=Pulse: 4 area damage on dodge
+琉璃 · 满血时主伤 +2=Glass: +2 at full HP
+反攻 · 半血以下主伤 +3=Revenge: +3 below half HP
+海潮 · 每次清房技能冷却减少 3 秒=Tide: CD -3 s per clear
+先知 · 每 8 杀获得一次魔法盾=Oracle: +1 ward per 8 kills
+裂隙旅团=Rift Company
 星火回廊=Ember Halls
 开始旅程=Start journey
 按键说明=Controls
@@ -309,7 +347,7 @@ const phrases = `裂隙旅团=Rift Company
 攻守均衡=Balanced offense and defense
 移速 +15%，蓄力缩短 0.5 秒=Speed +15%, charge 0.5 s faster
 每 15 秒补充一次魔法盾=Gain a spell shield every 15 s
-静止停火 2.5 秒隐身，破隐主伤 +1=Stand idle for 2.5 s to hide. Ambush +1 damage
+闪避冷却减半至 1.1 秒=Dodge cooldown halved to 1.1 seconds
 敌伤 +1，每战斗房复活一次，生命 ≤3 时主伤 +2=Take +1 damage. Revive once per combat room. +2 damage at 3 HP or less
 起始 7 盾，每击败一敌 +0.2 盾=Start with 7 shield. Gain 0.2 per kill
 15% 命中流血，对流血敌人主伤 +1=15% bleed chance. +1 damage vs bleeding enemies

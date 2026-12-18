@@ -26,6 +26,10 @@ for (const [id, d] of Object.entries(items))
     const a = start()
     a.p.hp = 2
     a.p.mp = 1
+    if (id === 'hourglass') {
+      expect(a.equipped.length).toBeGreaterThan(0)
+      a.equipped[0].skill = 4
+    }
     a.insert(instance(id))
     a.insert(instance(id))
     expect(use(a, 2)).toBe(true)
@@ -77,7 +81,7 @@ it('堆叠溢出另放、满包和交易取消不扣款', () => {
   expect(a.room.ground.length).toBe(1)
 })
 it('普通池与五级箱可复现，融合品不掉落，商店独立', () => {
-  expect(Object.keys(items)).toHaveLength(20)
+  expect(Object.keys(items)).toHaveLength(29)
   const levels = new Set<number>()
   for (let i = 1; i < 1001; i++)
     for (let f = 1; f <= 3; f++) {

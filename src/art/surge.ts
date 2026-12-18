@@ -77,7 +77,17 @@ export function cast(p: Pen, f: Fx, id: string, u: number, c: string) {
     p.line(q.x, q.y, v.x, v.y, c)
     p.star(q.x, q.y, rare ? 2 : 1, light)
     const b = at(f, a, r * 0.71)
-    if (id === 'law_bow' || id === 'divine_blade') {
+    if (id === 'syzygy' || id === 'eclipse_rod' || id === 'nova_rifle') {
+      const v = at(f, -a + u * 6, r * (1.15 + 0.18 * Math.cos(a * 3)))
+      const tone =
+        id === 'nova_rifle' ? '#ffae41' : id === 'eclipse_rod' ? '#9676ff' : i % 2 ? '#ffc345' : '#7ddfff'
+      p.line(q.x, q.y, v.x, v.y, tone)
+      if (i % 3 === 0) {
+        p.oval(v.x, v.y, 5, 5, tone)
+        if (i % 2) p.oval(v.x - 2, v.y - 1, 4, 4, '#281d53')
+        else p.star(v.x, v.y, 5, light)
+      }
+    } else if (id === 'law_bow' || id === 'divine_blade') {
       p.line(q.x, q.y, q.x + Math.cos(a) * 13, q.y + Math.sin(a) * 13, light, 2)
       p.line(q.x, q.y, b.x, b.y, '#ffdb65')
     } else if (id === 'stellar_cannon') {

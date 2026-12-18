@@ -1,5 +1,25 @@
 // Hand-authored silhouettes in 24 x 24. The outermost pixel stays transparent.
 const swatches = {
+  reed_sabre: '80ce79',
+  tide_rod: '39cdd2',
+  cinder_bow: 'f48440',
+  pin_gun: '98bafa',
+  bell_maul: 'e49448',
+  briar_wrap: 'ba5388',
+  ash_gun: 'eb7782',
+  mint_rod: '59eaa9',
+  kite_bow: 'ffcb88',
+  ore_sword: '61bea8',
+  coral_blade: 'ff525a',
+  moth_staff: 'cc86ff',
+  aurora_bow: '5adffc',
+  rail_gun: 'ed78ca',
+  quartz_maul: '9787fe',
+  lynx_wrap: 'd47afe',
+  nova_rifle: 'ffc933',
+  eclipse_rod: '8183ff',
+  syzygy: 'f87cde',
+
   knight_sword: '8fbee6',
   black_pistol: '657596',
   wooden_bow: 'cb7947',
@@ -101,6 +121,14 @@ export function weaponArt({ id, rect: r, line: l, disc: d, dot }, tone, w) {
       r(x + 2 * s - 1, y, 2, 2, ink)
       dot(x + s, y + 3, brass)
     }
+  }
+  const mark = Object.keys(swatches).indexOf(id)
+  if (mark >= 0 && mark < 19) {
+    const x = w.kind === 'gun' ? 12 : 14,
+      y = w.kind === 'gun' ? 8 : 9
+    for (let i = 0; i <= mark % 3; i++) l(x - i * 2, y + i * 2, x - 4 - i * 2, y - 2 - (i % 2), hi, 2)
+    if (mark >= 10) halo(x, y, mark >= 16 ? 6 : 4, c)
+    if (mark >= 16) spark(x + 4, y - 3, gold)
   }
   if (w.kind === 'sword') {
     shaft()

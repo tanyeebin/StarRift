@@ -1,3 +1,4 @@
+import { omens } from '../data/weapons'
 import { combat } from '../data/balance'
 import { at, clamp, dir, dist, move, round, steer, type Point } from '../core/math'
 import { starters, heroes } from '../data/heroes'
@@ -133,6 +134,12 @@ export function hitTraits(a: Arena, e: Enemy, w: Gear, d: number, proc: { heal: 
     const h = clamp(value, 0, 1 - proc.heal)
     a.heal(h)
     proc.heal += h
+  }
+  const sigil = omens[id]
+  if (sigil && sigil.n && (sigil.chance === 1 || roll(sigil.chance))) {
+    if (sigil.effect === 'heal') heal(sigil.n)
+    else if (sigil.effect === 'push') push(a, e, sigil.n)
+    else status(e, sigil.effect, sigil.n)
   }
   if (p.hero === 'werewolf' && roll()) status(e, 'bleed', 4)
   if (p.hero === 'vampire' && roll()) heal(0.2)

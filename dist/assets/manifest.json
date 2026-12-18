@@ -122,7 +122,26 @@
       "stellar_cannon",
       "bone_god_hammer",
       "dragon_slayer",
-      "white_gauntlet"
+      "white_gauntlet",
+      "reed_sabre",
+      "tide_rod",
+      "cinder_bow",
+      "pin_gun",
+      "bell_maul",
+      "briar_wrap",
+      "ash_gun",
+      "mint_rod",
+      "kite_bow",
+      "ore_sword",
+      "coral_blade",
+      "moth_staff",
+      "aurora_bow",
+      "rail_gun",
+      "quartz_maul",
+      "lynx_wrap",
+      "nova_rifle",
+      "eclipse_rod",
+      "syzygy"
     ],
     "cols": 1
   },
@@ -148,7 +167,16 @@
       "pan",
       "egg",
       "rainbow_candy",
-      "rainbow_star"
+      "rainbow_star",
+      "shell",
+      "salt",
+      "spring",
+      "hourglass",
+      "coal",
+      "flask",
+      "phoenix_tea",
+      "mirror_seed",
+      "opal"
     ],
     "cols": 1
   },
@@ -174,34 +202,5 @@
       "hide"
     ],
     "cols": 1
-  },
-  "audio": [
-    "harbor",
-    "layer1",
-    "layer2",
-    "layer3",
-    "win",
-    "loss",
-    "combat",
-    "elite",
-    "boss",
-    "click",
-    "sword",
-    "gun",
-    "bow",
-    "magic",
-    "hammer",
-    "hit",
-    "hurt",
-    "coin",
-    "chest",
-    "door",
-    "skill",
-    "fuse",
-    "dash",
-    "warn",
-    "drink",
-    "fall",
-    "select"
-  ]
+  }
 }

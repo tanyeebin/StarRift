@@ -48,7 +48,9 @@ export function cards(seed: number, floor: number, a: Arena) {
   const resource = r.pick(
     ['armor' + level(), 'coins' + (1 + r.int(2)), 'recover'].filter((id) => useful(a, id)),
   )
-  return r.shuffle([growth, resource, 'gift' + r.int(3)])
+  const special = Object.keys(talents).filter((k) => !a.talents.has(k))
+  const reward = floor > 1 && special.length && r.next() < 0.55 ? r.pick(special) : resource
+  return r.shuffle([growth, reward, 'gift' + r.int(3)])
 }
 export const upgrades: Record<string, { name: string; apply: (a: Arena, r: Random) => boolean }> = {}
 function up(id: string, name: string, change: (a: Arena) => void) {
@@ -87,7 +89,21 @@ up('rapid', '攻击间隔 ×0.9', (a) => {
 up('recover', '回复 2 生命和 1 法术', (a) => a.heal(2, 1))
 for (const [i, name] of ['普通道具', '珍贵道具', '2 金武器'].entries())
   upgrades['gift' + i] = { name: '随机' + name, apply: (a, r) => a.insert(instance(draw(r, [3, 4, 1][i]))) }
+const talents: Record<string, string> = {
+  ember_oath: '火誓 · 每 5 杀回复 1 生命',
+  moon_well: '月井 · 每 4 杀回复 1 法术',
+  feather: '轻羽 · 闪避冷却缩短 20%',
+  bastion: '堡垒 · 每次清房获得 1 护盾',
+  gilded: '镀金 · 每次清房多得 1 金',
+  pulse: '脉冲 · 闪避时对周围造成 4 伤害',
+  glass: '琉璃 · 满血时主伤 +2',
+  vengeance: '反攻 · 半血以下主伤 +3',
+  tide: '海潮 · 每次清房技能冷却减少 3 秒',
+  oracle: '先知 · 每 8 杀获得一次魔法盾',
+}
+for (const [id, name] of Object.entries(talents)) up(id, name, (a) => a.talents.add(id))
 export function useful(a: Arena, id: string) {
+  if (talents[id]) return !a.talents.has(id)
   if (id === 'speed') return a.haste < 0.15
   if (id === 'rapid') return a.p.rate > 0.75
   if (id === 'recover') return a.p.hp < a.p.max || a.p.mp < a.p.cap

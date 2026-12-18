@@ -67,6 +67,7 @@ export function mob(
     speed: [25, 20, 32][type],
     cd: 0.65,
     flash: 0,
+    release: 0,
     warn: 0,
     rush: 0,
     angle: 0,
@@ -120,7 +121,8 @@ export class Arena extends Inventory {
   pet?: Point & { t: number }
   roll = 0
   haste = 0
-  still = 0
+  difficulty = 0
+  talents = new Set<string>()
   magic = 0
   scales = 0
   scaleTimer = 0
@@ -138,15 +140,14 @@ export class Arena extends Inventory {
   zones: Zone[] = []
   hammers: Hammer[] = []
   ally?: Point & { hp: number; cd: number }
-  get hidden() {
-    return this.p.hero === 'hunter' && this.still >= 2.5 - 1e-7
-  }
   power(d: number) {
     const p = this.p,
       b = this.buffs
     return (
       (d +
         p.atk +
+        (this.talents.has('glass') && p.hp === p.max ? 2 : 0) +
+        (this.talents.has('vengeance') && p.hp < p.max / 2 ? 3 : 0) +
         this.divine +
         this.stone * 6 +
         this.candy * 3 +
@@ -155,7 +156,6 @@ export class Arena extends Inventory {
         (b.sword_will ? 3 : 0) +
         (b.meteor_gun ? 5 : 0) +
         (b.stellar_cannon ? 5 : 0) +
-        (this.hidden ? 1 : 0) +
         (p.hero === 'berserker' && p.hp <= 3 ? 2 : 0)) *
       (b.lollipop ? 2 : 1)
     )
@@ -178,7 +178,6 @@ export class Arena extends Inventory {
     this.dangers = []
     this.ice = []
     this.cancel()
-    this.still = 0
     for (const h of this.hammers) h.gun.away = false
     this.hammers = []
     this.zones = []
@@ -306,7 +305,7 @@ export class Arena extends Inventory {
     e.flash = e.boss ? 0.18 : 0.11
     this.effect(e, 'hit', '#ffe7a1', 8, 0.35, dir(this.p, e), String(round(d)), w?.id)
     if (!e.hp) {
-      if (e.boss && !e.reborn && secondLife(this.theme, e.variant)) {
+      if (e.boss && !e.reborn && secondLife(this.theme, e.variant, this.difficulty)) {
         e.reborn = true
         e.rebirth = combat.rebirthTime
         e.hp = e.max = Math.ceil(e.max * combat.rebirthHealth)
@@ -320,6 +319,9 @@ export class Arena extends Inventory {
       }
       this.fallen.push(e)
       this.kills++
+      if (this.talents.has('ember_oath') && this.kills % 5 === 0) this.heal(1)
+      if (this.talents.has('moon_well') && this.kills % 4 === 0) this.heal(0, 1)
+      if (this.talents.has('oracle') && this.kills % 8 === 0) this.magic++
       if (this.manaRoll.next() < combat.manaOnKill && this.p.mp < this.p.cap) {
         const before = this.p.mp
         this.heal(0, 1)
@@ -348,7 +350,6 @@ export class Arena extends Inventory {
     if (!p.hp) return
     this.tickFallen(dt)
     this.time += dt
-    this.still = c.x || c.y || c.dash || p.dash > 0 ? 0 : this.still + dt
     tickItems(this, dt)
     tickHazards(this, dt)
     if (!p.hp) return
@@ -370,8 +371,10 @@ export class Arena extends Inventory {
     if (!this.root && !this.freeze && c.dash && p.dodge <= 1e-7) {
       this.cues.add('dash')
       p.dash = 0.15
-      p.dodge = 2.2
+      p.dodge = p.hero === 'hunter' ? 1.1 : 2.2
       p.iframe = Math.max(p.iframe, 0.12)
+      if (this.talents.has('feather')) p.dodge *= 0.8
+      if (this.talents.has('pulse')) this.blast(p, 42, 4)
       p.heading = angle
     }
     c.dash = false
@@ -426,15 +429,15 @@ export class Arena extends Inventory {
             s = e.effects
           e.speed *= s.root ? 0 : (s.frost ? 0.5 : s.slow ? 0.6 : 1) * (s.numb ? 0.8 : 1)
           if (s.numb) e.cd += dt * 0.5
-          if (
-            !this.hidden ||
-            e.warn > 0 ||
-            e.rush > 0 ||
-            e.sequence > 0 ||
-            (e.boss && e.hp < e.max * 0.5 && e.phase === 1)
-          )
-            ai(this, e, dt)
-          else e.flash = Math.max(0, e.flash - dt)
+          const x = e.x,
+            y = e.y,
+            warning = e.warn,
+            cd = e.cd
+          ai(this, e, dt)
+          if (!e.boss) {
+            e.moving = e.x !== x || e.y !== y
+            e.release = (warning > 0 && e.warn <= 0) || e.cd > cd + 0.05 ? 0.2 : Math.max(0, e.release - dt)
+          }
           e.speed = speed
         }
       }

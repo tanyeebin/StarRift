@@ -464,8 +464,8 @@ input[type='range'] {
 }
 .shelf {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.5cqw;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35cqw;
   align-content: start;
   max-height: 30cqw;
   overflow: auto;
@@ -478,7 +478,9 @@ input[type='range'] {
   padding: 0.2cqw 0;
   letter-spacing: 0;
   font-size: 1.05cqw;
-  min-height: 6.45cqw;
+  min-height: 5.48cqw;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 .shelf button .sprite,
 .reading > .sprite {

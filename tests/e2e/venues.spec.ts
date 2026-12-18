@@ -83,7 +83,7 @@ test('弓箭与枪弹在同一帧拥有不同像素图案', async ({ page }) => 
     const { missile, impact } = await load('/src/art/effects.ts'),
       { Pen, layer } = await load('/src/art/pixel.ts'),
       { arms } = await load('/src/data/weapons.ts')
-    const g = layer(500, 280),
+    const g = layer(700, 280),
       tile = layer(50, 56),
       p = new Pen(tile),
       unique = new Set<string>()
@@ -101,11 +101,11 @@ test('弓箭与枪弹在同一帧拥有不同像素图案', async ({ page }) => 
         g.drawImage(tile.canvas, i * 50, row * 56)
       })
     }
-    const out = layer(1500, 840)
-    out.drawImage(g.canvas, 0, 0, 1500, 840)
+    const out = layer(2100, 840)
+    out.drawImage(g.canvas, 0, 0, 2100, 840)
     return { n: unique.size, png: out.canvas.toDataURL() }
   })
-  expect(count.n).toBe(20)
+  expect(count.n).toBe(27)
   const { writeFileSync } = await import('node:fs')
   writeFileSync('artifacts/effects.png', Buffer.from(count.png.split(',')[1], 'base64'))
 })

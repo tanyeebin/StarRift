@@ -100,6 +100,29 @@ const itemIds = [...readFileSync('src/data/items.ts', 'utf8').matchAll(/item\(\s
 )
 sheet('items/supplies', 24, itemIds, 1, ({ row: i, rect: r, disc: d, line: l }) => {
   const c = [red, '579efc', teal, gold, red, '7667ed', 'ff76a3', teal, ...dye, 'ffce59'][i]
+  if (i >= 20) {
+    const j = i - 20,
+      b = ['f69295', '629eff', 'ffc353', 'c28af5', 'e43b45', '7cfcc7', 'fe812e', 'aed5fc', 'f0a4ff'][j]
+    if (j === 2 || j === 3) {
+      for (let k = 0; k < 5; k++) l(6, 5 + k * 3, 18, j === 2 ? 3 + k * 3 : 17 - k * 3, b, 2)
+      r(4, 3, 16, 2, gold)
+      r(4, 19, 16, 2, gold)
+    } else if ([5, 6].includes(j)) {
+      d(12, 14, 7, 6, b)
+      r(9, 4, 6, 9, b)
+      r(8, 3, 8, 3, gold)
+      l(7, 13, 17, 13, white)
+    } else {
+      for (let k = -7; k <= 7; k++) {
+        const w = Math.round((8 - Math.abs(k)) * (j === 7 ? 0.68 : 1))
+        r(12 - w, 12 + k, w * 2 + 1, 1, k < 2 ? b : metal)
+      }
+      l(6, 12, 12, 5, white)
+      l(12, 5, 16, 12, gold)
+    }
+    for (let k = 0; k < (j % 3) + 1; k++) r(10 + k * 3, 10, 1, 4, white)
+    return
+  }
   if (i === 17) {
     d(12, 12, 7, 9, white)
     d(10, 9, 3, 3, 'fffef3')

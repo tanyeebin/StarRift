@@ -17,11 +17,13 @@ export function weaponPose(a: Arena, w: Gear) {
   const aimed = ['bow', 'gun', 'beam', 'staff', 'meteor', 'global'].includes(d.kind)
   const aim = aimed ? dir(hand, w.target ?? a.aim) : p.angle
   const flip = Math.cos(aim) < 0 ? -1 : 1
-  const swing = p.swing && d.kind === 'sword' ? p.swing * 10 - 0.7 : 0
+  const swing = p.swing && ['sword', 'hammer', 'fist'].includes(d.kind) ? 0.88 - p.swing * 12 : 0
   const diagonal = ['sword', 'hammer', 'staff', 'global', 'meteor'].includes(d.kind)
   const turn = diagonal ? Math.PI / 4 : 0
   const rotation = aim + flip * swing
-  const center = at(hand, rotation, 12)
+  const recoil = d.kind === 'gun' && p.swing > 0 ? Math.sin((p.swing / 0.15) * Math.PI) * 3 : 0
+  if (swing) hand.y -= Math.round(Math.max(0, p.swing - 0.085) * 95)
+  const center = at(hand, rotation, 12 - recoil)
   const long = ['sniper', 'rocket_launcher', 'gatling', 'stellar_cannon', 'laser_gun'].includes(w.id)
   const tip = diagonal
     ? [16, 7]

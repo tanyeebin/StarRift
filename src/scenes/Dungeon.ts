@@ -105,7 +105,7 @@ export class Dungeon extends PixelScene {
     const a = this.run!
     this.stop()
     if (this.done) return
-    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training && !a.contract))) {
+    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training && !a.contract, a.floor))) {
       modal('结算未写入', (store.error || '记录不一致') + button('retry', '重试'))
       return
     }
@@ -113,7 +113,7 @@ export class Dungeon extends PixelScene {
     toast('')
     void music(a.victory ? 'win' : 'loss')
     modal(
-      a.victory ? '星核复燃　·　胜利' : '旅程结束',
+      a.victory ? '星核复燃　·　胜利　Lv.' + a.difficulty + ' → Lv.' + store.data.difficulty : '旅程结束',
       result(a) +
         '<div class="row">' +
         button('copy', '复制种子') +
@@ -301,7 +301,16 @@ export class Dungeon extends PixelScene {
     if (k === 'KeyM') {
       this.stop()
       modal(
-        '第 ' + r.floor + ' 层　·　' + r.floor + '-' + r.stage + '　·　' + r.themes.at(-1),
+        'Lv.' +
+          r.difficulty +
+          '　第 ' +
+          r.floor +
+          ' 层　·　' +
+          r.floor +
+          '-' +
+          r.stage +
+          '　·　' +
+          r.themes.at(-1),
         mapView(r) + button('close', '返回'),
       )
     }
@@ -450,7 +459,7 @@ export class Dungeon extends PixelScene {
           medallion(r.theme, boss.variant, boss.phase) +
           '<div class="boss">' +
           boss.name +
-          (secondLife(r.theme, boss.variant)
+          (secondLife(r.theme, boss.variant, r.difficulty)
             ? boss.rebirth > 0
               ? '　复苏中'
               : boss.reborn

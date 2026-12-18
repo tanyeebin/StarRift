@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { recipes } from '../../src/data/weapons'
-test('演练台复现六种融合，正式存档不变', async ({ page }) => {
+test('演练台复现七种融合，正式存档不变', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)
   await page.goto('/?train')
   const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()

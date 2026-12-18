@@ -1,3 +1,4 @@
+import { ascend, perimeter } from './ascent'
 import { breathBoss, jawPoint } from './choreography'
 import { moveSet } from '../data/rivals'
 import { combat } from '../data/balance'
@@ -24,7 +25,7 @@ function summon(a: Arena, e: Enemy, n: number, crystal = false) {
     unit.mode = crystal ? 'crystal' : mode
     unit.damage = e.damage
     unit.cd = 1.2
-    a.enemies.push(unit)
+    a.enemies.push(ascend(unit, a.difficulty))
     a.effect(unit, 'burst', '#ffcc56', 20, 0.6)
   }
 }
@@ -143,11 +144,12 @@ export function bossAI(a: Arena, e: Enemy, dt: number) {
   a.cues.add('warn')
   e.pattern++
   e.angle = angle
+  perimeter(a, e)
   e.warn = 0.7
   const mode = moves[e.pattern % 3]
   e.target = { x: clamp(p.x, 100, 380), y: clamp(p.y, 68, 204) }
   if (breathBoss(a.theme, e.variant) && e.pattern % 3 === (moves[0] === 'burrow' ? 1 : 0)) {
-    const mouth = jawPoint(e)
+    const mouth = jawPoint(e, a.theme)
     mark(a, e, mouth, 7, e.warn, 'breath', 0.32, dir(mouth, e.target), 148)
   }
   if (e.reborn) {

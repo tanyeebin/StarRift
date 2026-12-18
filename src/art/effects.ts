@@ -5,6 +5,26 @@ import type { Pen } from './pixel'
 import type { Arena, Bullet, Fx } from '../systems/arena'
 import { arms } from '../data/weapons'
 const colors: Record<string, string> = {
+  reed_sabre: '80ce79',
+  tide_rod: '39cdd2',
+  cinder_bow: 'f48440',
+  pin_gun: '98bafa',
+  bell_maul: 'e49448',
+  briar_wrap: 'ba5388',
+  ash_gun: 'eb7782',
+  mint_rod: '59eaa9',
+  kite_bow: 'ffcb88',
+  ore_sword: '61bea8',
+  coral_blade: 'ff525a',
+  moth_staff: 'cc86ff',
+  aurora_bow: '5adffc',
+  rail_gun: 'ed78ca',
+  quartz_maul: '9787fe',
+  lynx_wrap: 'd47afe',
+  nova_rifle: 'ffc933',
+  eclipse_rod: '8183ff',
+  syzygy: 'f87cde',
+
   wooden_bow: 'e6ab69',
   crossbow: 'e6eeff',
   rapid_bow: '45ffc6',
@@ -77,6 +97,14 @@ export function missile(p: Pen, b: Bullet, id: string, t: number) {
       }
   }
   if (k === 'bow') {
+    if (id === 'aurora_bow')
+      for (let n = 0; n < 16; n++) {
+        const y = Math.sin(n * 0.43 + t * 24) * 4
+        p.r(-n, y, 2, 2, n < 8 ? '#bc92ff' : '#67ffba')
+      }
+    if (id === 'kite_bow') for (const sign of [-1, 1]) line(-11, 0, -16, sign * 5, '#fe6b86', 2)
+    if (id === 'cinder_bow')
+      for (let n = 0; n < 5; n++) p.star(-n * 3, Math.sin(n + t * 21) * 3, 1, '#ffad41')
     const len = id === 'crossbow' ? 7 : id === 'rapid_bow' ? 16 : 11
     line(-len, 0, 2, 0, '#181631', 2)
     line(-len, 0, 2, 0, c)
@@ -107,6 +135,22 @@ export function missile(p: Pen, b: Bullet, id: string, t: number) {
     }
   } else if (k === 'gun') {
     switch (id) {
+      case 'rail_gun':
+        for (let j = 0; j < 20; j++) p.r(-j, Math.sin(j * 0.66 + t * 27) * 2, 2, 1, c)
+        line(-18, 0, 1, 0, white)
+        break
+      case 'pin_gun':
+        line(-14, 0, 0, 0, white)
+        p.star(-11, 0, 2, c)
+        break
+      case 'ash_gun':
+        for (const s of [-1, 1]) line(-6, 3 * s, 1, 0, c, 2)
+        break
+      case 'nova_rifle':
+        p.oval(0, 0, 4, 4, '#ff6c2f')
+        p.star(0, 0, 4, white)
+        for (const s of [-1, 1]) line(-11, 2 * s, 0, 0, c)
+        break
       case 'rocket_launcher':
         p.r(-13, -1, 7, 3, '#ffb54d')
         p.r(-8, -2, 8, 5, '#73b753')
@@ -147,6 +191,24 @@ export function missile(p: Pen, b: Bullet, id: string, t: number) {
         p.r(-5, -1, 7, 3, c)
         p.r(-3, 0, 4, 1, white)
     }
+  } else if (id === 'moth_staff') {
+    for (const s of [-1, 1]) {
+      const flap = 2 + 2 * Math.sin(t * 34)
+      p.oval(0, s * flap, 3, 2, c)
+      p.oval(-3, s * flap, 2, 1, '#ff87af')
+    }
+    line(-2, 0, 2, 0, white)
+  } else if (id === 'eclipse_rod' || id === 'syzygy') {
+    p.oval(0, 0, 5, 5, c)
+    p.oval(-2, -1, 4, 4, '#261646')
+    if (id === 'syzygy') p.star(-2, -1, 3, '#ffcb52')
+  } else if (id === 'tide_rod') {
+    p.oval(0, 0, 5, 5, c)
+    p.oval(0, 0, 4, 4, '#145885')
+    p.oval(2, -2, 2, 1, white)
+  } else if (id === 'mint_rod') {
+    for (const s of [-1, 1]) p.oval(-2, s * 2, 4, 2, c)
+    line(-7, 0, 2, 0, white)
   } else {
     p.oval(0, 0, 3, 3, c)
     g.rotate(t * 7)
@@ -187,6 +249,21 @@ export function impact(p: Pen, f: Fx, id: string, u: number) {
       d = at(f, angle, r - (full ? 2 : 6 * Math.sin((i * Math.PI) / 60)))
     p.line(d.x, d.y, v.x, v.y, c, 2)
     p.r(v.x, v.y, 1, 1, white)
+    if (i % 8 === 0) {
+      if (id === 'coral_blade') p.oval(v.x, v.y, 2, 3, c)
+      if (id === 'reed_sabre') p.line(v.x, v.y, v.x + 5, v.y - 3, '#d4ff77')
+      if (id === 'ore_sword' || id === 'bell_maul') p.star(v.x, v.y, 2, '#ffc76d')
+      if (id === 'quartz_maul') p.line(v.x, v.y, v.x + 3, v.y - 11 * (1 - u), c, 3)
+      if (id === 'lynx_wrap' || id === 'briar_wrap')
+        p.line(
+          v.x,
+          v.y,
+          v.x - 8 * Math.cos(angle),
+          v.y - 8 * Math.sin(angle),
+          id === 'lynx_wrap' ? white : '#c1fe54',
+          2,
+        )
+    }
     if (hammer && i % 6 === 0) {
       const a = at(f, angle, r * 0.55),
         b = at(f, angle + 0.13, r * 0.76)

@@ -1,3 +1,4 @@
+import { ascend } from './ascent'
 import { sentries, tactics, bossName, roaming, flying } from '../data/rivals'
 import { captains } from './captains'
 import { combat } from '../data/balance'
@@ -53,6 +54,7 @@ export class Run extends Arena {
     s: Save,
   ) {
     super(seed)
+    this.difficulty = s.difficulty
     initialize(this, s.selectedCharacterId, s.prepWeaponId)
     if (s.prepBuffId) buffs[s.prepBuffId].apply(this)
   }
@@ -146,7 +148,7 @@ export class Run extends Arena {
       e.pattern = -1
       e.speed = 16
       e.damage = (this.floor + 1) * 0.5
-      this.enemies = [e]
+      this.enemies = [ascend(e, this.difficulty)]
       return
     }
     const spawns = rng.shuffle(spawnSites(this.boxes, this.terrain)).filter((v) => dist(v, this.p) > 46)
@@ -197,7 +199,7 @@ export class Run extends Arena {
         e.variant = this.stage === 2 ? 2 : 0
         e.name = e.variant ? flying[this.theme] + '领主' : captains[this.theme]
       }
-      return e
+      return ascend(e, this.difficulty)
     })
   }
   cleared() {
@@ -209,12 +211,14 @@ export class Run extends Arena {
     // A trial returns to a different scene. Let the defeated boss disperse before leaving.
     if (this.trial && this.fallen.some((e) => e.boss)) return
     this.room.cleared = true
+    if (this.talents.has('bastion')) this.shield(1)
+    if (this.talents.has('tide')) for (const w of this.equipped) w.skill = Math.max(0, w.skill - 3)
     this.clearedCount++
     this.dangers = []
     this.bullets = []
     this.locked = false
     const boss = this.room.kind === 'boss',
-      amount = boss ? 3 : this.room.kind === 'elite' ? 2 : 1
+      amount = (boss ? 3 : this.room.kind === 'elite' ? 2 : 1) + Number(this.talents.has('gilded'))
     if (!boss) this.heal(0, 0.5)
     this.cues.add('coin')
     this.gold += amount

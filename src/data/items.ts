@@ -27,6 +27,15 @@ item('pan', '平底锅', 4, '敌伤 -6，可延时', 20, 'time')
 item('egg', '鸡蛋', 4, '召唤小鸡，每 25 秒触发随机效果')
 item('rainbow_candy', '彩虹糖', 4, '主伤 +3，敌伤 -3，移速 +15%，加 3 盾，可叠加数值', 10, 'amount')
 item('rainbow_star', '彩虹星星', 4, '免疫敌伤与地形伤害，可延时', 6.7, 'time')
+item('shell', '空蝉壳', 2, '获得 2 护盾')
+item('salt', '蓝盐', 2, '恢复 1 法术并获得 1 护盾')
+item('spring', '发条簧', 2, '重置闪避，获得 1 护盾')
+item('hourglass', '逆砂漏', 3, '重置双武器技能冷却')
+item('coal', '炽心炭', 3, '支付 1 生命，获得 5 护盾')
+item('flask', '萤光瓶', 3, '获得 1 次魔法盾并恢复 1 法术')
+item('phoenix_tea', '凤羽茶', 4, '恢复 3 生命并获得 3 护盾')
+item('mirror_seed', '镜界种子', 4, '获得 3 次魔法盾')
+item('opal', '虹彩欧泊', 4, '重置技能和闪避，恢复 3 法术')
 export const describeItem = (id: string) =>
   items[id].info + (items[id].seconds ? ' · ' + items[id].seconds + ' 秒' : '')
 export function use(a: Arena, i: number) {
@@ -46,6 +55,42 @@ export function use(a: Arena, i: number) {
     return false
   let active = true
   switch (id) {
+    case 'shell':
+      a.shield(2)
+      break
+    case 'salt':
+      a.heal(0, 1)
+      a.shield(1)
+      break
+    case 'spring':
+      p.dodge = 0
+      a.shield(1)
+      break
+    case 'hourglass':
+    case 'opal':
+      if (id === 'hourglass' && !a.equipped.some((g) => g.skill > 0)) return false
+      for (const g of a.equipped) g.skill = 0
+      if (id === 'opal') {
+        p.dodge = 0
+        a.heal(0, 3)
+      }
+      break
+    case 'coal':
+      if (p.hp <= 1) return false
+      a.heal(-1)
+      a.shield(5)
+      break
+    case 'flask':
+      a.magic++
+      a.heal(0, 1)
+      break
+    case 'phoenix_tea':
+      a.heal(3)
+      a.shield(3)
+      break
+    case 'mirror_seed':
+      a.magic += 3
+      break
     case 'health_potion':
     case 'holy_elixir':
     case 'goddess_kiss':

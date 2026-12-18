@@ -116,3 +116,18 @@ for (let sheet = 0; sheet < 3; sheet++) {
 }
 assert.equal(poses.size, 33)
 console.log('33 位首领 × 9 组动作 × 8 帧检查通过')
+
+const actors = PNG.sync.read(readFileSync(root + 'actors.png'))
+assert.equal(actors.width, 1280)
+assert.equal(actors.height, 3200)
+const allCels = new Set()
+for (let y = 0; y < 40; y++)
+  for (let x = 0; x < 16; x++) {
+    const data = Buffer.alloc(80 * 80 * 4)
+    PNG.bitblt(actors, { data, width: 80, height: 80 }, x * 80, y * 80, 80, 80, 0, 0)
+    const pixels = data.filter((v, i) => i % 4 === 3 && v)
+    assert(pixels.length > 140, 'empty cel ' + [x, y])
+    allCels.add(data.toString('base64'))
+  }
+assert.equal(allCels.size, 640)
+console.log('640 个独立关键帧已检查')

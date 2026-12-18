@@ -9,7 +9,7 @@ export function home(seated = false) {
   const s = store.data
   drawUI(
     '<div class="practice"></div>' +
-      tag(56, 14, '星港据点') +
+      tag(56, 14, '星港据点 Lv.' + s.difficulty) +
       tag(426, 14, '余款　' + s.metaGold + ' 金') +
       tag(240, 86, button('go', '进入裂隙', true)) +
       tag(124, 151, button('weapon', '工匠商店')) +

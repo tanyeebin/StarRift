@@ -1,3 +1,4 @@
+import { omens } from '../data/weapons'
 import { weaponHand, weaponPose } from './pose'
 import { type Point, at, dir, dist, visible, solid, move, clamp } from '../core/math'
 import { arms, auto, charge, type Gear } from '../data/weapons'
@@ -101,7 +102,6 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       id,
   )
   p.swing = 0.15
-  a.still = 0
   a.used.add(w.id)
   a.stats.attack(id)
   const origin = { x: p.x, y: p.y }
@@ -179,7 +179,16 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       if (['black_pistol', 'dark_gun'].includes(id) && a.rng.next() < 0.15)
         angle += ((a.rng.int(2) ? 1 : -1) * (8 + a.rng.next() * 10) * Math.PI) / 180
       a.effect(pose.muzzle, 'muzzle', '#fff3ce', 9, 0.13, angle, '', id)
-      const offsets = id === 'fire_staff' ? [-12, 0, 12] : id === 'law_bow' ? [0, 0] : [0]
+      const offsets =
+        omens[id]?.effect === 'pair'
+          ? [-4, 4]
+          : omens[id]?.effect === 'fan'
+            ? [-10, 0, 10]
+            : id === 'fire_staff'
+              ? [-12, 0, 12]
+              : id === 'law_bow'
+                ? [0, 0]
+                : [0]
       offsets.forEach((v, i) => {
         const start = id === 'law_bow' ? at(pose.muzzle, angle + Math.PI / 2, i ? 2 : -2) : pose.muzzle
         shoot(a, start, angle + (v * Math.PI) / 180, d.speed, damage, w, undefined, false, proc, origin)

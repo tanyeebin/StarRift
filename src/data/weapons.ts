@@ -345,7 +345,48 @@ weapon(
   0.3,
   10,
 )
+weapon('reed_sabre', '苇叶刀', 1, 'sword', 3, 0.39, 0, 0, 3, '割伤 2 秒')
+weapon('tide_rod', '潮汐杖', 1, 'staff', 3, 0.54, 185, 0, 3, '推开目标 8 像素')
+weapon('cinder_bow', '余烬弓', 1, 'bow', 2, 0.38, 240, 0.72, 7, '蓄力至 7，灼烧 1 秒')
+weapon('pin_gun', '银针铳', 1, 'gun', 2, 0.28, 350, 0, 2, '减速 0.4 秒')
+weapon('bell_maul', '铜钟槌', 1, 'hammer', 5, 0.94, 0, 0, 5, '20% 麻痹 1 秒')
+weapon('briar_wrap', '刺藤拳套', 1, 'fist', 2, 0.22, 0, 0, 2, '30% 定身 0.5 秒')
+weapon('ash_gun', '灰雀双铳', 1, 'gun', 2, 0.56, 295, 0, 2, '双发散射')
+weapon('mint_rod', '薄荷枝', 1, 'staff', 2, 0.46, 155, 0, 2, '命中回复 0.1 生命')
+weapon('kite_bow', '纸鸢弓', 1, 'bow', 2, 0.45, 235, 0.72, 4, '双箭蓄力至每箭 4')
+weapon('ore_sword', '青铜巨剑', 1, 'sword', 5, 0.61, 0, 0, 5, '推开目标 16 像素')
+weapon('coral_blade', '血珊瑚', 2, 'sword', 5, 0.46, 0, 0, 5, '命中回复 0.15 生命')
+weapon('moth_staff', '蝶梦法杖', 2, 'staff', 2, 0.55, 190, 0, 2, '三枚蝶弹')
+weapon('aurora_bow', '极光长弓', 2, 'bow', 3, 0.35, 340, 0.72, 12, '蓄力至 12，25% 冰冻 1 秒')
+weapon('rail_gun', '磁轨铳', 2, 'gun', 4, 0.38, 420, 0, 4, '20% 麻痹 0.8 秒')
+weapon('quartz_maul', '晶簇锤', 2, 'hammer', 8, 0.92, 0, 0, 8, '减速 2 秒')
+weapon('lynx_wrap', '夜猫爪', 2, 'fist', 3, 0.2, 0, 0, 3, '割伤 4 秒')
+weapon('nova_rifle', '日冕步枪', 3, 'gun', 3, 0.37, 360, 0, 3, '双发散射，技能点燃周围敌人', 2, 6)
+weapon('eclipse_rod', '月蚀权杖', 3, 'staff', 6, 0.44, 245, 0, 6, '减速 2 秒，技能冰冻周围敌人', 2, 6)
+weapon('syzygy', '日月同辉', 0, 'staff', 5, 0.4, 315, 0, 5, '三重星弹，技能日月双环爆发', 2, 6)
+export const omens: Record<string, { effect: string; n: number; chance: number }> = {
+  reed_sabre: { effect: 'bleed', n: 2, chance: 1 },
+  tide_rod: { effect: 'push', n: 8, chance: 1 },
+  cinder_bow: { effect: 'burn', n: 1, chance: 1 },
+  pin_gun: { effect: 'slow', n: 0.4, chance: 1 },
+  bell_maul: { effect: 'numb', n: 1, chance: 0.2 },
+  briar_wrap: { effect: 'root', n: 0.5, chance: 0.3 },
+  ash_gun: { effect: 'pair', n: 0, chance: 1 },
+  mint_rod: { effect: 'heal', n: 0.1, chance: 1 },
+  kite_bow: { effect: 'pair', n: 0, chance: 1 },
+  ore_sword: { effect: 'push', n: 16, chance: 1 },
+  coral_blade: { effect: 'heal', n: 0.15, chance: 1 },
+  moth_staff: { effect: 'fan', n: 0, chance: 1 },
+  aurora_bow: { effect: 'freeze', n: 1, chance: 0.25 },
+  rail_gun: { effect: 'numb', n: 0.8, chance: 0.2 },
+  quartz_maul: { effect: 'slow', n: 2, chance: 1 },
+  lynx_wrap: { effect: 'bleed', n: 4, chance: 1 },
+  nova_rifle: { effect: 'pair', n: 0, chance: 1 },
+  eclipse_rod: { effect: 'slow', n: 2, chance: 1 },
+  syzygy: { effect: 'fan', n: 0, chance: 1 },
+}
 export const recipes: Record<string, string[]> = {
+  syzygy: ['nova_rifle', 'eclipse_rod'],
   authority_staff: ['reaper_staff', 'life_staff'],
   law_bow: ['sun_bow', 'moon_sword'],
   stellar_cannon: ['meteor_gun', 'planet_gun'],

@@ -28,4 +28,19 @@ export function motionFrame(e: Enemy, time: number) {
 }
 export const breathBoss = (theme: number, variant: number) =>
   variant === 2 && [0, 1, 3, 4, 6, 7, 8, 9, 10].includes(theme)
-export const jawPoint = (e: Enemy) => ({ x: e.x + e.facing * 25, y: e.y - 11 })
+export function jawPoint(e: Enemy, theme = 6) {
+  const [x, y]: number[] = (
+    {
+      0: [14, -7],
+      1: [17, -5],
+      3: [9, -6],
+      4: [14, -3],
+      6: [7, -5],
+      7: [6, -4],
+      8: [15, -5],
+      9: [9, -6],
+      10: [11, -5],
+    } as Record<number, number[]>
+  )[theme] ?? [20, -8]
+  return { x: e.x + e.facing * x, y: e.y + y - 5 }
+}

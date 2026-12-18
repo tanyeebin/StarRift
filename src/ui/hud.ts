@@ -11,8 +11,8 @@ function bar(value: number, max: number, co: string) {
 }
 export function hud(a: Arena, room = import.meta.env.DEV ? '森林 · 演练' : '') {
   const p = a.p
-  return `<div class="hud">${icon(p.hero, 4)}${heroes[p.hero].name}<div class="vitals">生命 ${bar(p.hp, p.max, '#ce4055')}法术 ${bar(p.mp, p.cap, '#3b80db')}</div><span class="aqua">盾 ${num(p.shield + a.earth)}${a.magic + a.scales ? ' · ' + (a.magic + a.scales) + ' 次' : ''}${a.hidden ? ' · 隐身' : ''}</span><span class="region">${room}</span><span class="money">${a.gold} 金</span> ${clock(a.time)}</div>
- <div class="hud bottom"><span>闪避　${p.dodge ? num(p.dodge) + ' 秒' : '就绪'}</span><span class="region"></span><div class="effects">${Object.entries(
+  return `<div class="hud">${icon(p.hero, 4)}${heroes[p.hero].name}<div class="vitals">生命 ${bar(p.hp, p.max, '#ce4055')}法术 ${bar(p.mp, p.cap, '#3b80db')}</div><span class="aqua">盾 ${num(p.shield + a.earth)}${a.magic + a.scales ? ' · ' + (a.magic + a.scales) + ' 次' : ''}</span><span class="region">${a.difficulty ? 'Lv.' + a.difficulty + ' · ' : ''}${room}</span><span class="money">${a.gold} 金</span> ${clock(a.time)}</div>
+ <div class="hud bottom"><span>闪避　${p.dodge ? num(p.dodge) + ' 秒' : '就绪'}</span><span class="region"></span><div class="effects">${[...a.talents].map((k) => icon(k, 2.2)).join('')}${a.talents.size ? '<br>' : ''}${Object.entries(
    a.buffs,
  )
    .map(

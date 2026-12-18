@@ -25,8 +25,8 @@ function room(id: string, hero = 'knight') {
   return { a, e, c, tick }
 }
 it('数量与定义、所有职业初始装备，重复解锁', () => {
-  expect(Object.keys(arms)).toHaveLength(56)
-  expect(Object.values(arms).filter((w) => w.price > 0)).toHaveLength(50)
+  expect(Object.keys(arms)).toHaveLength(75)
+  expect(Object.values(arms).filter((w) => w.price > 0)).toHaveLength(68)
   expect(starters).toHaveLength(10)
   expect(Object.keys(heroes)).toHaveLength(11)
   for (const [id, h] of Object.entries(heroes)) {
@@ -76,7 +76,7 @@ it('死亡优先级，权能削弱不会重置', () => {
   a.hurt(99)
   expect(a.p.hp).toBe(0)
 })
-it('双持、隐身与贤者次数盾', () => {
+it('双持、猎人闪避与贤者次数盾', () => {
   const { a, c, tick } = room('', 'weapon_master')
   a.slots = [gear('meteor_gun'), gear('planet_gun')]
   a.select(1)
@@ -86,11 +86,10 @@ it('双持、隐身与贤者次数盾', () => {
   expect(a.used.size).toBe(2)
   expect(a.p.mp).toBe(6)
   const h = room('knight_sword', 'hunter')
-  h.tick(150)
-  expect(h.a.hidden).toBe(true)
-  h.c.fire = true
+  h.c.dash = true
   h.tick()
-  expect(h.e.hp).toBe(997)
+  expect(h.a.p.dodge).toBe(1.1)
+  expect(h.a.power(2)).toBe(2)
   const m = room('', 'sage')
   m.a.hurt(4)
   expect(m.a.p.hp).toBe(3)
@@ -99,7 +98,7 @@ it('双持、隐身与贤者次数盾', () => {
   expect(charge(gear('rapid_bow'), 'elf')).toBe(0.15)
 })
 it('每一对不同配方，满包、战斗拒绝、重复提交', () => {
-  expect(Object.keys(recipes)).toHaveLength(6)
+  expect(Object.keys(recipes)).toHaveLength(7)
   for (const [id, pool] of Object.entries(recipes))
     for (const x of pool)
       for (const y of pool) {

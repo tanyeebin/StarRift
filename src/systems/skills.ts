@@ -38,14 +38,41 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
     a.message = '效果已达上限'
     return
   }
+  p.swing = 0.15
   a.cues.add('skill:' + id)
   a.heal(0, -d.mana)
   w.skill = d.wait
   a.used.add(id)
-  a.still = 0
   if (d.duration && !b[id]) b[id] = d.duration
   a.effect(p, 'cast', '#72fcff', 28, 0.55, p.angle, '', id)
   switch (id) {
+    case 'syzygy':
+    case 'nova_rifle':
+    case 'eclipse_rod': {
+      const twin = id === 'syzygy',
+        radius = twin ? 96 : 68
+      for (const color of twin ? ['#ffce55', '#89a7ff'] : [id === 'nova_rifle' ? '#ffad35' : '#88beff']) {
+        a.effect(p, 'burst', color, radius, color === '#ffce55' ? 0.35 : 0.62, p.angle, '', id)
+        for (let j = 0; j < 12; j++)
+          a.effect(
+            at(p, (j * Math.PI) / 6, radius * 0.72),
+            'arc',
+            color,
+            16,
+            0.32 + j * 0.02,
+            (j * Math.PI) / 6,
+            '',
+            id,
+          )
+      }
+      for (const e of a.enemies)
+        if (dist(e, p) < radius + e.r) {
+          a.hit(e, twin ? 22 : 10, w, false)
+          if (id !== 'nova_rifle') status(e, 'freeze', 1.4)
+          if (id !== 'eclipse_rod') status(e, 'burn', 4)
+        }
+      break
+    }
     case 'katana': {
       const seen = new Set<Enemy>()
       for (let j = 0; j < 32; j++) {

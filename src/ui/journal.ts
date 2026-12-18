@@ -25,7 +25,7 @@ export function journal(section = 0, selected = '') {
     .map((k) =>
       button(
         'book:' + section + ':' + k,
-        icon(k, 3.6) + '<span>' + (items[k] ?? arms[k]).name + '</span>',
+        icon(k, 3) + '<span>' + (items[k] ?? arms[k]).name + '</span>',
         k === id,
       ),
     )

@@ -125,7 +125,6 @@ function drawPlayer(p: Pen, a: Arena) {
   const q = a.p,
     t = a.time
   wards(p, a)
-  if (a.hidden) p.g.globalAlpha = 0.45
   party(
     p,
     q.hero,
@@ -137,6 +136,8 @@ function drawPlayer(p: Pen, a: Arena) {
     q.swing,
     store.data.settings.reduce ? 0 : q.iframe,
     a.death,
+    arms[a.slots[a.active]?.id ?? '']?.kind,
+    a.slots[a.active]?.held,
   )
   p.g.globalAlpha = 1
   for (const w of a.equipped) {
@@ -149,6 +150,11 @@ function drawPlayer(p: Pen, a: Arena) {
     g.scale(1, flip)
     g.rotate(turn)
     held(p, w.id)
+    if (arms[w.id].kind === 'bow' && w.held) {
+      const pull = Math.min(1, w.held / charge(w, q.hero))
+      for (const side of [-1, 1]) p.line(1, side * 8, -2 - pull * 6, 0, '#fff6c5')
+      p.line(-2 - pull * 6, 0, 8, 0, '#ffdc7b')
+    }
     g.restore()
     if (w.held || (w.alt && ['katana', 'burst_hammer'].includes(w.id))) {
       p.r(q.x - 10, q.y + 8, 20, 2, '#231b39')
