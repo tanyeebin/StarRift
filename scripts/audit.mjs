@@ -2,6 +2,19 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 const root = 'dist/assets/'
+const figures = readdirSync(root + 'portraits/')
+assert.equal(figures.length, 12)
+const silhouettes = new Set()
+for (const file of figures) {
+  const image = PNG.sync.read(readFileSync(root + 'portraits/' + file))
+  assert.equal(image.width, 168)
+  assert.equal(image.height, 384)
+  const mask = image.data.filter((_, i) => i % 4 === 3)
+  assert(mask.includes(0) && mask.includes(255), file)
+  silhouettes.add(mask.toString('base64'))
+}
+assert.equal(silhouettes.size, 12)
+console.log('检查通过 12 幅独立透明立绘')
 const manifest = JSON.parse(readFileSync(root + 'manifest.json', 'utf8'))
 for (const [name, v] of Object.entries(manifest)) {
   if (name === 'audio') {

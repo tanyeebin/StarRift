@@ -37,7 +37,17 @@ weapon('wooden_bow', '普通弓箭', 1, 'bow', 1, 0.6, 190, 1, 3, '按住蓄力�
 weapon('wooden_staff', '木制法杖', 1, 'staff', 3, 0.6, 145, 0, 3, '发射单枚魔弹')
 weapon('meteor_gun', '流星枪', 3, 'gun', 5, 0.43, 460, 0, 5, '星盾免疫敌伤，主伤 +5，持续 5 秒', 2, 0.3, 5)
 export function gear(id: string) {
-  return { id, cd: 0, skill: 0, held: 0, alt: 0, soul: 0, heat: 0, away: false }
+  return {
+    id,
+    target: undefined as { x: number; y: number } | undefined,
+    cd: 0,
+    skill: 0,
+    held: 0,
+    alt: 0,
+    soul: 0,
+    heat: 0,
+    away: false,
+  }
 }
 export type Gear = ReturnType<typeof gear>
 weapon('iron_hammer', '铁锤', 1, 'hammer', 5, 1.1, 0, 0, 5, '小范围砸击')

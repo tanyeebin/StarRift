@@ -81,6 +81,7 @@ export function reward(a: Run) {
         )
         .join('') +
       '</div>' +
+      (shop ? button('restock', '付费刷新 · 1 金', false, a.gold < 1) : '') +
       button('close', '返回'),
     shop ? 78 : 52,
     shop ? 8 : a.room.tier,

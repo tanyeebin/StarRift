@@ -6,7 +6,7 @@ import { layout, spawnSites } from '../world/layout'
 import { biomes, biomeFor } from '../data/biomes'
 import { initialize } from './passives'
 import { gear, arms } from '../data/weapons'
-import { catalog, instance, stockRoom } from '../data/loot'
+import { catalog, instance, stockRoom, marketPool } from '../data/loot'
 import { buffs, cards, grant, upgrades, useful } from '../data/rewards'
 import { trialGraph, type Room, sector, graph, destination, opposite, entrance, exits } from '../world/map'
 import { Arena, mob, forest, type Controls } from './arena'
@@ -310,6 +310,27 @@ export class Run extends Arena {
       if (!old || ('id' in old && old.away) || !this.put(slot, w)) return false
       list[i] = old
     }
+    return true
+  }
+  refreshShop() {
+    const r = this.room
+    if (
+      !this.near ||
+      this.choice ||
+      this.victory ||
+      this.hiddenOffer ||
+      !this.p.hp ||
+      r.kind !== 'shop' ||
+      this.gold < 1
+    )
+      return false
+    const rng = new Random(r.seed).fork('market:' + r.refreshes)
+    let next = marketPool(rng, Math.min(this.floor, 3))
+    while (next.every((id, i) => id === r.stock[i])) next = marketPool(rng, Math.min(this.floor, 3))
+    r.stock = next
+    r.refreshes++
+    this.gold--
+    this.spent++
     return true
   }
   take(id: string, slot = -1) {

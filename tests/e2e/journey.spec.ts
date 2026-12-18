@@ -252,6 +252,13 @@ test('新档 · 生产三层正常操作和下一局失败', async ({ page }) =>
     for (let i = 0; i < 3; i++) {
       await go('a', '战斗')
       await center('a')
+      // Step around cover if the bow has no open line from its raised grip.
+      await page.waitForTimeout(3500)
+      if (!(await region.innerText()).includes('已清')) {
+        await hold('s', 320)
+        await page.waitForTimeout(2400)
+        await hold('w', 320)
+      }
       await clear()
     }
     await go('a', '首领')

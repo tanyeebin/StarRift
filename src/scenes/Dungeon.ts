@@ -139,6 +139,13 @@ export class Dungeon extends PixelScene {
       }
       return
     }
+    if (id === 'restock') {
+      if (a.refreshShop()) {
+        void play('coin')
+        reward(a)
+      }
+      return
+    }
     if (id === 'retry') this.finish()
     if (id === 'copy') {
       if (navigator.clipboard)

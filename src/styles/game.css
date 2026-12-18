@@ -1031,7 +1031,7 @@ body:has(#overlay:not(:empty)) .pads {
   position: relative;
 }
 .seeker img,
-.adventurer {
+.adventurer img {
   display: block;
   image-rendering: pixelated;
   width: 100%;
@@ -1039,8 +1039,8 @@ body:has(#overlay:not(:empty)) .pads {
 }
 .seeker i {
   position: absolute;
-  top: 16.4%;
-  left: 43%;
+  top: 14.9%;
+  left: 49%;
   width: 6%;
   height: 2.5%;
   background: #b5fff8;
@@ -1048,7 +1048,7 @@ body:has(#overlay:not(:empty)) .pads {
   transform: skewY(13deg);
 }
 .seeker i:last-child {
-  left: 56%;
+  left: 60%;
   transform: skewY(-13deg);
 }
 .seeker i b {
@@ -1063,9 +1063,9 @@ body:has(#overlay:not(:empty)) .pads {
 }
 .adventurer {
   position: absolute;
-  left: 3%;
-  width: 23%;
-  top: 15%;
+  left: 1%;
+  width: 22%;
+  top: 5%;
   pointer-events: none;
 }
 .adventurer + .panel {
@@ -1074,7 +1074,7 @@ body:has(#overlay:not(:empty)) .pads {
 .spark .adventurer {
   left: 1%;
   width: 21%;
-  top: 17%;
+  top: 8%;
 }
 
 .timerift {
@@ -1086,4 +1086,20 @@ body:has(#overlay:not(:empty)) .pads {
   color: #ffe092;
   padding: 0.35cqw 1cqw;
   border: 1px solid #a98648;
+}
+
+.detail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shade .dealer {
+  top: 51%;
+}
+.seeker,
+.adventurer {
+  aspect-ratio: 168/384;
+}
+.tank .adventurer {
+  left: 0.5%;
 }

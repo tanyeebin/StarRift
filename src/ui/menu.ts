@@ -1,4 +1,4 @@
-import { figure } from '../art/figure'
+import { figure, animateFigure } from '../art/figure'
 import { store } from '../systems/save'
 import { english } from './english'
 import { portrait } from '../art/venues'
@@ -23,12 +23,20 @@ export function button(id: string, label: string, gold = false, disabled = false
 export function tag(x: number, y: number, s: string) {
   return `<div class="tag" style="left:${x / 4.8}%;top:${y / 2.7}%">${s}</div>`
 }
+let painting = 0
 let chatter = 0
 function silence() {
+  window.clearInterval(painting)
   window.clearInterval(chatter)
   overlay.onpointermove = null
 }
-export function modal(title: string, content: string, width = 60, venue = -1) {
+export function modal(
+  title: string,
+  content: string,
+  width = 60,
+  venue = -1,
+  subject = store.data.selectedCharacterId,
+) {
   silence()
   const shop = venue === 8
   const theme = shop
@@ -49,17 +57,24 @@ export function modal(title: string, content: string, width = 60, venue = -1) {
                   ? 'tank'
                   : 'default'
   const badge = venue < 0 ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
+  const hero = shop ? 'dealer' : subject
+  const art =
+    '<img src="' +
+    figure(hero) +
+    '" alt=""><canvas class="detail" width="168" height="384" aria-hidden="true"></canvas>'
   const guide = shop
-    ? '<aside class="dealer"><span>欢迎光临！</span><div class="seeker"><img src="' +
-      figure('dealer') +
-      '" alt=""><i><b></b></i><i><b></b></i></div></aside>'
-    : ['spark', 'oracle', 'vault'].includes(theme)
-      ? '<img class="adventurer" src="' + figure(store.data.selectedCharacterId) + '" alt="">'
+    ? '<aside class="dealer"><span>欢迎光临！</span><div class="seeker">' +
+      art +
+      '<i><b></b></i><i><b></b></i></div></aside>'
+    : ['spark', 'oracle', 'vault', 'tank'].includes(theme)
+      ? '<div class="adventurer">' + art + '</div>'
       : ''
   ui.inert = true
   overlay.innerHTML = localize(
     `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${shop ? '' : badge}${content}</section></div>`,
   )
+  const detail = overlay.querySelector<HTMLCanvasElement>('.detail')
+  if (detail && !store.data.settings.reduce) painting = animateFigure(detail, hero)
   if (shop) {
     const guide = overlay.querySelector<HTMLElement>('.dealer')!,
       bubble = guide.querySelector('span')!

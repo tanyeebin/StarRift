@@ -12,32 +12,30 @@ test('公会第四次刷新扣一金并保留，11 幅立绘像素独立', async
   await page.reload()
   await click('开始旅程')
   await expect(page.getByText(/余款/)).toContainText('4 金')
-  const count = await page.evaluate(
-    async (ids) => {
-      const path = '/src/art/figure.ts'
-      const { figure } = await import(path)
-      const url = ids.map((id) => figure(id))
-      const c = document.createElement('canvas')
-      c.width = 112 * 6
-      c.height = 196 * 2
-      const ctx = c.getContext('2d')!
-      ctx.fillStyle = '#151733'
-      ctx.fillRect(0, 0, c.width, c.height)
-      for (const [i, src] of url.entries()) {
-        const img = new Image()
-        img.src = src
-        await img.decode()
-        ctx.drawImage(img, 112 * (i % 6), 196 * Math.floor(i / 6))
-      }
-      const node = document.createElement('div')
-      node.id = 'sheet'
-      node.style.cssText = 'position:fixed;left:0;top:0;width:1320px;height:770px'
-      node.append(c)
-      document.body.append(node)
-      return new Set(url).size
-    },
-    Object.keys(heroes),
-  )
+  const count = await page.evaluate(async (ids) => {
+    const path = '/src/art/figure.ts'
+    const { figure } = await import(path)
+    const url = ids.map((id) => figure(id))
+    const c = document.createElement('canvas')
+    c.width = 96 * 6
+    c.height = 220 * 2
+    const ctx = c.getContext('2d')!
+    ctx.imageSmoothingEnabled = false
+    ctx.fillStyle = '#151733'
+    ctx.fillRect(0, 0, c.width, c.height)
+    for (const [i, src] of url.entries()) {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      ctx.drawImage(img, 96 * (i % 6), 220 * Math.floor(i / 6), 96, 220)
+    }
+    const node = document.createElement('div')
+    node.id = 'sheet'
+    node.style.cssText = 'position:fixed;left:0;top:0;width:995px;height:760px'
+    node.append(c)
+    document.body.append(node)
+    return new Set(url).size
+  }, Object.keys(heroes))
   expect(count).toBe(11)
   await page.locator('#sheet').screenshot({ path: 'artifacts/portraits.png' })
 })

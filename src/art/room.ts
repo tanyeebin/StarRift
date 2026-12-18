@@ -1,3 +1,4 @@
+import { weaponPose } from '../systems/pose'
 import { comet, beam } from './surge'
 import { hostileShot } from './omen'
 import { missile, impact, wards } from './effects'
@@ -138,15 +139,15 @@ function drawPlayer(p: Pen, a: Arena) {
     a.death,
   )
   p.g.globalAlpha = 1
-  const w = a.slots[a.active]
-  if (q.hp && w && !w.away) {
-    const d = arms[w.id],
-      g = p.g
+  for (const w of a.equipped) {
+    if (!q.hp || w.away || (q.hero !== 'weapon_master' && w !== a.slots[a.active])) continue
+    const g = p.g,
+      { center, rotation, flip, turn } = weaponPose(a, w)
     g.save()
-    g.translate(Math.round(q.x), Math.round(q.y - 5))
-    g.rotate(q.angle + (q.swing && d.kind === 'sword' ? q.swing * 10 - 0.7 : 0))
-    g.translate(12, 0)
-    if (['sword', 'hammer', 'staff', 'global', 'meteor'].includes(d.kind)) g.rotate(0.785)
+    g.translate(center.x, center.y)
+    g.rotate(rotation)
+    g.scale(1, flip)
+    g.rotate(turn)
     held(p, w.id)
     g.restore()
     if (w.held || (w.alt && ['katana', 'burst_hammer'].includes(w.id))) {

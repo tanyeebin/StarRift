@@ -42,7 +42,7 @@ const keys = [
     'hide',
   ],
 ]
-const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.4.0'
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.7.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   await Promise.all(

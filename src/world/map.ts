@@ -41,6 +41,7 @@ export function room(id: number, x: number, y: number, kind: Kind, seed: number)
     visited: id === 0,
     cleared: !['fight', 'elite', 'boss'].includes(kind),
     opened: false,
+    refreshes: 0,
     stock: [] as string[],
     loot: [] as string[],
     ground: [] as NonNullable<Entry>[],

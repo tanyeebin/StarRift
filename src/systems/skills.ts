@@ -1,3 +1,4 @@
+import { weaponPose } from './pose'
 import { at, dir, dist, move, solid, clamp, type Point } from '../core/math'
 import { arms, charge, type Gear } from '../data/weapons'
 import type { Arena, Controls, Enemy } from './arena'
@@ -64,12 +65,13 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
     case 'throw_hammer':
     case 'thunder_hammer':
       w.away = true
+      const { center } = weaponPose(a, w)
       a.hammers.push({
-        x: p.x,
-        y: p.y,
+        x: center.x,
+        y: center.y,
         gun: w,
         angle: p.angle,
-        left: Math.min(150, dist(p, c.aim)),
+        left: Math.max(0, Math.min(150, dist(p, c.aim)) - 12),
         back: false,
         hits: new Set(),
       })

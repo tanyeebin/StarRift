@@ -44,7 +44,9 @@ export function roster(id: string) {
       ) +
       button('close', '返回') +
       '</div>',
-    78,
+    75,
+    -1,
+    id,
   )
 }
 export function pack(a: Run, i = a.active) {

@@ -1,19 +1,19 @@
 // Each mask is a hand-pixelled head. A shared rig animates boots, hands and accessories.
 const faces = {
   knight: [
-    '...RRRRR.......',
-    '..RrrrRRR......',
-    '.Rr...gGGg.....',
-    '....HHHWWWsh...',
-    '...HHWWWHHHsh..',
-    '..hHHWWHHHHHsh.',
-    '..hHHHHGHHHHsh.',
-    '..GgggGWGggggG.',
-    '..sh...G....hs.',
-    '..sh.eeGee..hs.',
-    '..sh.eeGee..hs.',
-    '...hsssGssssh..',
-    '....hhGGGhhh...',
+    '......HH..H....',
+    '...H.HHHHHH.H..',
+    '..HHHHHHHHHHH..',
+    '.HHHWWWHHHHHHH.',
+    '..HWHHHHHWWWHH.',
+    '.HHHHHHHhHHHHH.',
+    '.HHhhHHhfHhhHH.',
+    '.HHhffHfffffhh.',
+    '..hhfssfffssfh.',
+    '..hhfeefffeefh.',
+    '...hffffffffh..',
+    '....hffffffh...',
+    '.....hrrrrh....',
   ],
   elf: [
     '.........g..H..',
@@ -167,16 +167,16 @@ const faces = {
   ],
 }
 const colors = [
-  '99bde2 4c6799 dd3657 75fcff',
+  '2a407e 172149 e22d4f 3abcff',
   'ffdf87 995638 32985e 156842',
-  '9865ec 553699 1caccd 89ffed',
+  'af82ee 513998 593c93 de75ff',
   'fff0bc cc904f 72cffa 348bcc',
-  '994497 512679 fb5049 ffe16c',
+  'a2253d 561836 c52338 ff7044',
   '398e87 254059 c35544 77ffca',
-  '778bad 374d77 b83d29 a42125',
-  '627eab 36446b ca3c42 75edff',
+  'd34323 79212c b83d29 a42125',
+  '627eab 36446b 239eac 75edff',
   '8f9fbd 414569 bc3b4b ffea4f',
-  '694379 341e4b b91a4b d7154d',
+  'e4dfea 887696 b91a4b d7154d',
   '3f596f 273248 16b09e fff499',
 ]
 export function partyArt({ id, row, f, rect: r, line: l, dot }, tone) {
@@ -279,6 +279,14 @@ export function partyArt({ id, row, f, rect: r, line: l, dot }, tone) {
   r(x - 4, y + 11, 9, 2, cloth)
   r(x - 3, y + 11, 6, 1, pal.R)
   dot(x, y + 12, gold)
+  if (row === 9) {
+    r(x - 6, y + 3, 4, 3, '8f153f')
+    dot(x - 5, y + 3, 'ff5776')
+  }
+  if (row === 0 || row === 10) {
+    r(x - 4, y + 13, 8, 2, '38568c')
+    dot(x, y + 13, gold)
+  }
   if (row === 7) {
     r(1, y + 10, 8, 9, dark)
     r(2, y + 10, 6, 8, gold)

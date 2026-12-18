@@ -1,3 +1,4 @@
+import { weaponHand, weaponPose } from './pose'
 import { type Point, at, dir, dist, visible, solid, move, clamp } from '../core/math'
 import { arms, auto, charge, type Gear } from '../data/weapons'
 import type { Arena, Controls, Enemy } from './arena'
@@ -12,6 +13,7 @@ export function shoot(
   source?: Enemy,
   aux = false,
   proc = { heal: 0 },
+  breech?: Point,
 ) {
   if (a.bullets.length >= 300) {
     const pending = a.bullets.findIndex((b) => b.life < 0.1 || (!b.source && !b.aux))
@@ -22,6 +24,7 @@ export function shoot(
   const shot = a.spareShots.pop() ?? { hits: new Set<Enemy>() }
   a.bullets.push(
     Object.assign(shot, {
+      breech,
       x: from.x,
       y: from.y,
       dir: angle,
@@ -36,6 +39,7 @@ export function shoot(
   )
 }
 export function attack(a: Arena, c: Controls, dt: number) {
+  a.aim = { ...c.aim }
   const active = a.slots[a.active]
   if (active) special(a, active, c, dt)
   for (const w of a.equipped) {
@@ -60,13 +64,14 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
   }
   if (id === 'laser_gun' && c.fire) laser(a, w, w.cd <= 1e-7)
   if (w.cd > 1e-7) return
-  let angle = p.angle
+  w.target = undefined
   if (automatic) {
+    const hand = weaponHand(a, w)
     const e = a.enemies
-      .filter((o) => o.hp > 0 && visible(p, o, a.walls, 2))
+      .filter((o) => o.hp > 0 && visible(hand, o, a.walls, 2))
       .sort((x, y) => dist(p, x) - dist(p, y))[0]
     if (!e && !c.fire) return
-    if (e) angle = dir(p, e)
+    if (e) w.target = { x: e.x, y: e.y }
   } else if (d.charge) {
     const limit = charge(w, p.hero)
     if (c.fire) {
@@ -78,6 +83,8 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       return
     }
   } else if (!c.fire) return
+  const pose = weaponPose(a, w)
+  let angle = pose.angle
   let base = d.dmg + ((d.max - d.dmg) * w.held) / charge(w, p.hero)
   if (id === 'authority_staff' && a.authorityUsed) base = 8
   if (id === 'bone_god_hammer' && a.bone) {
@@ -103,6 +110,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
     case 'beam':
       return
     case 'global':
+      a.effect(pose.muzzle, 'burst', '#d79cff', 8)
       for (const e of a.enemies)
         if (e.hp > 0) {
           a.effect(e, 'burst', '#d29cff', 14)
@@ -110,6 +118,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
         }
       return
     case 'meteor':
+      a.effect(pose.muzzle, 'burst', '#ff9d39', 9)
       a.zones.push({
         x: clamp(c.aim.x, 80, 400),
         y: clamp(c.aim.y, 48, 224),
@@ -162,7 +171,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
           visible(p, e, a.walls)
         )
           hit(e, wave ? damage - (3 * dist(p, e)) / 70 : damage)
-      if (id === 'divine_blade') shoot(a, p, angle, 320, 5, w, undefined, true)
+      if (id === 'divine_blade') shoot(a, pose.muzzle, angle, 320, 5, w, undefined, true, proc, origin)
       if (wave) move(p, angle, -6, a.walls)
       return
     }
@@ -171,8 +180,8 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
         angle += ((a.rng.int(2) ? 1 : -1) * (8 + a.rng.next() * 10) * Math.PI) / 180
       const offsets = id === 'fire_staff' ? [-12, 0, 12] : id === 'law_bow' ? [0, 0] : [0]
       offsets.forEach((v, i) => {
-        const start = id === 'law_bow' ? at(p, angle + Math.PI / 2, i ? 2 : -2) : p
-        shoot(a, start, angle + (v * Math.PI) / 180, d.speed, damage, w, undefined, false, proc)
+        const start = id === 'law_bow' ? at(pose.muzzle, angle + Math.PI / 2, i ? 2 : -2) : pose.muzzle
+        shoot(a, start, angle + (v * Math.PI) / 180, d.speed, damage, w, undefined, false, proc, origin)
       })
       if (id === 'rocket_launcher') move(p, angle, -8, a.walls)
     }
@@ -183,9 +192,11 @@ function laser(a: Arena, w: Gear, deal: boolean) {
     r = a.buffs.laser_gun ? 7 : 3,
     proc = { heal: 0 },
     seen = new Set<Enemy>()
+  const { muzzle, angle } = weaponPose(a, w),
+    reach = dist(p, muzzle)
   let length = 0
-  for (let l = 1; l < 380; l += 2) {
-    const pt = at(p, p.angle, l)
+  for (let l = -Math.ceil(reach); l < 380; l++) {
+    const pt = l < 0 ? at(p, dir(p, muzzle), Math.max(0, reach + l)) : at(muzzle, angle, l)
     if (solid(pt, a.walls, 0)) break
     if (deal)
       for (const e of a.enemies)
@@ -193,9 +204,9 @@ function laser(a: Arena, w: Gear, deal: boolean) {
           a.hit(e, a.power(arms[w.id].dmg), w, true, proc)
           seen.add(e)
         }
-    length = l
+    length = Math.max(0, l)
   }
-  a.effect(p, 'beam', r === 7 ? '#c887ff' : '#5afdf0', length, 0.021, p.angle, '', w.id)
+  a.effect(muzzle, 'beam', r === 7 ? '#c887ff' : '#5afdf0', length, 0.017, angle, '', w.id)
 }
 export function tickBullets(a: Arena, dt: number) {
   const live = a.bullets,
@@ -205,8 +216,17 @@ export function tickBullets(a: Arena, dt: number) {
     const n = Math.ceil((b.speed * dt) / 2),
       id = b.gun?.id,
       boom = id === 'rocket_launcher' || id === 'stellar_cannon'
-    for (let i = 0; i < n; i++) {
-      Object.assign(b, at(b, b.dir, (b.speed * dt) / n))
+    // Resolve point-blank hits and obstructions between the hand and tip once.
+    const start = b.breech,
+      end = { x: b.x, y: b.y },
+      steps = start ? Math.ceil(dist(start, end) / 1.5) : 0
+    b.breech = undefined
+    for (let i = -steps; i < n; i++) {
+      if (i < 0 && start) {
+        const t = (steps + i + 1) / steps
+        b.x = start.x + (end.x - start.x) * t
+        b.y = start.y + (end.y - start.y) * t
+      } else Object.assign(b, at(b, b.dir, (b.speed * dt) / n))
       const wall =
         solid(b, a.boxes, 2) ||
         a.ice.some((v) => b.x >= v.x && b.x <= v.x + v.w && b.y >= v.y && b.y <= v.y + v.h)

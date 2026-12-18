@@ -77,6 +77,7 @@ export function mob(
 }
 export type Enemy = ReturnType<typeof mob>
 export type Bullet = Point & {
+  breech?: Point
   dir: number
   speed: number
   damage: number
@@ -221,6 +222,7 @@ export class Arena extends Inventory {
   }
 
   effects: Fx[] = []
+  aim = { x: 340, y: 136 }
   time = 0
   gold = 0
   kills = 0
