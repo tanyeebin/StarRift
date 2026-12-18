@@ -1,3 +1,4 @@
+import { leading } from '../systems/performance'
 import { weaponPose } from '../systems/pose'
 import { comet, beam } from './surge'
 import { hostileShot } from './omen'
@@ -121,7 +122,7 @@ export function drawArena(p: Pen, a: Arena) {
   }
   drawShots(p, a)
 }
-function drawPlayer(p: Pen, a: Arena) {
+export function drawPlayer(p: Pen, a: Arena) {
   const q = a.p,
     t = a.time
   wards(p, a)
@@ -133,17 +134,23 @@ function drawPlayer(p: Pen, a: Arena) {
     q.angle,
     t,
     q.walk,
-    q.swing,
+    leading(a),
     store.data.settings.reduce ? 0 : q.iframe,
     a.death,
-    arms[a.slots[a.active]?.id ?? '']?.kind,
-    a.slots[a.active]?.held,
   )
   p.g.globalAlpha = 1
   for (const w of a.equipped) {
     if (!q.hp || w.away || (q.hero !== 'weapon_master' && w !== a.slots[a.active])) continue
     const g = p.g,
       { center, rotation, flip, turn } = weaponPose(a, w)
+    // Draw the elbow and fingers up to the moving grip in world space.
+    const grip = at(center, rotation, -5)
+    const elbow = at({ x: q.x, y: q.y - 7 }, rotation + 0.62 * flip, 4)
+    p.line(q.x, q.y - 7, elbow.x, elbow.y, '#21162e', 3)
+    p.line(elbow.x, elbow.y, grip.x, grip.y, '#21162e', 3)
+    p.line(elbow.x, elbow.y, grip.x, grip.y, '#e7b37e', 1)
+    p.r(grip.x - 1, grip.y - 1, 3, 3, '#6c4238')
+    p.r(grip.x - 1, grip.y - 1, 2, 1, '#ffe2ae')
     g.save()
     g.translate(center.x, center.y)
     g.rotate(rotation)
@@ -154,6 +161,8 @@ function drawPlayer(p: Pen, a: Arena) {
       const pull = Math.min(1, w.held / charge(w, q.hero))
       for (const side of [-1, 1]) p.line(1, side * 8, -2 - pull * 6, 0, '#fff6c5')
       p.line(-2 - pull * 6, 0, 8, 0, '#ffdc7b')
+      p.r(-3 - pull * 6, -1, 3, 3, '#7d4336')
+      p.r(-3 - pull * 6, -1, 2, 1, '#ffe0ac')
     }
     g.restore()
     if (w.held || (w.alt && ['katana', 'burst_hammer'].includes(w.id))) {

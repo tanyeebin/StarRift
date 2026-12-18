@@ -1,5 +1,5 @@
 import { ascend } from './ascent'
-import { sentries, tactics, bossName, roaming, flying } from '../data/rivals'
+import { sentries, tactics, roamingModes, bossName, roaming, flying } from '../data/rivals'
 import { captains } from './captains'
 import { combat } from '../data/balance'
 import { difference, type Snapshot } from './statistics'
@@ -178,7 +178,7 @@ export class Run extends Arena {
       if (!elite && this.theme < 9 && this.stage === 2 && i === 0) {
         e.variant = 2
         e.name = roaming[this.theme]
-        e.mode = ['triple', 'bubble', 'seek', 'orb', 'mist', 'turret', 'fire', 'arrows', 'bolt'][this.theme]
+        e.mode = roamingModes[this.theme]
         e.speed = 31 + this.floor * 2
       }
       if (!elite && i === Math.min(count, spawns.length) - 1 && (!multi || this.waves === 0)) {

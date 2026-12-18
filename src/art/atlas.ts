@@ -1,3 +1,4 @@
+import type { Gear } from '../data/weapons'
 import { actor, opponent } from './actors'
 import { court, loadCourt } from './court'
 import { defeatDuration } from '../data/balance'
@@ -42,7 +43,7 @@ const keys = [
     'hide',
   ],
 ]
-const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.10.0'
+const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.11.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   await loadCourt()
@@ -90,17 +91,15 @@ export function party(
   angle: number,
   t: number,
   walk: number,
-  swing = 0,
+  weapon?: Gear | null,
   hurt = 0,
   dying = 0,
-  kind = '',
-  held = 0,
 ) {
   p.oval(x, y + 3, 9, 3, '#0b142688')
   p.g.save()
   p.g.translate(Math.round(x), Math.round(y))
   if (Math.cos(angle) < 0) p.g.scale(-1, 1)
-  actor(p, id, t, walk, swing, hurt, dying, kind, held)
+  actor(p, id, t, walk, weapon, hurt, dying)
   p.g.restore()
 }
 export function enemyFrame(e: Enemy, t: number) {

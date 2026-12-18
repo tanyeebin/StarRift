@@ -53,3 +53,5 @@ export const tactics = [
   'bloom',
   'fork',
 ]
+
+export const roamingModes = ['triple', 'bubble', 'seek', 'orb', 'mist', 'turret', 'fire', 'arrows', 'bolt']

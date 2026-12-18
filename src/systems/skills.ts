@@ -1,3 +1,4 @@
+import { startStroke } from './performance'
 import { weaponPose } from './pose'
 import { at, dir, dist, move, solid, clamp, type Point } from '../core/math'
 import { arms, charge, type Gear } from '../data/weapons'
@@ -39,6 +40,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
     return
   }
   p.swing = 0.15
+  startStroke(w, true)
   a.cues.add('skill:' + id)
   a.heal(0, -d.mana)
   w.skill = d.wait

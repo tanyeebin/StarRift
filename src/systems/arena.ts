@@ -401,6 +401,7 @@ export class Arena extends Inventory {
     } else p.walk = 0
     for (const w of this.all)
       if (w && 'id' in w) {
+        w.stroke = Math.max(0, w.stroke - dt)
         w.cd = Math.max(0, w.cd - dt)
         w.skill = Math.max(0, w.skill - dt)
       }
@@ -432,11 +433,11 @@ export class Arena extends Inventory {
           const x = e.x,
             y = e.y,
             warning = e.warn,
-            cd = e.cd
+            burst = e.burst
           ai(this, e, dt)
           if (!e.boss) {
             e.moving = e.x !== x || e.y !== y
-            e.release = (warning > 0 && e.warn <= 0) || e.cd > cd + 0.05 ? 0.2 : Math.max(0, e.release - dt)
+            e.release = (warning > 0 && e.warn <= 0) || e.burst < burst ? 0.42 : Math.max(0, e.release - dt)
           }
           e.speed = speed
         }

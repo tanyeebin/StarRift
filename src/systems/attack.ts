@@ -1,3 +1,4 @@
+import { startStroke } from './performance'
 import { omens } from '../data/weapons'
 import { weaponHand, weaponPose } from './pose'
 import { type Point, at, dir, dist, visible, solid, move, clamp } from '../core/math'
@@ -84,7 +85,8 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       return
     }
   } else if (!c.fire) return
-  const pose = weaponPose(a, w)
+  const simultaneous = w.casting && w.stroke > w.span - 0.01
+  const pose = weaponPose(a, w, true)
   let angle = pose.angle
   let base = d.dmg + ((d.max - d.dmg) * w.held) / charge(w, p.hero)
   if (id === 'authority_staff' && a.authorityUsed) base = 8
@@ -102,6 +104,7 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       id,
   )
   p.swing = 0.15
+  startStroke(w, simultaneous)
   a.used.add(w.id)
   a.stats.attack(id)
   const origin = { x: p.x, y: p.y }

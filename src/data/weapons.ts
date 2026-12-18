@@ -40,6 +40,9 @@ export function gear(id: string) {
   return {
     id,
     target: undefined as { x: number; y: number } | undefined,
+    stroke: 0,
+    span: 0,
+    casting: false,
     cd: 0,
     skill: 0,
     held: 0,

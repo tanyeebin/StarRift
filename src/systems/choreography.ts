@@ -28,19 +28,19 @@ export function motionFrame(e: Enemy, time: number) {
 }
 export const breathBoss = (theme: number, variant: number) =>
   variant === 2 && [0, 1, 3, 4, 6, 7, 8, 9, 10].includes(theme)
+// Muzzle pins on the fixed costume master. Shared with the telegraph, beam and jaw.
+const mouths: Record<number, number[]> = {
+  0: [21, 5],
+  1: [21, 5],
+  3: [20, 6],
+  4: [20, 14],
+  6: [21, 10],
+  7: [23, 1],
+  8: [20, 11],
+  9: [19, 4],
+  10: [23, 5],
+}
 export function jawPoint(e: Enemy, theme = 6) {
-  const [x, y]: number[] = (
-    {
-      0: [14, -7],
-      1: [17, -5],
-      3: [9, -6],
-      4: [14, -3],
-      6: [7, -5],
-      7: [6, -4],
-      8: [15, -5],
-      9: [9, -6],
-      10: [11, -5],
-    } as Record<number, number[]>
-  )[theme] ?? [20, -8]
-  return { x: e.x + e.facing * x, y: e.y + y - 5 }
+  const [x, y] = mouths[theme] ?? [20, 1]
+  return { x: e.x + e.facing * x, y: e.y + y - 12 }
 }
