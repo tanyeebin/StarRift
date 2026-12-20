@@ -1,5 +1,5 @@
 import { hall } from '../ui/guild'
-import { prepare } from '../systems/guild'
+import { prepare, counters } from '../systems/guild'
 import { workshops } from '../art/guild'
 import { music, play } from '../systems/audio'
 import { PixelScene } from './PixelScene'
@@ -47,14 +47,15 @@ export class Hub extends PixelScene {
         if (k === 'KeyE' && !overlay.childElementCount) {
           const target = [
             { x: 240, y: 126, id: 'guild' },
-            { x: 120, y: 65, id: store.data.guild.sites.includes('forge') ? 'guild:forge' : 'guild' },
-            { x: 350, y: 65, id: store.data.guild.sites.includes('bar') ? 'guild:visitbar' : 'guild' },
+            ...counters.map((v) => ({ x: v.x, y: 65, id: 'guild:site:' + v.key })),
             { x: 125, y: 196, id: 'seat' },
             { x: 240, y: 65, id: 'go' },
             { x: 125, y: 126, id: 'weapon' },
             { x: 348, y: 121, id: 'roster' },
             { x: 348, y: 182, id: 'board' },
-          ].find((v) => dist(this.pos, v) < 43)
+          ]
+            .sort((a, b) => dist(this.pos, a) - dist(this.pos, b))
+            .find((v) => dist(this.pos, v) < 43)
           if (target) this.click(target.id)
           else toast('走近目标按 E，或直接点击标签')
         }
@@ -190,8 +191,8 @@ export class Hub extends PixelScene {
       if (s.prepBuffId) buffs[s.prepBuffId].apply(a)
       prepare(a, s)
       a.boxes = [
-        ...(s.guild.sites.includes('forge') ? [{ x: 82, y: 38, w: 77, h: 27 }] : []),
-        ...(s.guild.sites.includes('bar') ? [{ x: 311, y: 38, w: 77, h: 27 }] : []),
+        { x: 82, y: 38, w: 113, h: 29 },
+        { x: 281, y: 38, w: 108, h: 29 },
         { x: 220, y: 113, w: 40, h: 21 },
         { x: 85, y: 97, w: 78, h: 42 },
         { x: 89, y: 168, w: 72, h: 22 },
@@ -231,7 +232,7 @@ export class Hub extends PixelScene {
       a.p.angle = -1.57
       a.p.walk = 0
     }
-    workshops(this.pen, s.guild.sites, t / 1000)
+    workshops(this.pen, t / 1000)
     drawArena(this.pen, a)
     if (this.seated) {
       this.pen.r(115, 197, 21, 6, '#5a2c34')

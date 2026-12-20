@@ -1,3 +1,4 @@
+import { counters } from '../systems/guild'
 import { icon } from '../art/atlas'
 import { heroes } from '../data/heroes'
 import { arms } from '../data/weapons'
@@ -11,6 +12,11 @@ export function home(seated = false) {
     '<div class="practice"></div>' +
       tag(56, 14, '星港据点 Lv.' + s.difficulty) +
       tag(426, 14, '余款　' + s.metaGold + ' 金') +
+      counters
+        .map(({ x, key, label }) =>
+          tag(x, 77, button('guild:site:' + key, label, s.guild.sites.includes(key))),
+        )
+        .join('') +
       tag(240, 86, button('go', '进入裂隙', true)) +
       tag(240, 151, button('guild', '公会建设')) +
       tag(124, 151, button('weapon', '工匠商店')) +

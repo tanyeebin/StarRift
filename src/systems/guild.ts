@@ -9,6 +9,12 @@ export const sites: Record<string, [string, number]> = {
   lab: ['炼金工坊', 12],
   den: ['宠物小屋', 12],
 }
+export const counters = [
+  { key: 'forge', x: 120, label: '铁匠铺', description: '永久强化武器、镶嵌附魔，满级可切换外观。' },
+  { key: 'lab', x: 180, label: '炼金工坊', description: '出发前调配一瓶药剂，自动放入背包。' },
+  { key: 'den', x: 293, label: '宠物小屋', description: '领养旅伴，每次可带一只出战。' },
+  { key: 'bar', x: 350, label: '酒馆', description: '出发前选择一杯特饮，效果持续整局。' },
+]
 export const drinks: Record<string, string> = {
   berry: '赤莓蜜露 · 生命上限 +2',
   wind: '青柠气泡 · 移速 +12%',

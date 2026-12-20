@@ -9,7 +9,15 @@ for (const table of [arms, items, heroes])
       .split('_')
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join(' ')
-const phrases = `公会建设=Guild works
+const phrases = `铁匠铺=Forge
+酒馆=Tavern
+永久强化武器、镶嵌附魔，满级可切换外观。=Temper and enchant weapons permanently. Switch styles at +5.
+出发前调配一瓶药剂，自动放入背包。=Prepare a potion for your bag before departure.
+领养旅伴，每次可带一只出战。=Adopt companions and take one along per run.
+出发前选择一杯特饮，效果持续整局。=Pick one drink for the duration of your run.
+一次建造，永久开放=Build once for permanent access
+还差=Short by
+公会建设=Guild works
 烬花铁匠铺=Ember forge
 月桂酒馆=Laurel tavern
 炼金工坊=Alchemy lab

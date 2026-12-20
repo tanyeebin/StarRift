@@ -54,10 +54,10 @@ export function shrine(p: Pen, k: number, t: number, lit: boolean) {
   }
   tile(p, k + 3, 240, 143, 72)
 }
-export function workshops(p: Pen, sites: string[], t: number) {
+export function workshops(p: Pen, t: number) {
   const wood = '#592638',
     gold = '#ffbb66'
-  if (sites.includes('forge')) {
+  {
     tile(p, 2, 114, 69, 54)
     tile(p, 0, 147, 70, 33)
     p.glow(114, 48, 17, '#ff601a88')
@@ -66,7 +66,7 @@ export function workshops(p: Pen, sites: string[], t: number) {
       p.r(114 + Math.sin(i * 28 + t * 3) * 12, 51 - f * 26, 1, 2, f > 0.65 ? gold : '#fff8ab')
     }
   }
-  if (sites.includes('bar')) {
+  {
     p.glow(349, 47, 45, '#ffda7844')
     for (const x of [316, 363]) {
       p.r(x, 33, 19, 23, wood)
@@ -84,7 +84,7 @@ export function workshops(p: Pen, sites: string[], t: number) {
     for (const x of [318, 326, 374, 381]) bottle(p, x, 55, x % 5)
     p.star(349, 62, 3, gold)
   }
-  if (sites.includes('lab')) {
+  {
     p.r(170, 56, 25, 11, wood)
     p.r(169, 56, 27, 2, gold)
     for (let i = 0; i < 4; i++) bottle(p, 173 + i * 6, 56, i)
@@ -92,7 +92,7 @@ export function workshops(p: Pen, sites: string[], t: number) {
     p.oval(181, 51, 4, 2, '#94ffb0')
     for (let j = 0; j < 4; j++) p.r(180 + Math.sin(t + j) * 4, 50 - ((j * 5 + t * 9) % 19), 2, 2, '#81ffd5')
   }
-  if (sites.includes('den')) {
+  {
     p.r(282, 51, 20, 16, wood)
     p.oval(292, 61, 5, 6, '#200f26')
     for (let i = 0; i < 11; i++) p.r(292 - i, 42 + i, i * 2 + 1, 2, i % 3 ? '#cd6141' : gold)

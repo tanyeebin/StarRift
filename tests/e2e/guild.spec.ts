@@ -39,6 +39,12 @@ test('建设公会、永久强化、附魔和出战', async ({ page }) => {
   await start()
   await page.waitForTimeout(400)
   await page.screenshot({ path: 'artifacts/workshops.png' })
+  for (const site of ['bar', 'lab', 'den', 'forge']) {
+    await click('guild:site:' + site)
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.locator('[data-action="guild:build:' + site + '"]')).toHaveCount(0)
+    await click('close')
+  }
   await click('go')
   await expect(page.getByText('选择 1', { exact: true })).toBeVisible()
   // Check the prepared loadout before a seeded reward can add more HP.
@@ -112,4 +118,23 @@ test('恶魔在商店丢弃、离开落点、返回拾取及支线设施', async
   }
   expect(await page.evaluate(() => (window as any).riftLab.oath)).toBe(true)
   expect(errors).toEqual([])
+})
+
+test('第一次进大厅可直接查看四处设施及所缺金币', async ({ page }) => {
+  await page.goto('/')
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 5000 })
+  await click('开始旅程')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: 'artifacts/patch-hub.png' })
+  for (const [site, name] of Object.entries({
+    forge: '铁匠铺',
+    lab: '炼金工坊',
+    den: '宠物小屋',
+    bar: '酒馆',
+  })) {
+    await click(name)
+    await expect(page.getByRole('dialog')).toContainText('还差')
+    await expect(page.locator('[data-action="guild:build:' + site + '"]')).toBeDisabled()
+    await click('返回大厅')
+  }
 })

@@ -1,7 +1,18 @@
 import { heroes } from '../data/heroes'
 import { arms } from '../data/weapons'
 import { items } from '../data/items'
-import { sites, mod, cost, stones, slots, drinks, elixirs, pets, transact } from '../systems/guild'
+import {
+  counters,
+  sites,
+  mod,
+  cost,
+  stones,
+  slots,
+  drinks,
+  elixirs,
+  pets,
+  transact,
+} from '../systems/guild'
 import { store } from '../systems/save'
 import { button, modal, toast } from './menu'
 import { icon } from '../art/atlas'
@@ -37,6 +48,26 @@ export function hall(action: string, seated: boolean) {
       '<div class="hall">' + art + '<div style="flex:1">' + body + '</div></div>',
       84,
     )
+  }
+  if (op === 'site') {
+    const site = counters.find((c) => c.key === id)
+    if (!site) return
+    if (!g.sites.includes(id)) {
+      const [name, fee] = sites[id]
+      return show(
+        name,
+        '<h3>' +
+          site.description +
+          '</h3><p>一次建造，永久开放</p>' +
+          (gold < fee ? '<p>还差 ' + (fee - gold) + ' 金</p>' : '') +
+          '<div class="services">' +
+          btn('build:' + id, '建造 · ' + fee + ' 金', true, gold < fee) +
+          '</div>' +
+          done,
+        id === 'forge' ? 0 : id === 'bar' ? 1 : -1,
+      )
+    }
+    op = id === 'forge' ? 'forge' : 'visit' + id
   }
   if (op === 'forge' || op === 'list') {
     const page = op === 'list' ? Number(id) : 0
