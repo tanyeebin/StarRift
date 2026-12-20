@@ -29,6 +29,7 @@ export function revive(a: Arena) {
   if (p.hp > 0) return
   if (p.hero === 'berserker' && !a.rageUsed) a.rageUsed = true
   else if (a.owns('authority_staff') && !a.authorityUsed) a.authorityUsed = true
+  else if (a.oath) a.oath = false
   else return
   a.revives++
   p.hp = p.max

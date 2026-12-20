@@ -21,6 +21,7 @@ function summon(a: Arena, e: Enemy, n: number, crystal = false) {
     if (!v) break
     const [name, hp, mode] = theme.cast[0],
       unit = mob(0, v.x, v.y, crystal ? 12 : hp, crystal ? '护晶' : name)
+    unit.appear = 0.38
     unit.add = true
     unit.mode = crystal ? 'crystal' : mode
     unit.damage = e.damage

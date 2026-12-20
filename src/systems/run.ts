@@ -1,3 +1,4 @@
+import { prepare } from './guild'
 import { ascend } from './ascent'
 import { sentries, tactics, roamingModes, bossName, roaming, flying } from '../data/rivals'
 import { captains } from './captains'
@@ -7,7 +8,7 @@ import { layout, spawnSites } from '../world/layout'
 import { biomes, biomeFor } from '../data/biomes'
 import { initialize } from './passives'
 import { gear, arms } from '../data/weapons'
-import { shrineOrder, catalog, instance, stockRoom, marketPool } from '../data/loot'
+import { draw, shrineOrder, catalog, instance, stockRoom, marketPool } from '../data/loot'
 import { buffs, cards, grant, upgrades, useful } from '../data/rewards'
 import { trialGraph, type Room, sector, graph, destination, opposite, entrance, exits } from '../world/map'
 import { Arena, mob, forest, type Controls } from './arena'
@@ -31,6 +32,7 @@ export class Run extends Arena {
     this.theme = biomeFor(this.seed, 4)
     this.themes.push(biomes[this.theme].name)
     this.beginStage(1)
+    this.stageChoice = this.choice = true
     return true
   }
   contract = false
@@ -57,6 +59,7 @@ export class Run extends Arena {
     this.difficulty = s.difficulty
     initialize(this, s.selectedCharacterId, s.prepWeaponId)
     if (s.prepBuffId) buffs[s.prepBuffId].apply(this)
+    prepare(this, s)
   }
   readonly checkpoints: Snapshot[] = []
   snapshot(): Snapshot {
@@ -75,15 +78,25 @@ export class Run extends Arena {
   report() {
     return this.checkpoints.map((v, i) => difference(v, this.checkpoints[i + 1] ?? this.snapshot()))
   }
+  stageChoice = false
+  get limit() {
+    return combat.hiddenSeconds(this.difficulty)
+  }
   get offers() {
+    if (this.stageChoice) return cards(this.room.seed, this.floor, this)
     return cards(this.seed, this.floor + 1, this)
   }
   choose(id: string) {
-    if (!this.choice || !this.offers.includes(id) || this.floor >= 3) return false
+    if (!this.choice || !this.offers.includes(id) || (!this.stageChoice && this.floor >= 3)) return false
     const before = this.snapshot()
-    if (!grant(this, this.seed ^ this.floor, id)) {
+    if (!grant(this, this.stageChoice ? this.room.seed : this.seed ^ this.floor, id)) {
       this.message = '背包已满，请选择其他星火'
       return false
+    }
+    if (this.stageChoice) {
+      this.stageChoice = this.choice = false
+      this.arrival = this.time
+      return true
     }
     this.checkpoints.push(before)
     this.choice = false
@@ -95,6 +108,7 @@ export class Run extends Arena {
   }
   beginStage(stage: number) {
     this.stage = stage
+    this.purchasedRelic = false
     this.arrival = this.time
     this.rooms = sector(this.seed, this.floor, stage)
     const shrine = shrineOrder(this.seed, this.floor)[stage - 1]
@@ -103,6 +117,7 @@ export class Run extends Arena {
     return true
   }
   enter(id: number, door: number) {
+    this.freshDrops.clear()
     this.leave()
     this.enemies = []
     const r = (this.room = this.rooms[id])
@@ -199,6 +214,7 @@ export class Run extends Arena {
         e.variant = this.stage === 2 ? 2 : 0
         e.name = e.variant ? flying[this.theme] + '领主' : captains[this.theme]
       }
+      e.appear = 0.38
       return ascend(e, this.difficulty)
     })
   }
@@ -233,7 +249,7 @@ export class Run extends Arena {
       parent.ground.push(...parent.prize.map(instance))
       this.message = '试炼胜利　·　两件奖励已落在房心'
     } else if (boss && this.floor >= 3) {
-      if (this.p.hp && this.floor === 3 && this.time - this.bossStarted <= combat.hiddenSeconds + 1e-6)
+      if (this.p.hp && this.floor === 3 && this.time - this.bossStarted <= this.limit + 1e-6)
         this.hiddenOffer = true
       else this.victory = true
     }
@@ -252,9 +268,39 @@ export class Run extends Arena {
     this.gate -= dt
     if (this.delay > 0 && (this.delay -= dt) <= 0) this.spawn()
     super.step(c, dt)
+    for (const v of this.freshDrops) if (dist(this.p, this.spot(v)) >= 14) this.freshDrops.delete(v)
     const d = destination(this.p, this.room)
     if (this.p.hp && !this.hiddenOffer && !this.victory && d >= 0 && !this.locked && this.gate <= 0)
       this.enter(this.room.edges[d], opposite(d))
+  }
+
+  purchasedRelic = false
+  get sideSite() {
+    if (this.trial || this.floor >= 4 || this.room.kind !== 'start' || this.stage === 1) return ''
+    return this.stage === 2 ? 'night' : 'altar'
+  }
+  get atSite() {
+    return !!this.sideSite && !this.locked && dist(this.p, { x: 180, y: 135 }) < 24
+  }
+  get contraband() {
+    return draw(new Random(this.room.seed).fork('night'), 2)
+  }
+  get fee() {
+    return this.sideSite === 'night' ? 5 : 8
+  }
+  bargain() {
+    if (!this.atSite || !this.p.hp || this.choice || this.gold < this.fee || this.purchasedRelic)
+      return false
+    if (this.sideSite === 'night') {
+      if (!this.insert(instance(this.contraband))) return false
+    } else {
+      if (this.oath) return false
+      this.oath = true
+    }
+    this.purchasedRelic = true
+    this.gold -= this.fee
+    this.spent += this.fee
+    return true
   }
   get near() {
     return !this.locked && dist(this.p, center) < 36
@@ -274,6 +320,7 @@ export class Run extends Arena {
     const r = this.room
     if (r.kind === 'portal' && this.stage < 3) {
       this.beginStage(this.stage + 1)
+      this.stageChoice = this.choice = true
       return 'portal'
     }
     if (r.kind === 'boss' && this.floor < 3) {
@@ -312,9 +359,27 @@ export class Run extends Arena {
     r.opened = true
     return true
   }
+  private freshDrops = new Set<object>()
+  private spots = new WeakMap<object, { x: number; y: number }>()
+  spot(v: object) {
+    return this.spots.get(v) ?? center
+  }
+  nearby(v: object) {
+    return (
+      !this.locked && !this.freshDrops.has(v) && dist(this.p, this.spot(v)) < (this.spots.has(v) ? 14 : 36)
+    )
+  }
+  get localLoot() {
+    return this.room.ground.some((v) => this.nearby(v))
+  }
+  private discard(v: object) {
+    this.freshDrops.add(v)
+    this.spots.set(v, { x: this.p.x, y: this.p.y })
+  }
   drop(i: number) {
     const w = this.all[i]
     if (!w || this.locked || ('id' in w && w.away) || (i < 2 && this.equipped.length === 1)) return false
+    this.discard(w)
     this.room.ground.push(w)
     this.put(i, null)
     return true
@@ -322,13 +387,14 @@ export class Run extends Arena {
   pickup(i: number, slot = -1) {
     const list = this.room.ground,
       w = list[i]
-    if (!w || !this.near) return false
+    if (!w || !this.nearby(w)) return false
     if (slot < 0) {
       if (!this.insert(w)) return false
       list.splice(i, 1)
     } else {
       const old = this.all[slot]
       if (!old || ('id' in old && old.away) || !this.put(slot, w)) return false
+      this.discard(old)
       list[i] = old
     }
     return true
@@ -367,6 +433,7 @@ export class Run extends Arena {
     } else {
       const old = this.all[slot]
       if (!old || ('id' in old && old.away) || !this.put(slot, instance(id))) return false
+      this.discard(old)
       r.ground.push(old)
     }
     this.spent += cost

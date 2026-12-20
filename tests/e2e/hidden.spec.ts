@@ -17,6 +17,7 @@ test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ pa
     a.hit(a.enemies[0], 9999)
   })
   await page.getByText('进入第四层').click()
+  await page.getByText('选择 1', { exact: true }).click()
   await expect(page.locator('.region').first()).toContainText('第 4 层')
   for (const k of [9, 10]) {
     for (const v of [-1, 0, 1, 2]) {

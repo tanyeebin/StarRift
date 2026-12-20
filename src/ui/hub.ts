@@ -12,6 +12,7 @@ export function home(seated = false) {
       tag(56, 14, '星港据点 Lv.' + s.difficulty) +
       tag(426, 14, '余款　' + s.metaGold + ' 金') +
       tag(240, 86, button('go', '进入裂隙', true)) +
+      tag(240, 151, button('guild', '公会建设')) +
       tag(124, 151, button('weapon', '工匠商店')) +
       tag(350, 151, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
       tag(125, 216, button('seat', seated ? '起身' : '入座')) +

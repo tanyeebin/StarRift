@@ -9,7 +9,48 @@ for (const table of [arms, items, heroes])
       .split('_')
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join(' ')
-const phrases = `割伤 2 秒=Bleed for 2 s
+const phrases = `公会建设=Guild works
+烬花铁匠铺=Ember forge
+月桂酒馆=Laurel tavern
+炼金工坊=Alchemy lab
+宠物小屋=Pet lodge
+赤莓蜜露 · 生命上限 +2=Berry nectar · +2 max HP
+青柠气泡 · 移速 +12%=Lime soda · +12% speed
+月光花茶 · 法术上限 +3=Moon tea · +3 max MP
+岩盐奶盖 · 开局护盾 +4=Salt foam · +4 shield
+焰尾狐 · 每 12 杀回 1 生命=Ember fox · 1 HP / 12 kills
+星羽鸮 · 每 8 杀回 1 法术=Star owl · 1 MP / 8 kills
+雪靴猫 · 每 10 杀加 1 盾=Snow cat · 1 shield / 10 kills
+巨人 · 对首领 +12%=Titan · +12% vs bosses
+晨曦 · 满血时伤害 +10%=Dawn · +10% at full HP
+暮色 · 敌血低于三成时 +18%=Dusk · +18% vs foes below 30% HP
+狩猎 · 对小怪 +9%=Hunt · +9% vs non-bosses
+汲魂 · 击杀回 0.1 法术=Soul · +0.1 MP per kill
+星霜礼装=Frost regalia
+换回原装=Original outfit
+穿上星霜礼装=Wear frost regalia
+返回大厅=Back to guild
+武器目录=Weapons
+换上强化外观=Enhanced look
+恢复原本外观=Original look
+附魔=Enchant
+空槽=Empty
+镶嵌=Socket
+强化=Temper
+建造=Build
+出发前限饮一杯 · 本局生效=One drink for the next run
+出发前限调一瓶 · 自动装入背包=One flask for the next run
+永久领养 · 同时出战一只=Adopt forever · One active companion
+已备好=Ready
+休息=Rest
+神秘黑市=Night market
+复活祭坛=Rebirth altar
+复活契约已生效=Rebirth pact active
+本局抵御一次致命伤，回满生命。优先消耗自身复活能力。=Revive once at full HP after innate revivals.
+已成交=Sold
+契约生效中=Pact active
+金币不足或背包已满=Not enough gold or bag full
+割伤 2 秒=Bleed for 2 s
 推开目标 8 像素=Push 8 px
 蓄力至 7，灼烧 1 秒=Charge to 7, burn 1 s
 减速 0.4 秒=Slow for 0.4 s
@@ -133,7 +174,8 @@ const phrases = `割伤 2 秒=Bleed for 2 s
 堕落天使=Fallen Angel
 原始恶魔=Primal Demon
 第四层裂隙=Fourth Rift
-20 秒内击败首领，隐藏通道已开启。=Boss defeated within 20 seconds. Hidden rift open.
+90 秒内击败首领，隐藏通道已开启。=Boss defeated within 90 seconds. Hidden rift open.
+150 秒内击败首领，隐藏通道已开启。=Boss defeated within 150 seconds. Hidden rift open.
 进入第四层=Enter floor 4
 胜利结算=Claim victory
 共享刷新=Rerolls left
@@ -277,7 +319,8 @@ const phrases = `割伤 2 秒=Bleed for 2 s
 当前无法使用或效果仍在持续=Unavailable or already active
 已收入行囊=Added to bag
 行囊已满=Bag full
-选择要交换到房心的装备，或取消=Choose an item to leave here or cancel
+离开落点后，返回按 E 拾取=Step away and return to pick up with E
+选择要留在脚下的装备，或取消=Choose an item to leave here or cancel
 无法交易=Trade failed
 女神雕像=Goddess shrine
 邪神雕像=Dark shrine

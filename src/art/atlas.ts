@@ -1,3 +1,4 @@
+import { loadGuild } from './guild'
 import type { Gear } from '../data/weapons'
 import { actor, opponent } from './actors'
 import { court, loadCourt } from './court'
@@ -46,7 +47,7 @@ const keys = [
 const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.11.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
-  await loadCourt()
+  await Promise.all([loadCourt(), loadGuild()])
   await Promise.all(
     refs.map(async (_, i) => {
       const img = new Image()
@@ -77,7 +78,7 @@ export function icon(id: string, size = 3) {
   const base = id.replace(/[0-9]+$/, '')
   if (i === 0) {
     const row = keys[0].indexOf(id)
-    return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${import.meta.env.BASE_URL}assets/actors.png?v=10');background-size:${16 * size}cqw auto;background-position:-${(row % 4) * 4 * size}cqw -${Math.floor(row / 4) * size}cqw"></i>`
+    return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${import.meta.env.BASE_URL}assets/chibi.png');background-size:${2 * size}cqw auto;background-position:-${store.data.guild.worn.includes(id) ? size : 0}cqw -${row * size}cqw"></i>`
   }
   const n = keys[i].indexOf(i === 5 ? alias[base] || base : id)
   if (n < 0) return ''
@@ -127,6 +128,12 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
     if (e.flash > 0 && e.hp > 0) wound(p, e, a.theme)
     return
   }
+  if (e.appear > 0 && !store.data.settings.reduce) {
+    const t = e.appear / 0.38
+    p.oval(x, y, Math.ceil(14 * t), 3, '#86faff88')
+    for (let i = 0; i < 6; i++)
+      p.star(x + Math.cos(i * 1.047) * 12 * t, y - 25 * (1 - t) + Math.sin(i) * 5, 1, '#adffff')
+  }
   const jump = (e.mode === 'jump' || e.mode === 'leap') && e.rush > 0
   const u = jump ? -Math.round(Math.sin((e.rush / 0.38) * Math.PI) * 13) : 0
   if (
@@ -147,6 +154,10 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
     return
   }
   p.g.save()
+  if (e.appear > 0 && !store.data.settings.reduce) {
+    p.g.globalAlpha *= 1 - (0.8 * e.appear) / 0.38
+    p.g.translate(0, -Math.round(13 * (e.appear / 0.38) ** 2))
+  }
   p.g.translate(0, u)
   opponent(p, a, e)
   p.g.restore()
@@ -165,7 +176,21 @@ export function lifeBar(p: Pen, e: Enemy) {
     y = Math.round(e.y)
   if (!e.boss && e.hp > 0) {
     p.r(x - 8, y - (e.elite ? 34 : 19), 16, 2, '#23162a')
-    p.r(x - 8, y - 18, Math.max(1, (16 * e.hp) / e.max), 2, e.elite ? '#ffba44' : '#ed4853')
+    p.r(
+      x - 8,
+      y - (e.elite ? 34 : 19),
+      Math.max(1, (16 * e.hp) / e.max),
+      2,
+      e.elite ? '#ffba44' : '#ed4853',
+    )
+  }
+}
+export function lootSprite(p: Pen, id: string, x: number, y: number) {
+  const i = arms[id] ? 3 : 4,
+    n = keys[i].indexOf(id)
+  if (n >= 0) {
+    const size = sprites[i].height / keys[i].length
+    p.g.drawImage(sprites[i], 0, n * size, size, size, x - 8, y - 8, 16, 16)
   }
 }
 export function held(p: Pen, id: string) {

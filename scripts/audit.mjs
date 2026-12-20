@@ -131,3 +131,18 @@ for (let y = 0; y < 40; y++)
   }
 assert.equal(allCels.size, 640)
 console.log('640 个独立关键帧已检查')
+
+const chibi = PNG.sync.read(readFileSync(root + 'chibi.png'))
+assert.equal(chibi.width, 96)
+assert.equal(chibi.height, 528)
+const silhouettes13 = new Set()
+for (let i = 0; i < 22; i++) {
+  const cell = new PNG({ width: 48, height: 48 })
+  PNG.bitblt(chibi, cell, (i % 2) * 48, Math.floor(i / 2) * 48, 48, 48, 0, 0)
+  const alpha = cell.data.filter((_, k) => k % 4 === 3)
+  assert(alpha.every((a) => a === 0 || a === 255))
+  assert(alpha.filter((a) => a).length > 350)
+  silhouettes13.add(alpha.toString('base64'))
+}
+assert.equal(silhouettes13.size, 22)
+console.log('11 名角色及 11 套星霜礼装像素轮廓检查通过')

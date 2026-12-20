@@ -3,7 +3,7 @@ export const combat = {
   rebirthTime: 1.35,
   rebirthHealth: 0.45,
   rebirthRate: 0.82,
-  hiddenSeconds: 20,
+  hiddenSeconds: (level: number) => (level < 5 ? 90 : 150),
   manaOnKill: 0.12,
   bossHealth: [1.4, 1.5, 1.6, 1.7],
   bossRecovery: [1.84, 1.72, 1.56, 1.42],

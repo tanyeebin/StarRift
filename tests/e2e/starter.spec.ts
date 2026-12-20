@@ -35,17 +35,17 @@ test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
   const entered = Date.now()
   await page.waitForTimeout(414)
   await page.keyboard.up('w')
-  await page.mouse.move(680, 200)
+  await page.mouse.move(683, 200)
   await page.mouse.down()
   // Step through each frontal strike during the telegraph and turn back towards the boss.
   const dodge = async (start: number, offset: number, down: boolean) => {
     await page.waitForTimeout(Math.max(0, start + offset - Date.now()))
     await page.keyboard.press('Shift')
     await page.waitForTimeout(160)
-    await page.mouse.move(680, down ? 565 : 200)
+    await page.mouse.move(683, down ? 565 : 200)
   }
   for (let i = 0; i < 7; i++) {
-    await dodge(entered, 1090 + 2540 * i, i % 2 === 0)
+    await dodge(entered, 1250 + 2550 * i, i % 2 === 0)
     if (!i) await page.screenshot({ path: 'artifacts/starter-fight.png' })
   }
   await page.waitForFunction(
@@ -56,7 +56,7 @@ test('零购买骑士剑挑战第一层潮核巨蟹', async ({ page }) => {
   const changed = Date.now()
   await page.screenshot({ path: 'artifacts/starter-half.png' })
   // The previous dodge is still on cooldown when phase two starts.
-  for (let i = 0; i < 7; i++) await dodge(changed, 1260 + 2540 * i, i % 2 === 1)
+  for (let i = 0; i < 7; i++) await dodge(changed, 1400 + 2550 * i, i % 2 === 1)
   await expect(page.locator('.hud').first()).toContainText('首领 · 已清', { timeout: 17000 })
   await page.mouse.up()
   await page.screenshot({ path: 'artifacts/starter-clear.png' })

@@ -1,3 +1,4 @@
+import { shrine, tile } from './guild'
 import { Pen, layer } from './pixel'
 import { Random } from '../core/random'
 import type { Room } from '../world/map'
@@ -306,62 +307,6 @@ export function venueMap(a: Run) {
   }
   return p.g.canvas
 }
-function statue(p: Pen, k: number, lit: boolean) {
-  const c = dyes[k],
-    shade = k === 5 ? '#88b0ac' : k === 6 ? '#622636' : '#986039',
-    main = k === 5 ? '#e4eed7' : k === 6 ? '#af3d39' : '#e4aa52'
-  for (let j = 0; j < 3; j++) {
-    p.oval(240, 137 - j * 3, 18 - j * 2, 6, dark)
-    p.oval(240, 136 - j * 3, 17 - j * 2, 5, j === 1 ? shade : main)
-  }
-  for (const s of [-1, 1]) {
-    if (k === 5)
-      for (let j = 0; j < 7; j++) {
-        const x = 240 + s * (10 + j * 3),
-          y = 107 - j * 2
-        p.line(x, y, 240 + s * (7 + j), 125 - j, shade, 4)
-        p.line(x, y - 2, 240 + s * (7 + j), 122 - j, cream, 3)
-      }
-    if (k === 6) {
-      p.line(240 + s * 6, 108, 240 + s * 17, 99, dark, 5)
-      p.line(240 + s * 17, 99, 240 + s * 19, 88, main, 3)
-      p.line(240 + s * 17, 100, 240 + s * 8, 106, c, 2)
-    }
-    p.line(240 + s * 5, 113, 240 + s * 14, 121, shade, 4)
-    p.line(240 + s * 5, 113, 240 + s * 14, 119, main, 3)
-  }
-  for (let j = 0; j < 20; j++) {
-    const w = 5 + Math.floor(j / 3)
-    p.r(240 - w, 113 + j, w * 2 + 1, 1, shade)
-    p.r(240 - w, 113 + j, w + 2, 1, main)
-    for (let i = -1; i <= 1; i++) p.r(240 + i * w * 0.7, 113 + j, 1, 1, c)
-  }
-  p.oval(240, 105, 9, 10, shade)
-  p.oval(240, 103, 8, 9, main)
-  p.oval(240, 106, 6, 6, k === 5 ? '#d8bf91' : dark)
-  for (const s of [-1, 1]) p.r(239 + s * 3, 106, 2, 1, k === 5 ? shade : c)
-  if (k === 5) {
-    p.oval(240, 92, 11, 3, gold)
-    p.oval(240, 92, 9, 2, '#395645')
-    p.star(240, 95, 2)
-    flower(p, 232, 104)
-    flower(p, 248, 104)
-  }
-  if (k === 7) {
-    p.r(230, 101, 21, 4, cream)
-    p.r(238, 103, 4, 8, main)
-    p.r(254, 95, 3, 38, cream)
-    p.r(249, 118, 13, 3, gold)
-    gem(p, 255, 95, 3, c)
-    p.oval(227, 121, 8, 11, dark)
-    p.oval(227, 121, 7, 10, main)
-    p.oval(227, 121, 6, 9, '#813049')
-    p.star(227, 121, 4)
-  }
-  if (k === 6) gem(p, 240, 100, 3, c)
-  gem(p, 240, 118, 4, lit ? c : shade)
-  if (lit) p.glow(240, 115, 31, c + '65')
-}
 export function chest(p: Pen, k: number, open: boolean) {
   const c = dyes[k]
   p.oval(240, 141, 21, 5, dark + 'aa')
@@ -452,7 +397,7 @@ export function drawVenue(p: Pen, r: Room, t: number, reveal = 0) {
         }
       }
     }
-    statue(p, k, !r.opened)
+    shrine(p, k - 5, t, !r.opened)
   } else {
     chest(p, k, r.opened && reveal < 0.46)
     if (reveal > 0) {
@@ -479,7 +424,7 @@ export function portrait(k: number) {
     p.g.translate(240, 140)
     p.g.scale(2, 2)
     merchant(p, 0, 0)
-  } else if (k >= 5) statue(p, k, true)
+  } else if (k >= 5) tile(p, k - 2, 240, 141, 58)
   else chest(p, k, true)
   return p.g.canvas.toDataURL()
 }

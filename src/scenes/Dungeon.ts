@@ -1,3 +1,4 @@
+import { wayside } from '../art/guild'
 import { medallion } from '../art/court'
 import { secondLife, combat } from '../data/balance'
 import { weather } from '../art/weather'
@@ -14,7 +15,7 @@ import { store, training, settle } from '../systems/save'
 import { input } from '../systems/input'
 import { hud, num } from '../ui/hud'
 import { ui, overlay, close, button, modal, help, toast } from '../ui/menu'
-import { mapView, options, reward, prop, result } from '../ui/expedition'
+import { floorLoot, mapView, options, reward, prop, result } from '../ui/expedition'
 import { woodland, drawArena, door } from '../art/room'
 import { labels, exits } from '../world/map'
 import { dist } from '../core/math'
@@ -137,7 +138,16 @@ export class Dungeon extends PixelScene {
         close()
         this.stop()
         if (a.victory) this.finish()
+        else if (a.choice) options(a)
       }
+      return
+    }
+    if (id === 'bargain') {
+      if (a.bargain()) {
+        close()
+        void play('coin')
+        toast(a.oath && a.sideSite === 'altar' ? '复活契约已生效' : '已收入行囊')
+      } else toast('金币不足或背包已满')
       return
     }
     if (id === 'restock') {
@@ -203,7 +213,7 @@ export class Dungeon extends PixelScene {
       pack(a)
     }
     if (cmd === 'drop') {
-      a.drop(+k)
+      if (a.drop(+k)) toast('离开落点后，返回按 E 拾取')
       pack(a)
     }
     if (cmd === 'ask') confirmFusion(a, +k, +i, product)
@@ -224,7 +234,7 @@ export class Dungeon extends PixelScene {
       } else if (target < 0)
         modal(
           '行囊已满',
-          '<p>选择要交换到房心的装备，或取消</p><div class="row">' +
+          '<p>选择要留在脚下的装备，或取消</p><div class="row">' +
             a.all.map((w, j) => (w ? button(cmd + ':' + k + ':' + j, itemName(w)) : '')).join('') +
             button('close', '取消') +
             '</div>',
@@ -237,6 +247,27 @@ export class Dungeon extends PixelScene {
     }
   }
   interact(a: Run) {
+    if (a.atSite) {
+      this.stop()
+      const night = a.sideSite === 'night'
+      modal(
+        (night ? '神秘黑市' : '复活祭坛') + '　·　' + a.gold + ' 金',
+        '<p>' +
+          (night
+            ? arms[a.contraband].name + '　' + arms[a.contraband].info
+            : '本局抵御一次致命伤，回满生命。优先消耗自身复活能力。') +
+          '</p>' +
+          button(
+            'bargain',
+            a.purchasedRelic ? '已成交' : !night && a.oath ? '契约生效中' : a.fee + ' 金购入',
+            true,
+            a.purchasedRelic || (!night && a.oath) || a.gold < a.fee,
+          ) +
+          button('close', '返回'),
+        54,
+      )
+      return
+    }
     const first = !a.room.opened
     const action = a.interact()
     if (action === 'chest') {
@@ -249,7 +280,7 @@ export class Dungeon extends PixelScene {
     }
     if (action) {
       this.stop()
-      if (action === 'portal') return
+      if (action === 'portal') return options(a)
       if (action === 'choice') options(a)
       else if (action === 'statue') {
         const r = a.room
@@ -319,13 +350,13 @@ export class Dungeon extends PixelScene {
       pack(r)
     }
     if (k === 'KeyE') {
-      if (r.near && r.room.ground.length) {
+      if (r.localLoot) {
         this.stop()
         modal(
           '地面物品',
           '<div class="row">' +
-            r.room.ground.map((v, i) => button('ground:' + i, itemName(v))).join('') +
-            (r.facility ? button('object', '操作房间设施') : '') +
+            r.room.ground.map((v, i) => (r.nearby(v) ? button('ground:' + i, itemName(v)) : '')).join('') +
+            (r.atSite || (r.near && r.facility) ? button('object', '操作房间设施') : '') +
             button('close', '返回') +
             '</div>',
         )
@@ -369,7 +400,9 @@ export class Dungeon extends PixelScene {
         this.stop()
         modal(
           '第四层裂隙',
-          '<p>20 秒内击败首领，隐藏通道已开启。</p><div class="row">' +
+          '<p>' +
+            r.limit +
+            ' 秒内击败首领，隐藏通道已开启。</p><div class="row">' +
             button('ascend', '进入第四层', true) +
             button('retire', '胜利结算') +
             '</div>',
@@ -424,36 +457,37 @@ export class Dungeon extends PixelScene {
       prop(this.pen, r, this.reveal)
       const room = r.room
       if (!extra && !r.locked) {
-        const help = room.ground.length
-          ? '房心物品'
-          : room.kind === 'start'
-            ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
-            : room.kind === 'portal'
-              ? '传送 ' + r.floor + '-' + (r.stage + 1)
-              : room.kind === 'boss'
-                ? '层间裂隙'
-                : room.kind === 'shop'
-                  ? '地下商店'
-                  : room.kind === 'event' && !room.opened
-                    ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
-                    : room.kind === 'chest' && room.loot.length
-                      ? '宝箱'
-                      : ''
+        const help = r.localLoot
+          ? '地面物品'
+          : r.atSite
+            ? r.sideSite === 'night'
+              ? '神秘黑市'
+              : '复活祭坛'
+            : room.kind === 'start'
+              ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
+              : room.kind === 'portal'
+                ? '传送 ' + r.floor + '-' + (r.stage + 1)
+                : room.kind === 'boss'
+                  ? '层间裂隙'
+                  : room.kind === 'shop'
+                    ? '地下商店'
+                    : room.kind === 'event' && !room.opened
+                      ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
+                      : room.kind === 'chest' && room.loot.length
+                        ? '宝箱'
+                        : ''
         if (help)
           extra =
             '<div class="hint">' +
-            (r.near && (room.kind !== 'start' || room.ground.length) ? 'E　' : '') +
+            (r.localLoot || r.atSite || (r.near && room.kind !== 'start') ? 'E　' : '') +
             help +
             '</div>'
       }
       extra += mapView(r, true)
       if (r.locked && r.pairs().length) extra += '<div class="hint">可融合 · 清场后确认</div>'
       const boss = r.enemies.find((e) => e.boss)
-      if (boss && r.floor === 3 && !r.trial && r.time - r.bossStarted < combat.hiddenSeconds)
-        extra +=
-          '<div class="timerift">✦ 4　' +
-          Math.ceil(combat.hiddenSeconds - r.time + r.bossStarted) +
-          ' s</div>'
+      if (boss && r.floor === 3 && !r.trial && r.time - r.bossStarted < r.limit)
+        extra += '<div class="timerift">✦ 4　' + Math.ceil(r.limit - r.time + r.bossStarted) + ' s</div>'
       if (boss)
         extra +=
           medallion(r.theme, boss.variant, boss.phase) +
@@ -479,7 +513,9 @@ export class Dungeon extends PixelScene {
       door(this.pen, 0, a.locked)
       if (!a.locked) extra = '<div class="hint">林地肃清　·　从北门返回星港</div>'
     }
+    if (r?.sideSite) wayside(this.pen, r.sideSite === 'night', r.time, r.purchasedRelic)
     drawArena(this.pen, a)
+    if (r) floorLoot(this.pen, r)
     g.restore()
     if (r && r.gate > 0.25) this.pen.r(0, 0, 480, 270, 'rgba(5,12,26,' + (r.gate - 0.25) / 0.15 + ')')
     if (r && !r.trial && r.room.kind === 'start' && r.time - r.arrival < 1.6) {

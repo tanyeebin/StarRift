@@ -179,6 +179,7 @@ test(passive ? '天使叠加减伤在战斗房仍会阵亡' : '新档 · 生产�
       await go(direction, '传送')
       await center(direction)
       await page.keyboard.press('e')
+      await page.getByRole('button', { name: '选择 1', exact: true }).click()
       await expect(region).toContainText(floor + '-' + (stage + 1))
       await page.waitForTimeout(350)
       await shot('portal-' + floor + '-' + stage)

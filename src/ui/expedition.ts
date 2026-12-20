@@ -1,5 +1,5 @@
 import { drawVenue } from '../art/venues'
-import { icon } from '../art/atlas'
+import { lootSprite, icon } from '../art/atlas'
 import { heroes } from '../data/heroes'
 import type { Run } from '../systems/run'
 import { labels, dirs } from '../world/map'
@@ -34,7 +34,7 @@ export function mapView(a: Run, mini = false) {
 }
 export function options(a: Run) {
   modal(
-    '第 ' + (a.floor + 1) + ' 层　·　选择星火',
+    a.stageChoice ? a.floor + '-' + a.stage + ' · 选择星火' : '第 ' + (a.floor + 1) + ' 层　·　选择星火',
     '<p>选择一项带入裂隙，效果保留到本局结束</p><div class="cards">' +
       a.offers
         .map(
@@ -89,10 +89,7 @@ export function reward(a: Run) {
 }
 export function prop(p: Pen, a: Run, reveal = 0) {
   const r = a.room
-  if (r.ground.length) {
-    p.star(257, 133, 4)
-    p.glow(257, 133, 17, '#ffd672a0')
-  }
+
   if ((r.kind === 'portal' || r.kind === 'boss') && r.cleared) portal(p, 240, 133, a.time)
   drawVenue(p, r, a.time, reveal)
 }
@@ -109,4 +106,29 @@ export function result(a: Run) {
    )
    .join('')}
  </details>`
+}
+
+export function floorLoot(p: Pen, a: Run) {
+  const counts = new Map<string, number>()
+  for (const v of a.room.ground) {
+    const { x, y } = a.spot(v),
+      key = x + ',' + y,
+      n = counts.get(key) ?? 0
+    counts.set(key, n + 1)
+    const foot = Math.round(x),
+      u = foot + (Math.hypot(a.p.x - x, a.p.y - y) < 16 ? (x > 355 ? -20 : 20) : 0),
+      b = Math.round(y),
+      h = b - 15 - Math.round(Math.sin(a.time * 4) * 2)
+    p.oval(foot, b, 8, 3, '#ffca48')
+    p.oval(foot, b, 6, 2, '#381933')
+    p.line(foot, b - 1, u, h, '#ffdf88')
+    p.glow(u, h, 14, '#ffae3699')
+    lootSprite(p, 'id' in v ? v.id : v.item, u, h)
+    p.star(u + 7, h - 6, 1)
+    if (n) {
+      p.g.fillStyle = '#fff'
+      p.g.font = 'bold 8px monospace'
+      p.g.fillText('×' + (n + 1), u + 7, h + 5)
+    }
+  }
 }

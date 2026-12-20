@@ -156,6 +156,22 @@ export function harbor() {
       if (k % 8 === 1) p.glow(u, y, 9, '#ffac43a0')
     }
   }
+  // Brass lanterns and pennants above the market aisle
+  for (const x of [84, 168, 310, 389]) {
+    p.line(x, 79, x, 98, '#291830', 2)
+    p.r(x - 4, 91, 9, 11, '#31162e')
+    p.r(x - 3, 92, 7, 8, '#da6839')
+    p.r(x - 2, 93, 5, 6, '#ffdf80')
+    p.r(x, 93, 1, 6, '#fffdda')
+    p.r(x - 5, 90, 11, 2, '#e59f4b')
+    p.glow(x, 96, 14, '#ff9c4366')
+  }
+  for (let j = 0; j < 7; j++) {
+    const u = 93 + j * 10,
+      v = 80 + Math.round(6 * Math.sin((j * Math.PI) / 6))
+    p.line(u - 5, v, u + 5, v, '#e1aa65')
+    for (let k = 0; k < 5; k++) p.r(u - 4 + k, v + k, 9 - k * 2, 1, j % 2 ? '#ffaf55' : '#d74363')
+  }
   // Guild counter, notice wall and common table
   for (const x of [87, 161]) barrel(p, x, 133)
   merchant(p, 123, 132)
@@ -183,6 +199,16 @@ export function harbor() {
     for (let i = 0; i < 3; i++) p.r(x + 2, y + 4 + i * 3, 7 - i, 1, '#b17242')
     p.oval(x + 5, y, 1, 1, '#a33537')
     p.oval(x + 8, y + 13, 2, 2, '#b0363c')
+  }
+  for (const x of [322, 378]) {
+    p.oval(x, 161, 5, 5, '#412336')
+    p.oval(x, 161, 3, 3, '#ffc961')
+    p.star(x, 161, 1)
+    for (let j = 0; j < 4; j++) p.r(x - 1, 168 + j * 8, 3, 3, '#ffc066')
+  }
+  for (let j = 0; j < 4; j++) {
+    const u = 327 + j * 13
+    for (let i = 0; i < 3; i++) p.r(u, 173 + (j % 2) * 2 + i * 2, 5 + (i % 2) * 2, 1, '#b67243')
   }
   for (const x of [97, 153]) {
     barrel(p, x, 191)
@@ -249,7 +275,11 @@ export function capsule(p: Pen, id: string, t: number) {
     p.r(332 + j, v, 1, 1, '#70f9df')
   }
   p.g.globalAlpha = 0.62
-  party(p, id, x, y + 10 + Math.sin(t * 2) * 2, 1.57, t, 0)
+  p.g.save()
+  p.g.translate(x, y + 10 + Math.round(Math.sin(t * 2) * 2))
+  p.g.scale(0.76, 0.76)
+  party(p, id, 0, 0, 1.57, t, 0)
+  p.g.restore()
   p.g.globalAlpha = 1
   p.r(332, 97, 37, 36, '#22dada44')
   for (let j = 0; j < 16; j++)
@@ -261,5 +291,12 @@ export function capsule(p: Pen, id: string, t: number) {
     for (const i of [-19, 0, 19]) p.r(x + i - 3, v + 3, 7, 3, '#89ffee')
   }
   p.r(334, 89, 2, 36, '#cdffff77')
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 6; j++) {
+      p.r(x + side * 25, 94 + j * 5, 3, 3, j === Math.floor(t * 7) % 6 ? '#e5ffcf' : '#428daa')
+      p.line(x + side * 22, 85 + j * 8, x + side * 26, 89 + j * 8, '#a3bcbf')
+    }
+    p.star(x + side * 22, 132, 2, '#adffdc')
+  }
   p.glow(350, 110, 43, '#30ffff44')
 }

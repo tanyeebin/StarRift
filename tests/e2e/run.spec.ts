@@ -44,6 +44,7 @@ test('开发隔离档三层、商店、宝箱、死亡和中断', async ({ page 
     for (const stage of [1, 2]) {
       await enter(page, 'portal')
       await page.keyboard.press('e')
+      await page.getByRole('button', { name: '选择 1', exact: true }).click()
       await expect(page.locator('.region').first()).toContainText(i + '-' + (stage + 1))
       await page.waitForTimeout(350)
       if (i === 1 && stage === 1) await page.screenshot({ path: 'artifacts/sector.png' })

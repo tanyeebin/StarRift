@@ -63,6 +63,7 @@ it('三层一次性清房、进层与通关交易', () => {
         -1,
       )
       expect(a.interact()).toBe('portal')
+      expect(a.choose(a.offers[0])).toBe(true)
       expect(a.rooms).not.toBe(old)
       expect(a.room.kind).toBe('start')
       expect(a.interact()).toBe('')

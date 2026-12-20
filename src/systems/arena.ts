@@ -36,6 +36,7 @@ export function mob(
 ) {
   return {
     death: 0,
+    appear: 0,
     awakened: -1,
     rebirth: 0,
     reborn: false,
@@ -187,6 +188,9 @@ export class Arena extends Inventory {
     this.rageUsed = false
   }
 
+  forge: Record<string, import('./guild').Mod> = {}
+  companion = ''
+  oath = false
   rng: Random
   private readonly manaRoll: Random
   p = {
@@ -286,6 +290,19 @@ export class Arena extends Inventory {
   }
   hit(e: Enemy, d: number, w?: Gear, primary = true, proc = { heal: 0 }) {
     if (e.hp <= 0 || e.rebirth > 0) return
+    if (w) {
+      const m = this.forge[w.id]
+      if (m) {
+        const has = (k: string) => m.stones.includes(k)
+        d *=
+          1 +
+          m.level * 0.05 +
+          (has('giant') && e.boss ? 0.12 : 0) +
+          (has('hunt') && !e.boss ? 0.09 : 0) +
+          (has('dawn') && this.p.hp === this.p.max ? 0.1 : 0) +
+          (has('night') && e.hp < e.max * 0.3 ? 0.18 : 0)
+      }
+    }
     if (primary && w) {
       if (this.p.hero === 'werewolf' && e.effects.bleed) d++
       if (w.id === 'bone_bow' && this.rng.next() < 0.15) d *= 2
@@ -319,6 +336,10 @@ export class Arena extends Inventory {
       }
       this.fallen.push(e)
       this.kills++
+      if (w && this.forge[w.id]?.stones.includes('soul')) this.heal(0, 0.1)
+      if (this.companion === 'fox' && this.kills % 12 === 0) this.heal(1)
+      if (this.companion === 'owl' && this.kills % 8 === 0) this.heal(0, 1)
+      if (this.companion === 'cat' && this.kills % 10 === 0) this.shield(1)
       if (this.talents.has('ember_oath') && this.kills % 5 === 0) this.heal(1)
       if (this.talents.has('moon_well') && this.kills % 4 === 0) this.heal(0, 1)
       if (this.talents.has('oracle') && this.kills % 8 === 0) this.magic++
@@ -411,6 +432,7 @@ export class Arena extends Inventory {
       if (this.bullets.length) tickBullets(this, dt)
     } else {
       for (const e of this.enemies) {
+        e.appear = Math.max(0, e.appear - dt)
         e.moving = false
         if (e.rebirth > 0) {
           e.rebirth = Math.max(0, e.rebirth - dt)

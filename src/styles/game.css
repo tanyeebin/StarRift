@@ -1137,3 +1137,40 @@ body:has(#overlay:not(:empty)) .pads {
 .sovereign.phase2:before {
   border-color: #ff7656;
 }
+
+.hall {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 1.35cqw;
+}
+.artisan {
+  width: 25cqw;
+  height: 25cqw;
+  background-size: 300% 200%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.6cqw 0.5cqw #080718);
+}
+.catalogue,
+.services {
+  display: grid;
+  gap: 0.65cqw;
+  margin: 1cqw 0 1.6cqw;
+}
+.catalogue {
+  grid-template-columns: repeat(3, 1fr);
+}
+.catalogue button {
+  font-size: 1.16cqw;
+  padding: 0.55cqw 0.2cqw;
+}
+.hall button {
+  background-color: #342443;
+  border-color: #bd8558;
+}
+.hall button:hover {
+  background-color: #663046;
+}
+.hall .sprite {
+  vertical-align: middle;
+}

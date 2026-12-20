@@ -1,3 +1,6 @@
+import { layer } from './pixel'
+import { Ink } from './ink'
+import { chibi, loadChibi } from './chibi'
 import type { Pen } from './pixel'
 import type { Arena, Enemy } from '../systems/arena'
 import { motionFrame } from '../systems/choreography'
@@ -9,11 +12,20 @@ import type { Gear } from '../data/weapons'
 import { biomes } from '../data/biomes'
 import { release } from './release'
 import { heroes } from '../data/heroes'
+// Compact the 64px combat cel without dropping eye highlights during idle breathing.
+// Remove eight rows in the visible 44px body, keeping the eye band intact.
+const indices = Array.from({ length: 64 }, (_, i) => i)
+const columns = indices.filter((i) => ![5, 12, 17, 22, 26, 30, 45, 49, 53, 59].includes(i))
+const rowsToDraw = indices.filter((i) => ![4, 12, 16, 29, 34, 38, 42, 46, 50, 59].includes(i))
+const samples = Uint16Array.from(rowsToDraw.flatMap((y) => columns.map((x) => 64 * y + x)))
+let sheet: CanvasRenderingContext2D | undefined
+let cel: ImageData
+let compact: Uint32Array
 let page: HTMLImageElement
 export async function loadActors() {
   page = new Image()
   page.src = import.meta.env.BASE_URL + 'assets/actors.png?v=10'
-  await page.decode()
+  await Promise.all([page.decode(), loadChibi()])
 }
 const rows = Object.keys(heroes)
 
@@ -52,8 +64,18 @@ export function actor(
     g.globalAlpha *= Math.max(0, 1 - dying * 3)
     g.rotate(-dying * 3)
   }
-  g.translate(0, -9 + dying * 18)
-  body(g, page, idx, 36, s)
+  g.translate(0, -16 + dying * 18)
+  const ink = new Ink(64)
+  chibi(ink, idx, store.data.guild.worn.includes(id), s, walk, store.data.settings.reduce ? 0 : t, !!stroke)
+  if (!sheet) {
+    sheet = layer(columns.length, rowsToDraw.length)
+    cel = sheet.createImageData(columns.length, rowsToDraw.length)
+    compact = new Uint32Array(cel.data.buffer)
+  }
+  for (let i = 0; i < samples.length; i++) compact[i] = ink.data[samples[i]]
+  sheet.putImageData(cel, 0, 0)
+  // Row 54 in the source is the sole, 22 pixels below its centre.
+  g.drawImage(sheet.canvas, -columns.length / 2, 22 - rowsToDraw.indexOf(54))
 }
 export function opponent(p: Pen, a: Arena, e: Enemy) {
   const captain = e.mode === 'captain'

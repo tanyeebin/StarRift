@@ -1,3 +1,4 @@
+import { companion } from './guild'
 import { leading } from '../systems/performance'
 import { weaponPose } from '../systems/pose'
 import { comet, beam } from './surge'
@@ -70,6 +71,7 @@ export function drawArena(p: Pen, a: Arena) {
     held(p, h.gun.id)
     p.g.restore()
   }
+  if (a.companion) companion(p, a.companion, q.x + (q.x > 350 ? -17 : 17), q.y + 5, t)
   if (a.pet) {
     const { x, y } = a.pet
     p.oval(x, y - 3, 5, 5, '#ffcc4d')
@@ -157,6 +159,35 @@ export function drawPlayer(p: Pen, a: Arena) {
     g.scale(1, flip)
     g.rotate(turn)
     held(p, w.id)
+    const m = a.forge[w.id]
+    if (m?.level === 5 && !m.base) {
+      const color = ['#62ecff', '#8cffa8', '#ffad50', '#ff72ec'][arms[w.id].price]
+      for (const side of [-1, 1]) {
+        p.line(-3, 0, 1, side * 5, '#482342', 3)
+        p.line(-3, 0, 1, side * 5, '#ffe78f')
+        p.line(-2, side * 2, 3, side * 3, color)
+      }
+      const kind = arms[w.id].kind
+      if (kind === 'gun') {
+        p.r(0, -4, 8, 1, '#ffe78f')
+        for (let j = 0; j < 3; j++) p.r(1 + j * 2, -3, 1, 2, color)
+      } else if (kind === 'staff') {
+        p.oval(6, 0, 4, 4, '#61385f')
+        p.oval(6, 0, 3, 3, color)
+        p.star(6, 0, 2, '#fff')
+      } else if (kind === 'bow') {
+        for (const sign of [-1, 1]) p.line(4, sign * 2, -2, sign * 9, color, 2)
+      } else if (kind === 'hammer') {
+        for (const sign of [-1, 1]) p.line(3, sign * 3, 9, sign * 5, color, 2)
+      } else if (kind === 'sword') {
+        p.line(0, -1, 9, -1, color)
+        p.line(2, 1, 8, 0, '#fff')
+      } else {
+        for (let j = 0; j < 3; j++) p.line(1, j * 3 - 3, 7, j * 4 - 4, color)
+      }
+      p.star(-3, 0, 2, color)
+      p.star(7, Math.sin(t * 6) * 2, 1, color)
+    }
     if (arms[w.id].kind === 'bow' && w.held) {
       const pull = Math.min(1, w.held / charge(w, q.hero))
       for (const side of [-1, 1]) p.line(1, side * 8, -2 - pull * 6, 0, '#fff6c5')

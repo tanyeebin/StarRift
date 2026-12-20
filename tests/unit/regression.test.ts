@@ -99,7 +99,7 @@ it('终层同帧双亡按复活机会裁决', () => {
       2,
     )
     const boss = a.enemies[0]
-    a.time += 21
+    a.time += 91
     a.hit(boss, 9999)
     shoot(a, a.p, 0, 100, 99, undefined, boss)
     a.step(controls(), 1 / 60)

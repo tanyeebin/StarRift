@@ -1,3 +1,4 @@
+import { guildData, guildValid } from './guild'
 import { Random } from '../core/random'
 import { biomes } from '../data/biomes'
 import { marketPool } from '../data/loot'
@@ -30,12 +31,15 @@ export function visit(seed = randomSeed()) {
     buffPurchased: false,
     prepWeaponId: '',
     prepBuffId: '',
+    drink: '',
+    flask: '',
   }
 }
 export function fresh() {
   return {
     schemaVersion: 1,
     difficulty: 0,
+    guild: guildData(),
     metaGold: 5,
     unlockedCharacterIds: ['knight'],
     selectedCharacterId: 'knight',
@@ -57,6 +61,7 @@ export function valid(s: Save) {
     const h = s.hubStock
     return (
       s.schemaVersion === 1 &&
+      guildValid(s) &&
       nat(s.metaGold) &&
       nat(s.difficulty) &&
       s.difficulty <= 10 &&
@@ -176,6 +181,11 @@ export class Storage {
         const s = JSON.parse(this.raw)
         if (s.schemaVersion === 1 && s.settings) {
           s.difficulty ??= 0
+          s.guild ??= guildData()
+          s.guild.skins ??= []
+          s.guild.worn ??= []
+          s.drink ??= ''
+          s.flask ??= ''
           s.settings.language ??= 'zh'
           s.settings.zoom ??= 0
           s.settings.numbers ??= true

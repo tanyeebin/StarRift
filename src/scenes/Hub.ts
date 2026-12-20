@@ -1,3 +1,6 @@
+import { hall } from '../ui/guild'
+import { prepare } from '../systems/guild'
+import { workshops } from '../art/guild'
 import { music, play } from '../systems/audio'
 import { PixelScene } from './PixelScene'
 import { harbor, portal, core, capsule } from '../art/port'
@@ -19,7 +22,7 @@ export class Hub extends PixelScene {
   }
   bg!: HTMLCanvasElement
   io!: ReturnType<typeof input>
-  pos = { x: 240, y: 181 }
+  pos = { x: 240, y: 202 }
   practice!: Arena
   practiceSeed = 0
   loadout = ''
@@ -32,7 +35,7 @@ export class Hub extends PixelScene {
     this.bg = harbor()
     this.seated = false
     this.busy = false
-    this.pos = { x: 240, y: 181 }
+    this.pos = { x: 240, y: 202 }
     home(this.seated)
     this.io = input(
       this.abort.signal,
@@ -43,6 +46,9 @@ export class Hub extends PixelScene {
         if (k === 'Escape' && !store.error) this.click('close')
         if (k === 'KeyE' && !overlay.childElementCount) {
           const target = [
+            { x: 240, y: 126, id: 'guild' },
+            { x: 120, y: 65, id: store.data.guild.sites.includes('forge') ? 'guild:forge' : 'guild' },
+            { x: 350, y: 65, id: store.data.guild.sites.includes('bar') ? 'guild:visitbar' : 'guild' },
             { x: 125, y: 196, id: 'seat' },
             { x: 240, y: 65, id: 'go' },
             { x: 125, y: 126, id: 'weapon' },
@@ -86,6 +92,7 @@ export class Hub extends PixelScene {
     }
     if (id === 'back') this.scene.start('Title')
     if (store.error) return
+    if (id.startsWith('guild')) return hall(id, this.seated)
     if (id === 'train' && training)
       modal(
         '选择副武器',
@@ -168,13 +175,23 @@ export class Hub extends PixelScene {
     const c = this.io.c
     if (this.seated && !overlay.childElementCount && (c.x || c.y)) this.click('seat')
     const s = store.data,
-      signature = [s.selectedCharacterId, s.prepWeaponId, s.prepBuffId].join('/')
+      signature = [
+        s.selectedCharacterId,
+        s.prepWeaponId,
+        s.prepBuffId,
+        s.drink,
+        s.flask,
+        JSON.stringify(s.guild),
+      ].join('/')
     if (signature !== this.loadout) {
       this.loadout = signature
       const a = (this.practice = new Arena(this.practiceSeed))
       initialize(a, s.selectedCharacterId, s.prepWeaponId)
       if (s.prepBuffId) buffs[s.prepBuffId].apply(a)
+      prepare(a, s)
       a.boxes = [
+        ...(s.guild.sites.includes('forge') ? [{ x: 82, y: 38, w: 77, h: 27 }] : []),
+        ...(s.guild.sites.includes('bar') ? [{ x: 311, y: 38, w: 77, h: 27 }] : []),
         { x: 220, y: 113, w: 40, h: 21 },
         { x: 85, y: 97, w: 78, h: 42 },
         { x: 89, y: 168, w: 72, h: 22 },
@@ -214,6 +231,7 @@ export class Hub extends PixelScene {
       a.p.angle = -1.57
       a.p.walk = 0
     }
+    workshops(this.pen, s.guild.sites, t / 1000)
     drawArena(this.pen, a)
     if (this.seated) {
       this.pen.r(115, 197, 21, 6, '#5a2c34')

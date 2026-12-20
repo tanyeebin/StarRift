@@ -67,6 +67,29 @@ function build(page: HTMLImageElement, id: number): Rig {
   const src = layer(80, 80)
   src.drawImage(page, (id % 4) * 320, Math.floor(id / 4) * 80, 80, 80, 0, 0, 80, 80)
   const pixels = src.getImageData(0, 0, 80, 80)
+  // Mask isolated edge noise and group nearby tones before separating animation layers.
+  const raw = pixels.data.slice()
+  for (let i = 0; i < 6400; i++) {
+    const at = i * 4,
+      alpha = raw[at + 3]
+    if (alpha < 100) {
+      pixels.data.fill(0, at, at + 4)
+      continue
+    }
+    const near = [at - 320, at + 320, at - 4, at + 4].filter((k) => raw[k + 3] >= 100)
+    if (near.length < 4) {
+      pixels.data.set([32, 17, 45, 255], at)
+      continue
+    }
+    const intensity = (n: number) => (raw[n] + raw[n + 1] * 2 + raw[n + 2]) / 4
+    const l = intensity(at)
+    const group = near.filter((k) => Math.abs(intensity(k) - l) < 42)
+    for (let ch = 0; ch < 3; ch++) {
+      const v = (raw[at + ch] * 2 + group.reduce((sum, k) => sum + raw[k + ch], 0)) / (2 + group.length)
+      pixels.data[at + ch] = Math.round((v + (v - 110) * 0.12) / 20) * 20
+    }
+    pixels.data[at + 3] = 255
+  }
   let top = 0
   while (top < 6400 && !pixels.data[top * 4 + 3]) top++
   const y = Math.floor(top / 80),

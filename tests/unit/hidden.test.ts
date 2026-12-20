@@ -19,16 +19,17 @@ function third(seed: number, elapsed: number) {
   return a
 }
 it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档兼容', () => {
-  const late = third(1, 20)
+  const late = third(1, 90)
   expect(late.victory).toBe(true)
   expect(late.resolveHidden(true)).toBe(false)
   const seen = new Set<number>()
   for (let seed = 1; seed <= 40; seed++) {
-    const a = third(seed, 20 - 1 / 60)
+    const a = third(seed, 90 - 1 / 60)
     expect(a.hiddenOffer).toBe(true)
     expect(a.resolveHidden(true)).toBe(true)
     expect(a.resolveHidden(true)).toBe(false)
     expect(a.floor).toBe(4)
+    expect(a.choose(a.offers[0])).toBe(true)
     seen.add(a.theme)
     expect(a.rooms.every((r) => ['fight', 'start', 'shop', 'boss'].includes(r.kind))).toBe(true)
     expect(a.rooms.find((r) => r.kind === 'shop')!.stock).toHaveLength(6)
