@@ -1,4 +1,10 @@
 export const combat = {
+  dodgeSeconds: 1.6,
+  dashGuard: 0.18,
+  sageInterval: 10,
+  guardKill: 0.15,
+  guardLimit: 7,
+  leechCooldown: 1.5,
   defenseCap: 0.8,
   rebirthTime: 1.35,
   rebirthHealth: 0.45,

@@ -12,6 +12,30 @@ import { home } from './hub'
 const btn = (id: string, label: string, hot = false, off = false) => button('guild:' + id, label, hot, off)
 export function hall(action: string, seated: boolean) {
   let [, op = '', id = '', k = '', value = ''] = action.split(':')
+  if (op === 'den' && zoo[id] && !store.data.guild.pets.includes(id)) {
+    const [name, fee, desc] = zoo[id],
+      n = 3 + Object.keys(zoo).indexOf(id)
+    return modal(
+      '确认领养 · ' + name,
+      '<div class="adopt" style="background-position:' +
+        (n % 5) * 25 +
+        '% ' +
+        Math.floor(n / 5) * 25 +
+        '%"></div><p>' +
+        desc +
+        '</p><p>永久领养并出战　' +
+        store.data.metaGold +
+        ' → ' +
+        (store.data.metaGold - fee) +
+        ' 金</p>' +
+        btn('adopt:' + id, '确认领养 · ' + fee + ' 金', true, store.data.metaGold < fee) +
+        btn('visitden', '取消'),
+    )
+  }
+  if (op === 'adopt') {
+    if (!zoo[id] || store.data.guild.pets.includes(id)) return
+    op = 'den'
+  }
   if (['craft', 'order', 'skin', 'build', 'up', 'look', 'set', 'bar', 'den', 'lab'].includes(op)) {
     const ok = store.change((s) => transact(s, op, id, k, value))
     if (!ok) toast(store.error || '交易未生效')

@@ -1,3 +1,4 @@
+import { decode } from './progress'
 import { costume, suit } from '../data/finery'
 import { layer } from './pixel'
 import { Ink } from './ink'
@@ -30,7 +31,7 @@ let page: HTMLImageElement
 export async function loadActors() {
   page = new Image()
   page.src = import.meta.env.BASE_URL + 'assets/actors.png?v=10'
-  await Promise.all([page.decode(), loadChibi()])
+  await Promise.all([decode(page), loadChibi()])
 }
 const rows = Object.keys(heroes)
 

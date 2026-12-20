@@ -139,7 +139,16 @@ export class Arena extends Inventory {
   magic = 0
   scales = 0
   scaleTimer = 0
-  sageTimer = 15
+  sageTimer = combat.sageInterval
+  defenseReady = 0
+  firstBlock = false
+  petAction = -10
+  petWalk = 0
+  petFacing = 1
+  animatePet(x = this.p.x) {
+    this.petAction = this.time
+    this.petFacing = x < this.friend.x ? -1 : 1
+  }
   earth = 0
   stone = 0
   candy = 0
@@ -199,6 +208,9 @@ export class Arena extends Inventory {
     this.effects = []
     delete this.buffs.stellar_cannon
     this.rageUsed = false
+    this.firstBlock = this.p.hero === 'knight'
+    this.petAction = -10
+    this.petWalk = 0
   }
 
   forge: Record<string, import('./guild').Mod> = {}
@@ -397,7 +409,10 @@ export class Arena extends Inventory {
       if (this.companion === 'ginger' && this.kills % 4 === 0) this.coins.push({ x: e.x, y: e.y })
       if (w && this.forge[w.id]?.stones.includes('soul')) this.heal(0, 0.1)
       if (this.companion === 'fox' && this.kills % 12 === 0) this.heal(1)
-      if (this.companion === 'owl' && this.kills % 8 === 0) this.heal(0, 1)
+      if (this.companion === 'owl' && this.kills % 8 === 0) {
+        this.heal(0, 1)
+        this.animatePet()
+      }
       if (this.companion === 'cat' && this.kills % 10 === 0) this.shield(1)
       if (this.talents.has('ember_oath') && this.kills % 5 === 0) this.heal(1)
       if (this.talents.has('moon_well') && this.kills % 4 === 0) this.heal(0, 1)
@@ -408,7 +423,10 @@ export class Arena extends Inventory {
         this.effect(this.p, 'burst', '#68eaff', 12, 0.65, 0, '+' + round(this.p.mp - before) + ' MP')
       }
       this.effect(e, 'burst', '#ffb047', 14, 0.3)
-      if (this.p.hero === 'guard') this.shield(0.2)
+      if (this.p.hero === 'guard' && this.p.shield < combat.guardLimit)
+        this.shield(Math.min(combat.guardKill, combat.guardLimit - this.p.shield))
+      if (this.p.hero === 'demon' && this.kills % 3 === 0 && this.p.shield < 3)
+        this.shield(Math.min(0.75, 3 - this.p.shield))
       for (const slot of this.equipped)
         if (['reaper_staff', 'authority_staff'].includes(slot.id))
           slot.soul = round(Math.min(1, slot.soul + 0.2))
@@ -452,10 +470,13 @@ export class Arena extends Inventory {
       angle = moving ? Math.atan2(c.y, c.x) : p.angle
     if (!this.root && !this.freeze && c.dash && p.dodge <= 1e-7) {
       this.cues.add('dash')
-      if (this.companion === 'rabbit') this.buffs.petSpeed = 1.2
+      if (this.companion === 'rabbit') {
+        this.buffs.petSpeed = 1.2
+        this.animatePet()
+      }
       p.dash = 0.15
-      p.dodge = p.hero === 'hunter' ? 1.1 : 2.2
-      p.iframe = Math.max(p.iframe, 0.12)
+      p.dodge = combat.dodgeSeconds * (p.hero === 'hunter' ? 0.5 : 1)
+      p.iframe = Math.max(p.iframe, p.hero === 'elf' ? 0.32 : combat.dashGuard)
       if (this.talents.has('feather')) p.dodge *= 0.8
       if (this.talents.has('pulse')) this.blast(p, 42, 4)
       p.heading = angle

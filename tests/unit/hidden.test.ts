@@ -16,17 +16,27 @@ function third(seed: number, elapsed: number) {
   a.time += elapsed
   a.hit(a.enemies[0], 99999)
   a.step(controls(), 1 / 60)
-  if (a.finalLoot) a.finishLoot()
+  expect(a.victory).toBe(false)
+  expect(a.finalLoot).toBe(true)
   return a
 }
 it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档兼容', () => {
   const late = third(1, 90)
+  late.p.x = 321
+  late.p.y = 135
+  expect(late.resolveHidden(true)).toBe(false)
+  late.p.x = 159
+  expect(late.resolveHidden(false)).toBe(true)
   expect(late.victory).toBe(true)
   expect(late.resolveHidden(true)).toBe(false)
   const seen = new Set<number>()
   for (let seed = 1; seed <= 40; seed++) {
     const a = third(seed, 90 - 1 / 60)
-    expect(a.hiddenOffer).toBe(true)
+    expect(a.fastExit).toBe(true)
+    a.time += 120
+    Object.assign(a.p, { x: 240, y: 135 })
+    expect(a.resolveHidden(true)).toBe(false)
+    a.p.x = 321
     expect(a.resolveHidden(true)).toBe(true)
     expect(a.resolveHidden(true)).toBe(false)
     expect(a.floor).toBe(4)
@@ -37,7 +47,8 @@ it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档�
     a.enter(a.rooms.find((r) => r.kind === 'boss')!.id, 2)
     defeat(a, a.enemies[0])
     a.step(controls(), 1 / 60)
-    if (a.finalLoot) a.finishLoot()
+    Object.assign(a.p, { x: 159, y: 135 })
+    expect(a.resolveHidden(false)).toBe(true)
     expect(a.victory).toBe(true)
     const s = fresh()
     s.runInProgress = 'id'

@@ -16,6 +16,10 @@ export function travel(a: Arena, dt: number) {
     target && (id === 'ghost' || (id === 'shiba' && a.time >= a.petReady && visible(f, target, a.walls)))
   const left = p.x > 368 || (p.x > 114 && Math.cos(p.angle) >= 0)
   const goal = coin || (chase ? target : { x: p.x + (left ? -26 : 26), y: p.y + (p.y > 194 ? -7 : 9) })
+  if (dist(f, goal) > 1) {
+    a.petWalk += dt
+    if (a.time - a.petAction > 0.45) a.petFacing = goal.x < f.x ? -1 : 1
+  } else a.petWalk = 0
   move(
     f,
     dir(f, goal),
@@ -23,6 +27,7 @@ export function travel(a: Arena, dt: number) {
     id === 'shiba' && chase ? a.walls : [],
   )
   if (coin && dist(coin, f) < 10) {
+    a.animatePet(coin.x)
     a.gold++
     a.coins.splice(a.coins.indexOf(coin), 1)
     a.cues.add('coin')
@@ -32,6 +37,7 @@ export function travel(a: Arena, dt: number) {
     return
   }
   if (id === 'eye') {
+    if (a.mark !== target) a.animatePet(target.x)
     a.mark = target
     return
   }
@@ -41,6 +47,7 @@ export function travel(a: Arena, dt: number) {
   }
   if (a.time < a.petReady) return
   const strike = (n: number, cd: number, color: string) => {
+    a.animatePet(target.x)
     a.petReady = a.time + cd
     a.effect(f, 'line', color, dist(f, target), 0.2, dir(f, target))
     a.hit(target, n, undefined, false)
@@ -52,10 +59,12 @@ export function travel(a: Arena, dt: number) {
     a.heal(0.5)
   }
   if (id === 'fox') {
+    a.animatePet(target.x)
     a.petReady = a.time + 12
     a.buffs.double = 3
   }
   if (id === 'fire') {
+    a.animatePet(target.x)
     a.petReady = a.time + 3
     shoot(a, f, dir(f, target), 200, 6, undefined, undefined, true)
     a.effect(f, 'burst', '#ff7920', 12, 0.22)

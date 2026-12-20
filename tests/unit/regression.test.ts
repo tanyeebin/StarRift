@@ -103,6 +103,8 @@ it('终层同帧双亡按复活机会裁决', () => {
     a.hit(boss, 9999)
     shoot(a, a.p, 0, 100, 99, undefined, boss)
     a.step(controls(), 1 / 60)
+    Object.assign(a.p, { x: 159, y: 135 })
+    expect(a.resolveHidden(false)).toBe(hero === 'berserker')
     expect(a.victory).toBe(hero === 'berserker')
     expect(a.p.hp > 0).toBe(a.victory)
   }

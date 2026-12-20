@@ -88,7 +88,7 @@ it('双持、猎人闪避与贤者次数盾', () => {
   const h = room('knight_sword', 'hunter')
   h.c.dash = true
   h.tick()
-  expect(h.a.p.dodge).toBe(1.1)
+  expect(h.a.p.dodge).toBe(0.8)
   expect(h.a.power(2)).toBe(2)
   const m = room('', 'sage')
   m.a.hurt(4)

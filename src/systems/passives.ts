@@ -18,6 +18,7 @@ export function initialize(a: Arena, id: string, prepared = '') {
     atk: id === 'demon' ? 1 : 0,
     def: id === 'angel' ? 1 : 0,
   })
+  a.firstBlock = id === 'knight'
   a.magic = Number(id === 'sage')
   if (id === 'weapon_master') {
     a.slots = a.rng.shuffle(starters).slice(0, 2).map(gear)
@@ -74,8 +75,15 @@ export function damagePlayer(a: Arena, damage: number, source?: Enemy, terrain =
     p.iframe = 0.45
     return
   }
+  if (!terrain && a.locked && p.hero === 'knight' && a.firstBlock && d <= 4) {
+    a.firstBlock = false
+    p.iframe = 0.45
+    a.effect(p, 'burst', '#ffda85', 32, 0.38)
+    return
+  }
   const floor = 'floor' in a ? Number(a.floor) : 0
   if (a.companion === 'phoenix' && a.phoenixFloor !== floor && d >= a.earth + p.shield + p.hp) {
+    a.animatePet()
     a.phoenixFloor = floor
     a.shield(3)
     p.iframe = 1
@@ -87,7 +95,12 @@ export function damagePlayer(a: Arena, damage: number, source?: Enemy, terrain =
   a.earth = round(a.earth - absorb)
   a.heal(-Math.max(0, d - absorb - p.shield))
   a.shield(-(d - absorb))
-  p.iframe = 0.45
+  p.iframe = p.hero === 'berserker' && p.hp <= 3 ? 0.85 : 0.45
+  if (p.hero === 'angel' && p.hp > 0 && p.hp <= p.max / 2 && a.time >= a.defenseReady) {
+    a.defenseReady = a.time + 16
+    a.bullets = a.bullets.filter((v) => !v.source || dist(v, p) > 68)
+    a.effect(p, 'burst', '#fffab5', 68, 0.5)
+  }
   a.effect(p, 'hit', '#ff645a', 10, 0.36, 0, '-' + d)
   revive(a)
 }
@@ -150,8 +163,14 @@ export function hitTraits(a: Arena, e: Enemy, w: Gear, d: number, proc: { heal: 
     else if (sigil.effect === 'push') push(a, e, sigil.n)
     else status(e, sigil.effect, sigil.n)
   }
-  if (p.hero === 'werewolf' && roll()) status(e, 'bleed', 4)
-  if (p.hero === 'vampire' && roll()) heal(0.2)
+  if (p.hero === 'werewolf') {
+    if (roll(0.25)) status(e, 'bleed', 4)
+    if (e.effects.bleed && p.hp < p.max && a.time >= a.defenseReady) {
+      heal(0.4)
+      a.defenseReady = a.time + combat.leechCooldown
+    }
+  }
+  if (p.hero === 'vampire' && roll(0.25)) heal(0.3)
   if (id === 'claws' && roll()) status(e, 'bleed', 4)
   if (id === 'ice_staff' || id === 'ice_bow' || (id === 'earth_hammer' && roll())) status(e, 'slow', 2)
   if (
@@ -192,8 +211,8 @@ export function tickPassives(a: Arena, dt: number) {
   const p = a.p,
     b = a.buffs
   if (p.hero === 'sage' && (a.sageTimer -= dt) <= 1e-7) {
-    a.magic = 1
-    a.sageTimer += 15
+    a.magic = Math.max(a.magic, 1)
+    a.sageTimer += combat.sageInterval
   }
   if (a.owns('dragon_slayer')) {
     if ((a.scaleTimer -= dt) <= 1e-7) {

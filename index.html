@@ -5,8 +5,145 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>裂隙旅团 · 星火回廊</title>
     <link rel="icon" href="data:," />
+    <style>
+      #voyage {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #050922;
+        color: #fff7d3;
+        font: 600 clamp(12px, 1.2vw, 21px) system-ui;
+      }
+      #voyage section {
+        position: relative;
+        width: min(100vw, 177.77vh);
+        aspect-ratio: 16/9;
+        background:
+          linear-gradient(transparent 55%, #03072199 85%),
+          url('/assets/loading15.png') center/cover;
+        image-rendering: pixelated;
+        container-type: inline-size;
+      }
+      #voyage footer {
+        position: absolute;
+        bottom: 5%;
+        width: 70%;
+        left: 15%;
+        text-shadow: 0 2px 3px #05081c;
+      }
+      #voyage header {
+        display: flex;
+        justify-content: space-between;
+        letter-spacing: 0.13em;
+      }
+      #voyage aside {
+        background: #131332;
+        box-shadow:
+          0 0 0 2px #361e37,
+          inset 0 0 0 2px #070a19;
+        border: 2px solid #edbb64;
+        padding: 3px;
+        margin: 1cqw 0;
+      }
+      #voyage i {
+        display: block;
+        height: max(6px, 0.86cqw);
+        background:
+          repeating-linear-gradient(90deg, transparent 0 1.4cqw, #24204b80 1.4cqw 1.55cqw),
+          linear-gradient(#d3ffed 16%, #4fffe4 17% 50%, #20b6ce 51%);
+        box-shadow: 0 0 12px #61e0ff;
+        transition: width 0.18s;
+      }
+      #voyage small {
+        display: block;
+        text-align: center;
+        color: #d6e6ff;
+        font-size: max(11px, 1.1cqw);
+      }
+      #voyage b {
+        position: absolute;
+        top: 31%;
+        left: 66%;
+        color: #fff;
+        animation: glint 2.5s infinite;
+        text-shadow:
+          12cqw -13cqw #ffdd88,
+          -20cqw -8cqw white,
+          22cqw 12cqw white,
+          -37cqw 1cqw gold;
+      }
+      @keyframes glint {
+        50% {
+          opacity: 0.12;
+          transform: translateY(-5px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #voyage b {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="voyage">
+      <section>
+        <b>✦</b>
+        <footer>
+          <header><span id="route">✦　星港启航</span><span id="percent">0%</span></header>
+          <aside role="progressbar" aria-label="Loading" aria-valuenow="0"><i style="width: 0"></i></aside>
+          <small id="advice"></small><button hidden onclick="location.reload()">重新加载 / Retry</button>
+        </footer>
+      </section>
+    </div>
+    <script>
+      ;(() => {
+        const box = document.querySelector('#voyage'),
+          route = box.querySelector('#route'),
+          tip = box.querySelector('small')
+        let en = false
+        try {
+          en = JSON.parse(localStorage.getItem('star-rift.save.v1') || '{}').settings?.language === 'en'
+        } catch {}
+        if (en) route.textContent = '✦  Leaving Starport'
+        const tips = en
+          ? [
+              'Pick up boss blueprints before taking a portal.',
+              'A swift floor 3 victory opens a violet gateway.',
+              'Find the night market at the start of stage 2.',
+              'Dodge through incoming shots. Hunters recover twice as fast.',
+            ]
+          : [
+              '首领掉落的蓝图需要拾取，记得为它留一格背包。',
+              '限时击败第三层首领，可从紫色裂隙前往第四层。',
+              '每层第二小关起点左侧，寻找神秘黑市。',
+              '闪避可以穿过弹幕，猎人的闪避冷却只有一半。',
+            ]
+        let n = Math.floor(Math.random() * tips.length)
+        const hint = () => (tip.textContent = '✧　' + tips[n++ % tips.length] + '　✧')
+        hint()
+        const timer = setInterval(hint, 4200)
+        const fail = () => {
+          clearInterval(timer)
+          box.querySelector('button').hidden = false
+          route.textContent = en ? 'Load failed' : '星港连接中断'
+          tip.textContent = en ? 'Check your connection and retry.' : '请检查网络后重试。'
+        }
+        window.addEventListener('rift-failed', fail, { once: true })
+        const timer2 = setTimeout(() => (box.querySelector('button').hidden = false), 45000)
+        window.addEventListener(
+          'rift-ready',
+          () => {
+            clearInterval(timer)
+            clearTimeout(timer2)
+            box.remove()
+          },
+          { once: true },
+        )
+      })()
+    </script>
     <main id="stage">
       <div id="game" aria-label="游戏画面"></div>
       <div id="ui"></div>

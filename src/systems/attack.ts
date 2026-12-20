@@ -266,6 +266,7 @@ export function tickBullets(a: Arena, dt: number) {
           if (a.p.dash > 0) a.feats.dodged++
           if (b.source.mode === 'arrows' && !a.p.iframe && !a.buffs.rainbow_star) a.chill = 2
           if (a.companion === 'rock' && a.time >= a.petReady) {
+            a.animatePet(b.x)
             a.petReady = a.time + 7
             a.effect(a.p, 'burst', '#b7ac99', 14, 0.25)
           } else a.hurt(b.damage, b.source)

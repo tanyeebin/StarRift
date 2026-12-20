@@ -297,6 +297,10 @@ test(passive ? '天使叠加减伤在战斗房仍会阵亡' : '新档 · 生产�
     await page.waitForTimeout(3200)
     await shot('boss3')
   }
+  await clear()
+  await center('w')
+  await hold('a', 810)
+  await page.keyboard.press('e')
   await expect(page.getByText(/胜利结算|星核复燃/).first()).toBeVisible({ timeout: 55000 })
   if (await page.getByText('胜利结算').count()) await click('胜利结算')
   await expect(page.getByText(/星核复燃/)).toBeVisible()

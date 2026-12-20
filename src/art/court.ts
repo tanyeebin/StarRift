@@ -1,3 +1,4 @@
+import { decode } from './progress'
 import { lord, loadActors } from './actors'
 import type { Arena, Enemy } from '../systems/arena'
 import { defeatDuration } from '../data/balance'
@@ -11,7 +12,7 @@ export async function loadCourt() {
     [24, 36, 52, 192].map(async (n) => {
       const img = new Image()
       img.src = import.meta.env.BASE_URL + 'assets/court' + n + '.png?v=8'
-      await img.decode()
+      await decode(img)
       plates.set(n, img)
     }),
   )

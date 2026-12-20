@@ -73,6 +73,8 @@ for (const dir of ['src', 'scripts', 'assets/source', 'tests']) take(dir, /\.(ts
 take('assets/source', /^act\d+\.png$/)
 take('assets/source', /^chibi-(base|frost)\.png$/)
 take('public', /^assets\/chibi\.png$/)
+take('assets/source', /^(loading|pets)15\.png$/)
+take('public', /^assets\/(loading|pets)15\.png$/)
 take('assets/source', /^wayside\.png$/)
 take('public', /^assets\/(wayside|heirlooms)\.png$/)
 take('assets/source', /^(hall|friends|finery|midas)13\.png$/)

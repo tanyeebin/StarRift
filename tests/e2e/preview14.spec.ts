@@ -24,6 +24,15 @@ test('购买全部旅伴并在地牢移动，检查跟随距离、黑市与祭�
     await click('start')
     await click('guild:site:den')
     await click('guild:den:' + id)
+    if (id === 'ginger') {
+      await page.screenshot({ path: 'artifacts/adopt15.png' })
+      await click('guild:visitden')
+      const before = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key)
+      expect(before.metaGold).toBe(150)
+      expect(before.guild.pets).toEqual([])
+      await click('guild:den:' + id)
+    }
+    await click('guild:adopt:' + id)
     const save = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key)
     expect(save.metaGold).toBe(150 - price)
     expect(save.guild.pet).toBe(id)

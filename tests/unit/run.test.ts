@@ -78,7 +78,8 @@ it('三层一次性清房、进层与通关交易', () => {
     expect(a.locked).toBe(false)
     a.interact()
   }
-  expect(a.hiddenOffer).toBe(true)
+  expect(a.finalLoot).toBe(true)
+  Object.assign(a.p, { x: 159, y: 135 })
   expect(a.resolveHidden(false)).toBe(true)
   expect(a.victory).toBe(true)
   expect(settle(s, a.score(), a.gold, true)).toBe(true)

@@ -60,7 +60,7 @@ it('十种祝福都能抽到，脉冲与轻羽可叠加', () => {
   a.locked = true
   a.enemies = [mob(1, a.p.x, a.p.y, 10)]
   a.step({ ...controls(), dash: true }, 1 / 60)
-  expect(a.p.dodge).toBeCloseTo(1.76)
+  expect(a.p.dodge).toBeCloseTo(1.28)
   expect(a.enemies[0].hp).toBe(6)
 })
 it('每两级的额外攻击均有提示和安全点', () => {

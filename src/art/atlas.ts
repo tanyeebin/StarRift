@@ -1,3 +1,4 @@
+import { decode } from './progress'
 import { newDesigns } from '../data/heirlooms'
 import { king } from './guild'
 import { costume, suit } from '../data/finery'
@@ -55,12 +56,12 @@ const sprites: HTMLImageElement[] = []
 export async function atlases() {
   tools = new Image()
   tools.src = import.meta.env.BASE_URL + 'assets/heirlooms.png'
-  await Promise.all([tools.decode(), loadCourt(), loadGuild()])
+  await Promise.all([decode(tools), loadCourt(), loadGuild()])
   await Promise.all(
     refs.map(async (_, i) => {
       const img = new Image()
       img.src = url(i)
-      await img.decode()
+      await decode(img)
       sprites[i] = img
     }),
   )

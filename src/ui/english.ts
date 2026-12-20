@@ -14,7 +14,27 @@ for (const table of [arms, items, heroes])
       .split('_')
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join(' ')
-const phrases = `万金之主 · 米达斯=Midas, Lord of Gold
+const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enemy hit up to 4 per fight
+移速 +15%，蓄力减 0.5 秒，闪避无敌 0.32 秒=Speed +15%, charge −0.5s, dodge immunity 0.32s
+每 10 秒补充一次魔法盾=Restore a spell shield every 10s
+减伤 1（上限80%），半血受击清除近弹，冷却 16 秒=Damage −1 (80% cap). Clear nearby shots at half HP, 16s CD
+主伤 +1，每三杀补 0.75 盾至多 3 盾=Damage +1. Gain 0.75 shield per 3 kills, cap 3
+闪避冷却减半至 0.8 秒=Dodge cooldown halved to 0.8s
+敌伤 +1，每战斗房复活一次，生命 ≤3 时主伤 +2、受击无敌 0.85 秒=Take +1 damage. Revive per fight. At ≤3 HP gain +2 damage and 0.85s hit immunity
+起始 7 盾，每杀补 0.15 盾至多 7 盾=Start with 7 shield. Restore 0.15 per kill up to 7
+25% 流血，攻击流血目标主伤 +1 并回 0.4 生命，冷却 1.5 秒=25% bleed. Vs bleeding foes +1 damage and heal 0.4 every 1.5s
+主命中 25% 回复 0.3 生命=25% chance to heal 0.3 on basic hits
+随机双持半伤，1 / 2 选技能，施放无敌 0.65 秒，冷却 4 秒=Dual wield at half damage. 1/2 select skill. Cast immunity 0.65s, 4s CD
+确认领养=Confirm adoption
+永久领养并出战=Adopt and equip
+归航之门=Homeward gate
+仍有蓝图未拾取，离开后将失去它。=A blueprint is still on the ground. Leaving forfeits it.
+跨越裂隙，挑战第四层？=Challenge the hidden fourth floor?
+结束本次旅程并返回星港？=Finish this run and return to Starport?
+继续整理=Stay here
+左 · 归航=Left · Return
+右 · 第四层=Right · Floor 4
+万金之主 · 米达斯=Midas, Lord of Gold
 米达斯=Midas
 金权=Gold Scepter
 主伤翻倍=Double basic damage
@@ -621,7 +641,8 @@ for (const line of phrases.split('\n')) {
 if (import.meta.env.DEV)
   Object.assign(dict, {
     隔离演练台: 'Practice lab',
-    '仅本次演练生效。创建场景会重建本局并清空行囊。': 'Practice only. Creating a scene resets your run and bag.',
+    '仅本次演练生效。创建场景会重建本局并清空行囊。':
+      'Practice only. Creating a scene resets your run and bag.',
     创建场景: 'Create scene',
     '承受 1 点攻击': 'Take 1 damage',
     森林演练: 'Practice',

@@ -61,7 +61,7 @@ test('开发隔离档三层、商店、宝箱、死亡和中断', async ({ page 
     const dropped = await page.evaluate(() =>
       (window as any).riftLab.room.ground.some((v: any) => v.item?.startsWith('plan_')),
     )
-    if (dropped) await leavePlans(page)
+    if (dropped || i === 3) await leavePlans(page)
     else if (i < 3) {
       await page.keyboard.down('w')
       await page.waitForTimeout(620)

@@ -1,22 +1,33 @@
+import { decode } from './progress'
 import type { Pen } from './pixel'
 export let king: HTMLImageElement, idol: HTMLImageElement, inn: HTMLImageElement, friends: HTMLImageElement
+export let pets: HTMLImageElement
 let site: HTMLImageElement, guild: HTMLImageElement
 export async function loadGuild() {
   site = new Image()
   site.src = import.meta.env.BASE_URL + 'assets/wayside.png'
-  await site.decode()
+  pets = new Image()
+  pets.src = import.meta.env.BASE_URL + 'assets/pets15.png'
   king = new Image()
   idol = new Image()
   king.src = import.meta.env.BASE_URL + 'assets/midas13.png'
   idol.src = import.meta.env.BASE_URL + 'assets/finery13.png'
-  await Promise.all([king.decode(), idol.decode()])
+
   inn = new Image()
   friends = new Image()
   guild = new Image()
   guild.src = import.meta.env.BASE_URL + 'assets/guild.png'
   inn.src = import.meta.env.BASE_URL + 'assets/hall13.png'
   friends.src = import.meta.env.BASE_URL + 'assets/friends13.png'
-  await Promise.all([inn.decode(), friends.decode(), guild.decode()])
+  await Promise.all([
+    decode(site),
+    decode(pets),
+    decode(king),
+    decode(idol),
+    decode(inn),
+    decode(friends),
+    decode(guild),
+  ])
 }
 export function tile(p: Pen, id: number, x: number, y: number, size: number) {
   p.g.drawImage(
@@ -94,7 +105,16 @@ export function workshops(p: Pen, t: number) {
     p.r(240 + Math.sin(t + i) * 24, 47 + Math.cos(t + i) * 24, 1, 1, '#a0ecff')
   }
 }
-export function companion(p: Pen, id: string, x: number, y: number, t: number) {
+export function companion(
+  p: Pen,
+  id: string,
+  x: number,
+  y: number,
+  t: number,
+  walk = 0,
+  elapsed = 10,
+  facing = 1,
+) {
   const i = [
     'ginger',
     'shiba',
@@ -109,7 +129,22 @@ export function companion(p: Pen, id: string, x: number, y: number, t: number) {
     'eye',
     'phoenix',
   ].indexOf(id === 'cat' ? 'ginger' : id)
-  sprite(p, 3 + i, x, y + 2 * Math.sin(t * 5), 21)
+  if (i < 0) return
+  const flying = [2, 3, 5, 6, 9, 10, 11].includes(i)
+  const active = elapsed >= 0 && elapsed < 0.44
+  const frame = active
+    ? 4 + Math.floor(elapsed / 0.11)
+    : walk
+      ? Math.floor(walk * 11) % 4
+      : flying
+        ? Math.floor(t * 6) % 4
+        : 0
+  p.g.save()
+  p.g.translate(Math.round(x), Math.round(y + (flying ? Math.sin(t * 5) * 2 : 0)))
+  p.g.scale(facing, 1)
+  if (active) p.glow(0, -10, 14, '#ffdd8744')
+  p.g.drawImage(pets, frame * 32, i * 32, 32, 32, -12, -24, 24, 24)
+  p.g.restore()
 }
 export function wayside(p: Pen, night: boolean, t: number, used: boolean) {
   const x = 169,

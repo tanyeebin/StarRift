@@ -77,7 +77,8 @@ export function drawArena(p: Pen, a: Arena) {
     p.r(c.x - 1, c.y - 2, 1, 4, '#fffad1')
   }
   if (a.mark && a.mark.hp > 0) p.oval(a.mark.x, a.mark.y - a.mark.r - 8, 3, 3, '#ff75bc')
-  if (a.companion) companion(p, a.companion, a.friend.x, a.friend.y, t)
+  if (a.companion)
+    companion(p, a.companion, a.friend.x, a.friend.y, t, a.petWalk, a.time - a.petAction, a.petFacing)
   if (a.buffs.double) {
     p.g.save()
     p.g.globalAlpha = 0.5

@@ -50,6 +50,11 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
   }
   p.swing = 0.15
   startStroke(w, true)
+  if (p.hero === 'weapon_master' && a.time >= a.defenseReady) {
+    p.iframe = Math.max(p.iframe, 0.65)
+    a.defenseReady = a.time + 4
+    a.effect(p, 'burst', '#91eaff', 24, 0.4)
+  }
   a.cues.add('skill:' + id)
   if (fee) a.pay(fee)
   a.heal(0, -(d.mana - fee))

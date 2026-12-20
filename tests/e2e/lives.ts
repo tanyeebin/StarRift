@@ -14,11 +14,16 @@ export async function finishRebirth(page: Page) {
   })
 }
 
-export async function leavePlans(page: Page) {
+export async function leavePlans(page: Page, hidden = false) {
   await page.waitForFunction(() => {
     const a = (window as any).riftLab
     return a && !a.locked
   })
+  if (await page.evaluate(() => (window as any).riftLab.finalLoot)) {
+    await page.evaluate((x) => Object.assign((window as any).riftLab.p, { x, y: 135 }), hidden ? 321 : 159)
+    await page.keyboard.press('e')
+    return
+  }
   const blue = await page.evaluate(() => {
     const a = (window as any).riftLab
     if (!a.finalLoot && !a.room.ground.some((v: any) => v.item?.startsWith('plan_'))) return false

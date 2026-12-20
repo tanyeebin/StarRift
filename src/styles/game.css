@@ -1281,3 +1281,11 @@ html:lang(en) .planShelf .sprite {
   width: 2.35cqw !important;
   height: 2.35cqw !important;
 }
+
+.adopt {
+  width: 9cqw;
+  height: 9cqw;
+  margin: auto;
+  background: url('/assets/friends13.png') 0 0/500%;
+  image-rendering: pixelated;
+}

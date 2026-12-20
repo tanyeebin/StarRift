@@ -91,7 +91,38 @@ export function reward(a: Run) {
 export function prop(p: Pen, a: Run, reveal = 0) {
   const r = a.room
 
-  if ((r.kind === 'portal' || r.kind === 'boss') && r.cleared) portal(p, 240, 133, a.time)
+  if (a.finalLoot) {
+    portal(p, 159, 133, a.time)
+    if (a.fastExit) {
+      const x = 321,
+        y = 132,
+        t = a.time
+      p.glow(x, y, 53, '#bf41ff88')
+      ;['#230f3d', '#f2a857', '#542d76', '#ff9efa', '#481081', '#190b39'].forEach((c, i) =>
+        p.oval(x, y, 25 - i * 2, 33 - i * 2, c),
+      )
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 25; i++) {
+          const theta = t * 2 + i * 0.15 + (j * Math.PI * 2) / 3
+          p.r(
+            x + Math.cos(theta) * i * 0.56,
+            y + Math.sin(theta) * i * 0.87,
+            2,
+            2,
+            i < 13 ? '#fff1cb' : '#c868ff',
+          )
+        }
+      for (const d of [-1, 1])
+        for (let j = 0; j < 3; j++) {
+          const u = x + d * (23 + j * 4),
+            v = y + 6 - j * 8 + Math.sin(t * 3 + j) * 2
+          p.line(u, v, u + d * 6, v - 10, '#f2aa58', 3)
+          p.star(u + d * 6, v - 10, 2, '#fff4c0')
+        }
+      p.star(x, y - 33, 6, '#ffdb75')
+      p.star(x, y - 33, 3, '#ffffff')
+    }
+  } else if ((r.kind === 'portal' || r.kind === 'boss') && r.cleared) portal(p, 240, 133, a.time)
   drawVenue(p, r, a.time, reveal)
   if (a.shrineGold) {
     p.oval(322, 136, 31, 9, '#532f22')

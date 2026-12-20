@@ -27,6 +27,7 @@ test('建设公会、永久强化、附魔和出战', async ({ page }) => {
       'guild:' +
         ({ bar: 'bar:beer', lab: 'lab:mana_potion', den: 'den:fox' } as Record<string, string>)[site],
     )
+    if (site === 'den') await click('guild:adopt:fox')
     await click('guild:')
   }
   await page.screenshot({ path: 'artifacts/catalogue.png' })

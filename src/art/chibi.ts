@@ -1,3 +1,4 @@
+import { decode } from './progress'
 import { Ink, dye, steel, gold, skin, black } from './ink'
 import { layer } from './pixel'
 import type { Stance } from '../systems/performance'
@@ -10,10 +11,10 @@ const cels: Uint32Array[] = []
 export async function loadChibi() {
   const img = new Image()
   img.src = import.meta.env.BASE_URL + 'assets/chibi.png'
-  await img.decode()
+  await decode(img)
   const other = new Image()
   other.src = import.meta.env.BASE_URL + 'assets/finery13.png'
-  await other.decode()
+  await decode(other)
   const extra = layer(288, 288)
   extra.drawImage(other, 0, 0)
   for (let i = 0; i < 33; i++)

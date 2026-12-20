@@ -35,18 +35,17 @@ export class Run extends Arena {
       v && 'item' in v && v.item.startsWith('plan_') ? [v.item.slice(5)] : [],
     )
   }
-  finishLoot() {
-    if (!this.finalLoot) return
-    this.finalLoot = false
-    if (this.fastExit) this.hiddenOffer = true
-    else this.victory = true
+  get exitGate() {
+    if (!this.finalLoot || this.locked || this.room.kind !== 'boss' || !this.p.hp) return ''
+    if (dist(this.p, { x: 159, y: 135 }) < 28) return 'retire'
+    if (this.fastExit && this.floor === 3 && dist(this.p, { x: 321, y: 135 }) < 28) return 'ascend'
+    return ''
   }
   trials = 0
-  hiddenOffer = false
   bossStarted = 0
   resolveHidden(accept: boolean) {
-    if (!this.hiddenOffer || this.floor !== 3 || !this.p.hp) return false
-    this.hiddenOffer = false
+    if (this.exitGate !== (accept ? 'ascend' : 'retire')) return false
+    this.finalLoot = this.fastExit = false
     if (!accept) {
       this.victory = true
       return true
@@ -309,11 +308,6 @@ export class Run extends Arena {
       ) {
         this.room.ground.push({ item: 'plan_' + plan, count: 1 })
         this.message = '房间中央掉落蓝图 · 靠近按 E 拾取'
-        if (this.floor >= 3) {
-          this.fastExit = this.floor === 3 && this.time - this.bossStarted <= this.limit + 1e-6
-          this.finalLoot = true
-          return
-        }
       }
     }
     if (boss && this.trial) {
@@ -326,13 +320,12 @@ export class Run extends Arena {
       parent.ground.push(...parent.prize.map(instance))
       this.message = '试炼胜利　·　两件奖励已落在房心'
     } else if (boss && this.floor >= 3) {
-      if (this.p.hp && this.floor === 3 && this.time - this.bossStarted <= this.limit + 1e-6)
-        this.hiddenOffer = true
-      else this.victory = true
+      this.fastExit = this.floor === 3 && this.time - this.bossStarted <= this.limit + 1e-6
+      this.finalLoot = !!this.p.hp
     }
   }
   step(c: Controls, dt: number) {
-    if (this.victory || this.hiddenOffer) {
+    if (this.victory) {
       this.tickFallen(dt)
       return
     }
@@ -347,15 +340,7 @@ export class Run extends Arena {
     super.step(c, dt)
     for (const v of this.freshDrops) if (dist(this.p, this.spot(v)) >= 14) this.freshDrops.delete(v)
     const d = destination(this.p, this.room)
-    if (
-      !this.finalLoot &&
-      this.p.hp &&
-      !this.hiddenOffer &&
-      !this.victory &&
-      d >= 0 &&
-      !this.locked &&
-      this.gate <= 0
-    )
+    if (!this.finalLoot && this.p.hp && !this.victory && d >= 0 && !this.locked && this.gate <= 0)
       this.enter(this.room.edges[d], opposite(d))
   }
 
@@ -393,7 +378,6 @@ export class Run extends Arena {
   get facility() {
     const r = this.room
     return (
-      this.finalLoot ||
       r.kind === 'portal' ||
       (r.kind === 'boss' && this.floor < 3) ||
       (r.kind === 'event' && !r.opened) ||
@@ -487,15 +471,7 @@ export class Run extends Arena {
   }
   refreshShop() {
     const r = this.room
-    if (
-      !this.near ||
-      this.choice ||
-      this.victory ||
-      this.hiddenOffer ||
-      !this.p.hp ||
-      r.kind !== 'shop' ||
-      this.gold < 1
-    )
+    if (!this.near || this.choice || this.victory || !this.p.hp || r.kind !== 'shop' || this.gold < 1)
       return false
     const rng = new Random(r.seed).fork('market:' + r.refreshes)
     let next = marketPool(rng, Math.min(this.floor, 3), this.researched)

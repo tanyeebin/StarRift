@@ -263,9 +263,22 @@ export class Dungeon extends PixelScene {
     }
   }
   interact(a: Run) {
-    if (a.finalLoot && a.near) {
-      close()
-      a.finishLoot()
+    if (a.exitGate) {
+      this.stop()
+      const hidden = a.exitGate === 'ascend'
+      const missing = a.room.ground.some((v) => 'item' in v && v.item.startsWith('plan_'))
+      modal(
+        hidden ? '第四层裂隙' : '归航之门',
+        '<p>' +
+          (missing
+            ? '仍有蓝图未拾取，离开后将失去它。'
+            : hidden
+              ? '跨越裂隙，挑战第四层？'
+              : '结束本次旅程并返回星港？') +
+          '</p>' +
+          button(a.exitGate, hidden ? '进入第四层' : '胜利结算', true) +
+          button('close', '继续整理'),
+      )
       return
     }
     if (a.atGreed) {
@@ -347,7 +360,7 @@ export class Dungeon extends PixelScene {
   key(k: string) {
     const a = this.a,
       r = this.run
-    if (this.reveal > 0 || this.done || !a.p.hp || r?.choice || r?.hiddenOffer || r?.victory) return
+    if (this.reveal > 0 || this.done || !a.p.hp || r?.choice || r?.victory) return
     if (k === 'Escape') {
       if (overlay.childElementCount) close()
       else this.pause()
@@ -398,7 +411,7 @@ export class Dungeon extends PixelScene {
           '地面物品',
           '<div class="row">' +
             r.room.ground.map((v, i) => (r.nearby(v) ? button('ground:' + i, itemName(v)) : '')).join('') +
-            (r.atSite || (r.near && r.facility) ? button('object', '操作房间设施') : '') +
+            (r.exitGate || r.atSite || (r.near && r.facility) ? button('object', '操作房间设施') : '') +
             button('close', '返回') +
             '</div>',
         )
@@ -438,19 +451,8 @@ export class Dungeon extends PixelScene {
         toast(a.message)
         a.message = ''
       }
-      if (r?.hiddenOffer && !r.fallen.some((e) => e.boss)) {
-        this.stop()
-        modal(
-          '第四层裂隙',
-          '<p>' +
-            r.limit +
-            ' 秒内击败首领，隐藏通道已开启。</p><div class="row">' +
-            button('ascend', '进入第四层', true) +
-            button('retire', '胜利结算') +
-            '</div>',
-        )
-      } else if (r && (a.death >= 0.33 || (r.victory && !a.fallen.some((e) => e.boss)))) this.finish()
-      else if (r && !r.victory && !r.hiddenOffer && a.p.hp && !r.locked) {
+      if (r && (a.death >= 0.33 || (r.victory && !a.fallen.some((e) => e.boss)))) this.finish()
+      else if (r && !r.victory && a.p.hp && !r.locked) {
         const v = r.pairs()[0]
         if (v && this.prompted !== v.id) {
           this.prompted = v.id
@@ -492,6 +494,7 @@ export class Dungeon extends PixelScene {
         if (id < 0) return
         const kind = r.rooms[id].kind,
           danger = ['elite', 'boss'].includes(kind)
+        if (r.finalLoot) return
         door(this.pen, i, r.locked, danger)
         if (!r.locked && dist(r.p, exits[i]) < 39)
           extra =
@@ -504,7 +507,13 @@ export class Dungeon extends PixelScene {
       if (!extra && !r.locked) {
         const help =
           r.finalLoot && !r.localLoot
-            ? '房心 · 结算前拾取蓝图 / 离开'
+            ? r.exitGate === 'ascend'
+              ? '第四层裂隙'
+              : r.exitGate
+                ? '归航之门'
+                : r.fastExit
+                  ? '左 · 归航　　右 · 第四层'
+                  : '左 · 归航'
             : r.atGreed
               ? '贪婪之神'
               : r.localLoot
@@ -529,7 +538,13 @@ export class Dungeon extends PixelScene {
         if (help)
           extra =
             '<div class="hint">' +
-            (r.localLoot || r.atGreed || r.atSite || (r.near && room.kind !== 'start') ? 'E　' : '') +
+            (r.localLoot ||
+            r.exitGate ||
+            r.atGreed ||
+            r.atSite ||
+            (!r.finalLoot && r.near && room.kind !== 'start')
+              ? 'E　'
+              : '') +
             help +
             '</div>'
       }
