@@ -13,3 +13,21 @@ export async function finishRebirth(page: Page) {
     )
   })
 }
+
+export async function leavePlans(page: Page) {
+  await page.waitForFunction(() => {
+    const a = (window as any).riftLab
+    return a && !a.locked
+  })
+  const blue = await page.evaluate(() => {
+    const a = (window as any).riftLab
+    if (!a.finalLoot && !a.room.ground.some((v: any) => v.item?.startsWith('plan_'))) return false
+    Object.assign(a.p, { x: 240, y: 151 })
+    return true
+  })
+  if (blue) {
+    await page.keyboard.press('e')
+    await page.getByRole('button', { name: '操作房间设施' }).click({ timeout: 3000 })
+    expect(await page.evaluate(() => (window as any).riftLab.carried)).toEqual([])
+  }
+}

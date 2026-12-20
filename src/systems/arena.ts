@@ -1,3 +1,4 @@
+import { travel } from './companions'
 import { secondLife, combat, defeatDuration } from '../data/balance'
 import { type Point, type Box, dir, dist, move, round, clamp, center } from '../core/math'
 import { CombatLog } from './statistics'
@@ -105,6 +106,17 @@ export type Fx = Point & {
   text: string
 }
 export class Arena extends Inventory {
+  feats = {
+    bows: 0,
+    forest: 0,
+    fusions: 0,
+    dodged: 0,
+    fast: 0,
+    clean: 0,
+    basic: 0,
+    bosses: [] as string[],
+    items: 0,
+  }
   stats = new CombatLog()
   death = 0
   get walls() {
@@ -167,6 +179,7 @@ export class Arena extends Inventory {
   }
   override fuse(i: number, j: number, id: string) {
     if (this.locked || !super.fuse(i, j, id)) return false
+    this.feats.fusions++
     if (id === 'dragon_slayer') {
       this.scales = 3
       this.scaleTimer = 15
@@ -189,6 +202,13 @@ export class Arena extends Inventory {
   }
 
   forge: Record<string, import('./guild').Mod> = {}
+  drink = ''
+  friend = { x: 0, y: 0 }
+  coins: Point[] = []
+  copyShot = 0
+  petReady = 0
+  phoenixFloor = -1
+  mark?: Enemy
   companion = ''
   oath = false
   rng: Random
@@ -232,6 +252,25 @@ export class Arena extends Inventory {
   aim = { x: 340, y: 136 }
   time = 0
   gold = 0
+  spent = 0
+  thrift = 0
+  goldBand = 0
+  changeBand() {
+    const n = this.talents.has('goldbody') ? Math.min(4, Math.floor(this.gold / 5)) : 0
+    if (n !== this.goldBand) {
+      this.shield(n - this.goldBand)
+      this.goldBand = n
+    }
+  }
+  pay(n: number) {
+    if (!Number.isInteger(n) || n <= 0 || this.gold < n) return false
+    this.gold -= n
+    this.spent += n
+    this.thrift = 0
+    if (this.talents.has('luxury')) this.buffs.luxury = 8
+    this.changeBand()
+    return true
+  }
   kills = 0
   locked = false
   message = ''
@@ -289,7 +328,11 @@ export class Arena extends Inventory {
     damagePlayer(this, damage, source, terrain)
   }
   hit(e: Enemy, d: number, w?: Gear, primary = true, proc = { heal: 0 }) {
-    if (e.hp <= 0 || e.rebirth > 0) return
+    if (e.hp <= 0 || e.rebirth > 0 || (e.boss && e.appear > 0)) return
+    if (this.talents.has('poor') && !this.gold) d *= 1.25
+    if (this.talents.has('wealth')) d *= 1 + Math.min(this.gold, 20) / 100
+    if (this.drink === 'blood') d *= 1.2
+    if (this.mark === e) d *= 1.25
     if (w) {
       const m = this.forge[w.id]
       if (m) {
@@ -336,6 +379,22 @@ export class Arena extends Inventory {
       }
       this.fallen.push(e)
       this.kills++
+      if (e.elite && this.talents.has('huntergold')) this.gold += 3
+      if (w && arms[w.id].kind === 'bow') this.feats.bows++
+      if (
+        e.boss &&
+        'room' in this &&
+        (this.room as { kind: string }).kind === 'boss' &&
+        !('trial' in this && this.trial)
+      ) {
+        const f = this.feats
+        f.bosses.push(e.name)
+        if (!this.theme) f.forest++
+        if ('bossStarted' in this && this.time - Number(this.bossStarted) <= 30) f.fast++
+        if (!f.items) f.clean++
+        if ('floor' in this && this.floor === 3 && w && arms[w.id].price === 1) f.basic++
+      }
+      if (this.companion === 'ginger' && this.kills % 4 === 0) this.coins.push({ x: e.x, y: e.y })
       if (w && this.forge[w.id]?.stones.includes('soul')) this.heal(0, 0.1)
       if (this.companion === 'fox' && this.kills % 12 === 0) this.heal(1)
       if (this.companion === 'owl' && this.kills % 8 === 0) this.heal(0, 1)
@@ -369,12 +428,14 @@ export class Arena extends Inventory {
   step(c: Controls, dt: number) {
     const p = this.p
     if (!p.hp) return
+    this.changeBand()
     this.tickFallen(dt)
     this.time += dt
     tickItems(this, dt)
     tickHazards(this, dt)
     if (!p.hp) return
     for (const k of Object.keys(this.buffs)) if ((this.buffs[k] -= dt) <= 1e-7) delete this.buffs[k]
+    travel(this, dt)
     tickPassives(this, dt)
     events(this, dt)
     for (const f of this.effects) f.t -= dt
@@ -391,6 +452,7 @@ export class Arena extends Inventory {
       angle = moving ? Math.atan2(c.y, c.x) : p.angle
     if (!this.root && !this.freeze && c.dash && p.dodge <= 1e-7) {
       this.cues.add('dash')
+      if (this.companion === 'rabbit') this.buffs.petSpeed = 1.2
       p.dash = 0.15
       p.dodge = p.hero === 'hunter' ? 1.1 : 2.2
       p.iframe = Math.max(p.iframe, 0.12)

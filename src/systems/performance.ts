@@ -1,3 +1,4 @@
+import { newDesigns } from '../data/heirlooms'
 import { arms, charge, type Gear } from '../data/weapons'
 import type { Arena } from './arena'
 
@@ -101,15 +102,34 @@ const beats: Record<string, number[]> = {
   dragon_slayer: [0.26, 12, -3, 0.71],
   white_gauntlet: [0.54, -5, 2, -0.73],
 }
+score('sunforge comet typhoon crown', [1.5, -1.2, 1.35, -1.25], [0.9, -0.71, 0.5, -0.55])
+Object.assign(beats, {
+  sunforge: [0.33, 10, 5, 1],
+  comet: [0.24, -10, 4, -1],
+  typhoon: [0.43, 5, 7, 1],
+  crown: [0.38, 6, 5, 1.1],
+})
 const skills: Record<string, string> = {}
 for (const [action, list] of Object.entries({
-  vault: 'katana throw_hammer dragon_blade divine_blade steel_claw',
+  vault: 'sunforge katana throw_hammer dragon_blade divine_blade steel_claw',
   slam: 'burst_hammer earth_hammer bone_god_hammer thunder_hammer mighty_gauntlet',
-  eclipse: 'syzygy nova_rifle eclipse_rod stellar_cannon planet_gun',
+  eclipse: 'typhoon comet crown syzygy nova_rifle eclipse_rod stellar_cannon planet_gun',
   invoke: 'authority_staff reaper_staff life_staff dragon_staff grand_sage_staff law_bow',
   guard: 'meteor_gun laser_gun bone_blade bone_gun dragon_slayer white_gauntlet',
 }))
   for (const id of list.split(' ')) skills[id] = action
+for (const { id, index, kind } of newDesigns) {
+  scores[id] = [0.85 + (index % 8) * 0.09, ((index % 7) - 3) * 0.26]
+  skills[id] =
+    kind === 'hammer'
+      ? 'slam'
+      : kind === 'sword' || kind === 'fist'
+        ? 'vault'
+        : kind === 'staff'
+          ? 'invoke'
+          : 'eclipse'
+  beats[id] = [0.28 + (index % 6) * 0.03, kind === 'gun' ? -9 : 8, 4 + (index % 6), index % 2 ? 1 : -1]
+}
 export function startStroke(w: Gear, skill = false) {
   const d = arms[w.id]
   w.stroke = skill ? 0.5 : Math.min(0.39, Math.max(0.1, w.cd || d.cd) * 0.93)

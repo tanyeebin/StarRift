@@ -25,7 +25,7 @@ function room(id: string, hero = 'knight') {
   return { a, e, c, tick }
 }
 it('数量与定义、所有职业初始装备，重复解锁', () => {
-  expect(Object.keys(arms)).toHaveLength(75)
+  expect(Object.keys(arms)).toHaveLength(109)
   expect(Object.values(arms).filter((w) => w.price > 0)).toHaveLength(68)
   expect(starters).toHaveLength(10)
   expect(Object.keys(heroes)).toHaveLength(11)

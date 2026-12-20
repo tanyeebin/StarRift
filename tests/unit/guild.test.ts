@@ -115,7 +115,7 @@ it('完整武器目录逐把强化、附魔和换装不会互相覆盖', () => {
     expect(transact(s, 'look', id)).toBe(true)
     expect(transact(s, 'look', id)).toBe(true)
   }
-  expect(Object.keys(s.guild.forge)).toHaveLength(75)
+  expect(Object.keys(s.guild.forge)).toHaveLength(109)
   expect(valid(JSON.parse(JSON.stringify(s)))).toBe(true)
 })
 it('旧存档补齐公会数据并保留余款，备品不重复购买', () => {
@@ -146,7 +146,7 @@ it('旧存档补齐公会数据并保留余款，备品不重复购买', () => {
     const a = new Run(1, 'id', reload.data)
     expect(a.p.speed).toBeCloseTo(112)
     expect(a.bag[0]).toEqual({ item: 'health_potion', count: 1 })
-    expect(reload.data.metaGold).toBe(73)
+    expect(reload.data.metaGold).toBe(56)
     Object.assign(reload.data, visit())
     expect(reload.data.guild.pet).toBe('owl')
     expect(reload.data.drink).toBe('')

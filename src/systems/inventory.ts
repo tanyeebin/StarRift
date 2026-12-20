@@ -31,6 +31,7 @@ export class Inventory {
     return true
   }
   space(e: NonNullable<Entry>) {
+    if ('item' in e && e.item.startsWith('plan_')) return this.all.indexOf(null, 2)
     if ('id' in e) return this.all.indexOf(null)
     const i = this.all.findIndex((x) => x && 'item' in x && x.item === e.item && x.count + e.count <= 6)
     return i < 0 ? this.all.indexOf(null, 2) : i

@@ -114,5 +114,5 @@ test('逐招像素序列与武器动作独立', async ({ page }) => {
   writeFileSync('artifacts/sequence11.png', Buffer.from(result.img.split(',')[1], 'base64'))
   console.log(result.count)
   expect(result.errors).toEqual([])
-  expect(result.count).toBe(1328)
+  expect(result.count).toBe(1328 + 34 * 2 * 11)
 })

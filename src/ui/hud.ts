@@ -20,9 +20,15 @@ export function hud(a: Arena, room = import.meta.env.DEV ? '森林 · 演练' : 
        icon(id, 1.8) +
        (arms[id]?.name ||
          items[id]?.name ||
-         ({ petSpeed: '小鸡加速', petPower: '小鸡增伤', petGuard: '小鸡减伤' } as Record<string, string>)[
-           id
-         ] ||
+         (
+           {
+             luxury: '奢侈主义',
+             double: '灵狐分身',
+             petSpeed: a.companion === 'rabbit' ? '月兔加速' : '小鸡加速',
+             petPower: '小鸡增伤',
+             petGuard: '小鸡减伤',
+           } as Record<string, string>
+         )[id] ||
          '状态') +
        ' ' +
        Math.ceil(v),

@@ -97,7 +97,11 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
   const damage = a.power(base),
     proc = { heal: 0 }
   w.held = 0
-  w.cd = (id === 'mighty_gauntlet' && a.buffs[id] ? 0.6 : d.cd) * p.rate * (a.buffs.dragon_slayer ? 0.5 : 1)
+  w.cd =
+    (id === 'mighty_gauntlet' && a.buffs[id] ? 0.6 : d.cd) *
+    p.rate *
+    (a.buffs.luxury ? 0.8 : 1) *
+    (a.buffs.dragon_slayer ? 0.5 : 1)
   a.cues.add(
     (['gun', 'sword', 'hammer', 'bow'].includes(d.kind) ? d.kind : d.kind === 'fist' ? 'hit' : 'magic') +
       ':' +
@@ -133,11 +137,9 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
       })
       return
     case 'hammer': {
-      const radius = ['earth_hammer', 'thunder_hammer'].includes(id)
-        ? 59
-        : id === 'bone_god_hammer'
-          ? 43
-          : 29
+      const radius =
+        (a.drink === 'giant' ? 1.25 : 1) *
+        (['earth_hammer', 'thunder_hammer'].includes(id) ? 59 : id === 'bone_god_hammer' ? 43 : 29)
       const pt = at(p, angle, 14)
       if (id === 'throw_hammer') {
         a.effect(p, 'arc', '#e5c190', 32, 0.16, angle, '', id)
@@ -154,7 +156,9 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
     case 'wave': {
       const wave = id === 'radio',
         moon = id === 'moon_sword'
-      const radius = wave ? 70 : id === 'steel_claw' ? 59 : d.kind === 'fist' ? 23 : 32
+      const radius = wave
+        ? 70
+        : (a.drink === 'giant' ? 1.25 : 1) * (id === 'steel_claw' ? 59 : d.kind === 'fist' ? 23 : 32)
       const half = moon ? Math.PI : ((id === 'katana' ? 75 : d.kind === 'fist' ? 45 : 55) * Math.PI) / 180
       a.effect(
         p,
@@ -183,15 +187,19 @@ function primary(a: Arena, w: Gear, c: Controls, dt: number) {
         angle += ((a.rng.int(2) ? 1 : -1) * (8 + a.rng.next() * 10) * Math.PI) / 180
       a.effect(pose.muzzle, 'muzzle', '#fff3ce', 9, 0.13, angle, '', id)
       const offsets =
-        omens[id]?.effect === 'pair'
-          ? [-4, 4]
-          : omens[id]?.effect === 'fan'
-            ? [-10, 0, 10]
-            : id === 'fire_staff'
-              ? [-12, 0, 12]
-              : id === 'law_bow'
-                ? [0, 0]
-                : [0]
+        id === 'comet'
+          ? [-2, 2]
+          : id === 'typhoon'
+            ? [-11, 0, 11]
+            : omens[id]?.effect === 'pair'
+              ? [-4, 4]
+              : omens[id]?.effect === 'fan'
+                ? [-10, 0, 10]
+                : id === 'fire_staff'
+                  ? [-12, 0, 12]
+                  : id === 'law_bow'
+                    ? [0, 0]
+                    : [0]
       offsets.forEach((v, i) => {
         const start = id === 'law_bow' ? at(pose.muzzle, angle + Math.PI / 2, i ? 2 : -2) : pose.muzzle
         shoot(a, start, angle + (v * Math.PI) / 180, d.speed, damage, w, undefined, false, proc, origin)
@@ -255,8 +263,12 @@ export function tickBullets(a: Arena, dt: number) {
           return false
         }
         if (dist(a.p, b) <= 8) {
+          if (a.p.dash > 0) a.feats.dodged++
           if (b.source.mode === 'arrows' && !a.p.iframe && !a.buffs.rainbow_star) a.chill = 2
-          a.hurt(b.damage, b.source)
+          if (a.companion === 'rock' && a.time >= a.petReady) {
+            a.petReady = a.time + 7
+            a.effect(a.p, 'burst', '#b7ac99', 14, 0.25)
+          } else a.hurt(b.damage, b.source)
           return false
         }
       } else

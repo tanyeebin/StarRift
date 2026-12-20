@@ -1,3 +1,5 @@
+import { offer, ruler } from '../systems/greed'
+import { record } from '../systems/quests'
 import { wayside } from '../art/guild'
 import { medallion } from '../art/court'
 import { secondLife, combat } from '../data/balance'
@@ -106,7 +108,14 @@ export class Dungeon extends PixelScene {
     const a = this.run!
     this.stop()
     if (this.done) return
-    if (!store.change((s) => settle(s, a.score(), a.gold, a.victory, !training && !a.contract, a.floor))) {
+    if (
+      !store.change((s) => {
+        if (!settle(s, a.score(), a.gold, a.victory, !training && !a.contract, a.floor)) return false
+        record(s, a)
+        s.guild.plans = [...new Set([...s.guild.plans, ...a.carried])]
+        return true
+      })
+    ) {
       modal('结算未写入', (store.error || '记录不一致') + button('retry', '重试'))
       return
     }
@@ -192,6 +201,13 @@ export class Dungeon extends PixelScene {
       if (a.choose(k)) close()
       else toast('背包已满，请选择其他星火')
     }
+    if (cmd === 'tribute') {
+      if (offer(a, k)) {
+        close()
+        toast(a.message)
+      } else toast('献祭失败')
+      return
+    }
     if (cmd === 'pray') {
       const goddess = a.room.statue === 0
       if (a.pray()) {
@@ -247,6 +263,32 @@ export class Dungeon extends PixelScene {
     }
   }
   interact(a: Run) {
+    if (a.finalLoot && a.near) {
+      close()
+      a.finishLoot()
+      return
+    }
+    if (a.atGreed) {
+      this.stop()
+      modal(
+        '贪婪之神 · ' + a.gold + ' 金',
+        '<div class="idol"></div><p>献尽所有 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点</p><div class="row">' +
+          ['道具 · 3 金', '增益 · 6 金', '珍贵或传说武器 · 10 金', '全部献上', '偷取 8 金 · 挑战米达斯']
+            .map((v, i) =>
+              button(
+                'tribute:' + ['3', '6', '10', 'all', 'steal'][i],
+                v,
+                i === 4,
+                a.gold < [3, 6, 10, 1, 0][i],
+              ),
+            )
+            .join('') +
+          '</div>' +
+          button('close', '离开'),
+        76,
+      )
+      return
+    }
     if (a.atSite) {
       this.stop()
       const night = a.sideSite === 'night'
@@ -432,7 +474,10 @@ export class Dungeon extends PixelScene {
       this.version = r.version
       void play('door')
       if (!r.trials) toast('')
-      this.bg = venue(r.room) >= 0 ? venueMap(r) : woodland(r.boxes, r.room.seed, r.theme)
+      this.bg =
+        venue(r.room) >= 0
+          ? venueMap(r)
+          : woodland(r.sideSite ? r.boxes.slice(0, -1) : r.boxes, r.room.seed, r.theme)
     }
     g.save()
     if (!store.data.settings.reduce && a.p.iframe > 0.34 && a.p.iframe <= 0.45)
@@ -457,40 +502,45 @@ export class Dungeon extends PixelScene {
       prop(this.pen, r, this.reveal)
       const room = r.room
       if (!extra && !r.locked) {
-        const help = r.localLoot
-          ? '地面物品'
-          : r.atSite
-            ? r.sideSite === 'night'
-              ? '神秘黑市'
-              : '复活祭坛'
-            : room.kind === 'start'
-              ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
-              : room.kind === 'portal'
-                ? '传送 ' + r.floor + '-' + (r.stage + 1)
-                : room.kind === 'boss'
-                  ? '层间裂隙'
-                  : room.kind === 'shop'
-                    ? '地下商店'
-                    : room.kind === 'event' && !room.opened
-                      ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
-                      : room.kind === 'chest' && room.loot.length
-                        ? '宝箱'
-                        : ''
+        const help =
+          r.finalLoot && !r.localLoot
+            ? '房心 · 结算前拾取蓝图 / 离开'
+            : r.atGreed
+              ? '贪婪之神'
+              : r.localLoot
+                ? '地面物品'
+                : r.atSite
+                  ? r.sideSite === 'night'
+                    ? '神秘黑市'
+                    : '复活祭坛'
+                  : room.kind === 'start'
+                    ? 'WASD 走向发光的门　·　B 背包　·　M 地图　·　Esc 暂停'
+                    : room.kind === 'portal'
+                      ? '传送 ' + r.floor + '-' + (r.stage + 1)
+                      : room.kind === 'boss'
+                        ? '层间裂隙'
+                        : room.kind === 'shop'
+                          ? '地下商店'
+                          : room.kind === 'event' && !room.opened
+                            ? ['女神雕像', '邪神雕像', '英雄雕像'][room.statue]
+                            : room.kind === 'chest' && room.loot.length
+                              ? '宝箱'
+                              : ''
         if (help)
           extra =
             '<div class="hint">' +
-            (r.localLoot || r.atSite || (r.near && room.kind !== 'start') ? 'E　' : '') +
+            (r.localLoot || r.atGreed || r.atSite || (r.near && room.kind !== 'start') ? 'E　' : '') +
             help +
             '</div>'
       }
       extra += mapView(r, true)
       if (r.locked && r.pairs().length) extra += '<div class="hint">可融合 · 清场后确认</div>'
       const boss = r.enemies.find((e) => e.boss)
-      if (boss && r.floor === 3 && !r.trial && r.time - r.bossStarted < r.limit)
+      if (boss && !r.usurper && r.floor === 3 && !r.trial && r.time - r.bossStarted < r.limit)
         extra += '<div class="timerift">✦ 4　' + Math.ceil(r.limit - r.time + r.bossStarted) + ' s</div>'
       if (boss)
         extra +=
-          medallion(r.theme, boss.variant, boss.phase) +
+          (boss.name === ruler ? '' : medallion(r.theme, boss.variant, boss.phase)) +
           '<div class="boss">' +
           boss.name +
           (secondLife(r.theme, boss.variant, r.difficulty)

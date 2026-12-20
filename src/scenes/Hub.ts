@@ -1,18 +1,19 @@
+import { task } from '../systems/quests'
 import { hall } from '../ui/guild'
-import { prepare, counters } from '../systems/guild'
-import { workshops } from '../art/guild'
+import { prepare, counters, transact } from '../systems/guild'
+import { inn, workshops } from '../art/guild'
 import { music, play } from '../systems/audio'
 import { PixelScene } from './PixelScene'
-import { harbor, portal, core, capsule } from '../art/port'
+
 import { drawArena } from '../art/room'
 import { Arena } from '../systems/arena'
 import { initialize } from '../systems/passives'
 import { buffs } from '../data/rewards'
 import { arms } from '../data/weapons'
 import { ui, button, modal, close, toast, overlay, localize } from '../ui/menu'
-import { board, market, home, backup } from '../ui/hub'
+import { jobs, board, market, home, backup } from '../ui/hub'
 import { journal } from '../ui/journal'
-import { roster } from '../ui/inventory'
+import { dress, roster } from '../ui/inventory'
 import { store, buy, reroll, randomSeed, training, fresh, recruit } from '../systems/save'
 import { input } from '../systems/input'
 import { dist } from '../core/math'
@@ -20,7 +21,7 @@ export class Hub extends PixelScene {
   constructor() {
     super('Hub')
   }
-  bg!: HTMLCanvasElement
+  bg!: HTMLImageElement
   io!: ReturnType<typeof input>
   pos = { x: 240, y: 202 }
   practice!: Arena
@@ -32,7 +33,7 @@ export class Hub extends PixelScene {
     void music('harbor')
     this.practiceSeed = randomSeed()
     this.loadout = ''
-    this.bg = harbor()
+    this.bg = inn
     this.seated = false
     this.busy = false
     this.pos = { x: 240, y: 202 }
@@ -47,12 +48,12 @@ export class Hub extends PixelScene {
         if (k === 'KeyE' && !overlay.childElementCount) {
           const target = [
             { x: 240, y: 126, id: 'guild' },
-            ...counters.map((v) => ({ x: v.x, y: 65, id: 'guild:site:' + v.key })),
-            { x: 125, y: 196, id: 'seat' },
-            { x: 240, y: 65, id: 'go' },
-            { x: 125, y: 126, id: 'weapon' },
-            { x: 348, y: 121, id: 'roster' },
-            { x: 348, y: 182, id: 'board' },
+            ...counters.map((v) => ({ x: v.x, y: 84, id: 'guild:site:' + v.key })),
+            { x: 89, y: 201, id: 'seat' },
+            { x: 240, y: 84, id: 'go' },
+            { x: 92, y: 136, id: 'weapon' },
+            { x: 387, y: 135, id: 'roster' },
+            { x: 388, y: 196, id: 'board' },
           ]
             .sort((a, b) => dist(this.pos, a) - dist(this.pos, b))
             .find((v) => dist(this.pos, v) < 43)
@@ -80,7 +81,7 @@ export class Hub extends PixelScene {
     this.io.clear()
     if (id === 'seat') {
       this.seated = !this.seated
-      this.pos = this.seated ? { x: 125, y: 199 } : { x: 162, y: 203 }
+      this.pos = this.seated ? { x: 63, y: 213 } : { x: 110, y: 204 }
       document.querySelector('[data-action="seat"]')!.textContent = localize(this.seated ? '起身' : '入座')
     }
     if (id === 'backup') backup()
@@ -108,6 +109,17 @@ export class Hub extends PixelScene {
     if (id === 'close') {
       close()
       home(this.seated)
+    }
+    if (id.startsWith('dress:')) return dress(id.split(':')[1])
+    if (id.startsWith('wear:')) {
+      const [, hero, key] = id.split(':')
+      if (store.change((s) => transact(s, 'skin', key))) home(this.seated)
+      return dress(hero)
+    }
+    if (id === 'jobs' || id === 'active') return jobs(id === 'active')
+    if (id.startsWith('task:')) {
+      if (store.change((s) => task(s, +id.split(':')[1]))) home(this.seated)
+      return jobs(true)
     }
     if (id === 'board') board()
     if (id.startsWith('book:')) {
@@ -177,6 +189,7 @@ export class Hub extends PixelScene {
     if (this.seated && !overlay.childElementCount && (c.x || c.y)) this.click('seat')
     const s = store.data,
       signature = [
+        s.order,
         s.selectedCharacterId,
         s.prepWeaponId,
         s.prepBuffId,
@@ -191,13 +204,12 @@ export class Hub extends PixelScene {
       if (s.prepBuffId) buffs[s.prepBuffId].apply(a)
       prepare(a, s)
       a.boxes = [
-        { x: 82, y: 38, w: 113, h: 29 },
-        { x: 281, y: 38, w: 108, h: 29 },
-        { x: 220, y: 113, w: 40, h: 21 },
-        { x: 85, y: 97, w: 78, h: 42 },
-        { x: 89, y: 168, w: 72, h: 22 },
-        { x: 321, y: 83, w: 58, h: 53 },
-        { x: 318, y: 163, w: 65, h: 34 },
+        { x: 0, y: 0, w: 480, h: 79 },
+        { x: 0, y: 94, w: 98, h: 62 },
+        { x: 0, y: 178, w: 90, h: 40 },
+        { x: 382, y: 95, w: 98, h: 61 },
+        { x: 382, y: 171, w: 98, h: 55 },
+        { x: 0, y: 235, w: 480, h: 35 },
       ]
       if (s.prepWeaponId && a.p.hero !== 'weapon_master') a.select(1)
     }
@@ -224,19 +236,15 @@ export class Hub extends PixelScene {
       )
       if (label.textContent !== text) label.textContent = text
     }
-    this.pen.g.drawImage(this.bg, 0, 0)
-    portal(this.pen, 240, 46, t / 1000)
-    core(this.pen, t / 1000)
-    capsule(this.pen, store.data.selectedCharacterId, t / 1000)
+    const g = this.pen.g
+    g.imageSmoothingEnabled = true
+    g.drawImage(this.bg, 0, 0, 480, 270)
+    g.imageSmoothingEnabled = false
     if (this.seated) {
       a.p.angle = -1.57
       a.p.walk = 0
     }
     workshops(this.pen, t / 1000)
     drawArena(this.pen, a)
-    if (this.seated) {
-      this.pen.r(115, 197, 21, 6, '#5a2c34')
-      this.pen.r(115, 197, 21, 2, '#ebaa5c')
-    }
   }
 }

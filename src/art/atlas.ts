@@ -1,3 +1,6 @@
+import { newDesigns } from '../data/heirlooms'
+import { king } from './guild'
+import { costume, suit } from '../data/finery'
 import { loadGuild } from './guild'
 import type { Gear } from '../data/weapons'
 import { actor, opponent } from './actors'
@@ -18,11 +21,14 @@ const refs = [
   'items/supplies',
   'ui/symbols',
 ]
+const relics = ['sunforge', 'comet', 'typhoon', 'crown', 'plan', ...newDesigns.map((d) => d.id)]
+let tools: HTMLImageElement
+const rowOf = (id: string) => relics.indexOf(id.startsWith('plan_') ? 'plan' : id)
 const keys = [
   Object.keys(heroes),
   [],
   [],
-  Object.keys(arms),
+  Object.keys(arms).filter((id) => !relics.includes(id)),
   Object.keys(items),
   [
     'life',
@@ -47,7 +53,9 @@ const keys = [
 const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i] + '.png?v=0.11.0'
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
-  await Promise.all([loadCourt(), loadGuild()])
+  tools = new Image()
+  tools.src = import.meta.env.BASE_URL + 'assets/heirlooms.png'
+  await Promise.all([tools.decode(), loadCourt(), loadGuild()])
   await Promise.all(
     refs.map(async (_, i) => {
       const img = new Image()
@@ -58,8 +66,19 @@ export async function atlases() {
   )
 }
 export function icon(id: string, size = 3) {
+  if (rowOf(id) >= 0)
+    return `<i class="sprite" style="width:${size}cqw;height:${size}cqw;background:url('${import.meta.env.BASE_URL}assets/heirlooms.png') 0 ${(rowOf(id) * 100) / (relics.length - 1)}% / 100% auto"></i>`
   const i = heroes[id] ? 0 : arms[id] ? 3 : items[id] ? 4 : 5
   const alias: Record<string, string> = {
+    midas: 'coins',
+    goldbody: 'armor',
+    wealth: 'coins',
+    stake: 'attack',
+    poor: 'bleed',
+    miser: 'coins',
+    credit: 'mana',
+    huntergold: 'gift',
+    luxury: 'rapid',
     ember_oath: 'life',
     moon_well: 'mana',
     feather: 'speed',
@@ -78,6 +97,8 @@ export function icon(id: string, size = 3) {
   const base = id.replace(/[0-9]+$/, '')
   if (i === 0) {
     const row = keys[0].indexOf(id)
+    const style = costume(store.data.guild.worn, id)
+    if (style !== undefined) return suit(style, size)
     return `<i aria-hidden="true" class="sprite" style="width:${size}cqw;height:${size}cqw;background-image:url('${import.meta.env.BASE_URL}assets/chibi.png');background-size:${2 * size}cqw auto;background-position:-${store.data.guild.worn.includes(id) ? size : 0}cqw -${row * size}cqw"></i>`
   }
   const n = keys[i].indexOf(i === 5 ? alias[base] || base : id)
@@ -118,6 +139,32 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
   const x = Math.round(e.x),
     y = Math.round(e.y)
   if (e.hp > 0) p.oval(x, y + 5, e.boss ? 20 : 8, e.boss ? 7 : 3, '#09142699')
+  if (e.name === '万金之主 · 米达斯') {
+    const k = e.pattern % 3,
+      f =
+        e.hp <= 0
+          ? 12 + Math.min(3, Math.floor((e.death * 4) / defeatDuration(true)))
+          : e.flash > 0.09
+            ? 12
+            : e.phase === 2 && a.time - e.awakened < 0.6
+              ? 10
+              : e.warn > 0
+                ? k === 0
+                  ? 4 + Math.min(2, Math.floor((0.75 - e.warn) * 4))
+                  : k === 1
+                    ? 8
+                    : 9
+                : e.release > 0
+                  ? [7, 8, 11][k]
+                  : Math.floor(e.walk * 7) % 4
+    p.g.save()
+    p.g.translate(x, y + 12)
+    if (Math.cos(e.angle) < 0) p.g.scale(-1, 1)
+    if (e.appear > 0) p.g.globalAlpha = 1 - e.appear / 1.2
+    p.g.drawImage(king, (f % 4) * 96, Math.floor(f / 4) * 96, 96, 96, -31, -62, 62, 62)
+    p.g.restore()
+    return
+  }
   if (e.boss) bossAura(p, a, e)
   else if (e.hp <= 0) fragments(p, a.theme, e)
   if (e.elite) {
@@ -186,6 +233,10 @@ export function lifeBar(p: Pen, e: Enemy) {
   }
 }
 export function lootSprite(p: Pen, id: string, x: number, y: number) {
+  if (rowOf(id) >= 0) {
+    p.g.drawImage(tools, 0, rowOf(id) * 24, 24, 24, x - 10, y - 10, 20, 20)
+    return
+  }
   const i = arms[id] ? 3 : 4,
     n = keys[i].indexOf(id)
   if (n >= 0) {
@@ -194,5 +245,9 @@ export function lootSprite(p: Pen, id: string, x: number, y: number) {
   }
 }
 export function held(p: Pen, id: string) {
+  if (rowOf(id) >= 0) {
+    p.g.drawImage(tools, 0, rowOf(id) * 24, 24, 24, -10, -10, 20, 20)
+    return
+  }
   p.g.drawImage(sprites[3], 0, keys[3].indexOf(id) * 24, 24, 24, -10, -10, 20, 20)
 }

@@ -6,7 +6,11 @@ import type { Entry } from '../systems/inventory'
 export const catalog = { ...arms, ...items }
 export const instance = (id: string): NonNullable<Entry> => (arms[id] ? gear(id) : { item: id, count: 1 })
 export const itemName = (w: NonNullable<Entry>) =>
-  'id' in w ? arms[w.id].name : items[w.item].name + ' ×' + w.count
+  'id' in w
+    ? arms[w.id].name
+    : w.item.startsWith('plan_')
+      ? '蓝图 · ' + arms[w.item.slice(5)].name
+      : items[w.item].name + ' ×' + w.count
 export const chestNames = ['普通', '银色', '金色', '钻石', '传说']
 export const chestWeights = [
   [50, 0, 0, 50, 0, 0],
@@ -36,19 +40,21 @@ export function draw(r: Random, category: number, except: string[] = []) {
     price = category < 3 ? category + 1 : category - 1
   return r.pick(Object.keys(obj).filter((id) => obj[id].price === price && !except.includes(id)))
 }
-export function marketPool(r: Random, floor = 0) {
+export function marketPool(r: Random, floor = 0, built: string[] = []) {
   const ids: string[] = []
   for (let j = 0; j < 3; j++) ids.push(draw(r, weighted(r, weaponWeights[floor]), ids))
   if (floor) for (let j = 0; j < 3; j++) ids.push(draw(r, 3 + weighted(r, itemWeights[floor - 1]), ids))
+  if (floor && built.length && r.next() < 0.15) ids[r.int(3)] = r.pick(built)
   return ids
 }
 export const shrineOrder = (seed: number, floor: number) =>
   new Random(seed).fork('shrines:' + floor).shuffle([0, 1, 2])
-export function stockRoom(room: Room, floor: number, shrine?: number) {
+export function stockRoom(room: Room, floor: number, shrine?: number, lucky = false, built: string[] = []) {
   const r = new Random(room.seed).fork('loot')
-  if (room.kind === 'shop') room.stock = marketPool(r, floor)
+  if (room.kind === 'shop') room.stock = marketPool(r, floor, built)
   if (room.kind === 'chest') {
     room.tier = floor - 1 + weighted(r, [50, 35, 15])
+    if (lucky && r.next() < 0.4) room.tier = Math.min(4, room.tier + 1)
     room.loot = [draw(r, weighted(r, chestWeights[room.tier]))]
   }
   if (room.kind === 'event') {

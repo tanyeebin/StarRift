@@ -1,4 +1,4 @@
-import { finishRebirth } from './lives'
+import { leavePlans, finishRebirth } from './lives'
 import { test, expect } from '@playwright/test'
 test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)
@@ -16,6 +16,7 @@ test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ pa
     a.enter(a.rooms.find((r: any) => r.kind === 'boss').id, 2)
     a.hit(a.enemies[0], 9999)
   })
+  await leavePlans(page)
   await page.getByText('进入第四层').click()
   await page.getByText('选择 1', { exact: true }).click()
   await expect(page.locator('.region').first()).toContainText('第 4 层')
@@ -48,6 +49,7 @@ test('第三层速杀进入隐藏层，天堂地狱战斗和结算', async ({ pa
     a.hit(a.enemies[0], 99999)
   })
   await finishRebirth(page)
+  await leavePlans(page)
   await expect(page.getByText(/星核复燃/)).toBeVisible()
   await expect(page.getByText(/Lv\.0 → Lv\.2/)).toBeVisible()
   await page.getByText('回到星港').click()

@@ -1,3 +1,4 @@
+import { costume } from '../data/finery'
 import { companion } from './guild'
 import { leading } from '../systems/performance'
 import { weaponPose } from '../systems/pose'
@@ -71,7 +72,19 @@ export function drawArena(p: Pen, a: Arena) {
     held(p, h.gun.id)
     p.g.restore()
   }
-  if (a.companion) companion(p, a.companion, q.x + (q.x > 350 ? -17 : 17), q.y + 5, t)
+  for (const c of a.coins) {
+    p.oval(c.x, c.y, 3, 4, '#ffab12')
+    p.r(c.x - 1, c.y - 2, 1, 4, '#fffad1')
+  }
+  if (a.mark && a.mark.hp > 0) p.oval(a.mark.x, a.mark.y - a.mark.r - 8, 3, 3, '#ff75bc')
+  if (a.companion) companion(p, a.companion, a.friend.x, a.friend.y, t)
+  if (a.buffs.double) {
+    p.g.save()
+    p.g.globalAlpha = 0.5
+    p.g.translate(a.friend.x - q.x, a.friend.y - q.y)
+    drawPlayer(p, a)
+    p.g.restore()
+  }
   if (a.pet) {
     const { x, y } = a.pet
     p.oval(x, y - 3, 5, 5, '#ffcc4d')
@@ -128,6 +141,42 @@ export function drawPlayer(p: Pen, a: Arena) {
   const q = a.p,
     t = a.time
   wards(p, a)
+  const look = costume(store.data.guild.worn, q.hero)
+  if (look !== undefined && !store.data.settings.reduce) {
+    const tint = [
+      '#b187ff',
+      '#ffa44c',
+      '#8cdcff',
+      '#f64474',
+      '#b89aff',
+      '#ff95a9',
+      '#ffbd61',
+      '#ff8d3a',
+      '#80ecff',
+      '#e56aff',
+      '#ffdd68',
+    ][Math.floor(look / 3)]
+    if (q.dash > 0) {
+      p.g.save()
+      p.g.globalAlpha = 0.34
+      party(
+        p,
+        q.hero,
+        q.x - Math.cos(q.heading) * 13,
+        q.y - Math.sin(q.heading) * 13,
+        q.angle,
+        t,
+        q.walk,
+        leading(a),
+      )
+      p.g.restore()
+    }
+    if (q.dash > 0 || (look % 3 === 2 && leading(a)?.stroke))
+      for (let j = 0; j < 5; j++) {
+        const pt = at(q, t * 5 + 1.256 * j, 15)
+        p.star(pt.x, pt.y - 5, 2, tint)
+      }
+  }
   party(
     p,
     q.hero,
@@ -210,7 +259,7 @@ function drawShots(p: Pen, a: Arena) {
       missile(p, b, b.gun.id, a.time)
       continue
     }
-    const color = '#43fffb',
+    const color = a.companion === 'fire' ? '#ff7224' : '#43fffb',
       tail = at(b, b.dir, -6)
     p.line(tail.x, tail.y, b.x, b.y, color + '90', 2)
     p.glow(b.x, b.y, 8, color + '88')
@@ -243,5 +292,14 @@ function drawShots(p: Pen, a: Arena) {
     }
   }
   // Enemy projectiles must remain readable above friendly effects.
-  for (const b of a.bullets) if (b.source) hostileShot(p, b, a.theme, a.time)
+  for (const b of a.bullets)
+    if (b.source) {
+      if (b.source.name === '万金之主 · 米达斯') {
+        const width = 2 + Math.round(Math.abs(Math.sin(a.time * 9 + b.dir)) * 2)
+        p.glow(b.x, b.y, 9, '#ff452766')
+        p.oval(b.x, b.y, width + 1, 5, '#bb1939')
+        p.oval(b.x, b.y, width, 4, '#ffb617')
+        p.r(b.x - 1, b.y - 2, 1, 4, '#fff7bc')
+      } else hostileShot(p, b, a.theme, a.time)
+    }
 }

@@ -1,3 +1,4 @@
+import { costume, suit } from '../data/finery'
 import { layer } from './pixel'
 import { Ink } from './ink'
 import { chibi, loadChibi } from './chibi'
@@ -13,13 +14,13 @@ import { biomes } from '../data/biomes'
 import { release } from './release'
 import { heroes } from '../data/heroes'
 // Compact the 64px combat cel without dropping eye highlights during idle breathing.
-// Remove sixteen rows in the visible 44px body, keeping the eye band intact.
+// Remove thirteen rows in the visible 44px body, keeping the eye band intact.
 const indices = Array.from({ length: 64 }, (_, i) => i)
 const columns = indices.filter(
   (i) => ![2, 5, 8, 11, 14, 17, 19, 22, 25, 28, 31, 33, 44, 46, 48, 50, 53, 56, 59, 62].includes(i),
 )
 const rowsToDraw = indices.filter(
-  (i) => ![3, 7, 11, 13, 15, 17, 19, 26, 28, 30, 32, 35, 38, 41, 44, 47, 49, 52, 57, 61].includes(i),
+  (i) => ![3, 7, 11, 13, 15, 19, 26, 28, 30, 32, 38, 44, 47, 49, 52, 57, 61].includes(i),
 )
 const samples = Uint16Array.from(rowsToDraw.flatMap((y) => columns.map((x) => 64 * y + x)))
 let sheet: CanvasRenderingContext2D | undefined
@@ -70,7 +71,16 @@ export function actor(
   }
   g.translate(0, -16 + dying * 18)
   const ink = new Ink(64)
-  chibi(ink, idx, store.data.guild.worn.includes(id), s, walk, store.data.settings.reduce ? 0 : t, !!stroke)
+  chibi(
+    ink,
+    idx,
+    store.data.guild.worn.includes(id),
+    s,
+    walk,
+    store.data.settings.reduce ? 0 : t,
+    !!stroke,
+    costume(store.data.guild.worn, id),
+  )
   if (!sheet) {
     sheet = layer(columns.length, rowsToDraw.length)
     cel = sheet.createImageData(columns.length, rowsToDraw.length)

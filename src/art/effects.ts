@@ -1,3 +1,4 @@
+import { newDesigns } from '../data/heirlooms'
 import { flare } from './burst'
 import { cast, detonate } from './surge'
 import { at } from '../core/math'
@@ -5,6 +6,11 @@ import type { Pen } from './pixel'
 import type { Arena, Bullet, Fx } from '../systems/arena'
 import { arms } from '../data/weapons'
 const colors: Record<string, string> = {
+  ...Object.fromEntries(newDesigns.map((d) => [d.id, d.tint])),
+  sunforge: 'ff922c',
+  comet: 'ec75ff',
+  typhoon: '6dffff',
+  crown: 'ffcc41',
   reed_sabre: '80ce79',
   tide_rod: '39cdd2',
   cinder_bow: 'f48440',

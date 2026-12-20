@@ -74,6 +74,14 @@ export function damagePlayer(a: Arena, damage: number, source?: Enemy, terrain =
     p.iframe = 0.45
     return
   }
+  const floor = 'floor' in a ? Number(a.floor) : 0
+  if (a.companion === 'phoenix' && a.phoenixFloor !== floor && d >= a.earth + p.shield + p.hp) {
+    a.phoenixFloor = floor
+    a.shield(3)
+    p.iframe = 1
+    a.effect(p, 'burst', '#ffac42', 26, 0.5)
+    return
+  }
   a.cues.add('hurt')
   const absorb = Math.min(a.earth, d)
   a.earth = round(a.earth - absorb)

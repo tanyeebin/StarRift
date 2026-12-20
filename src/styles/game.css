@@ -1185,3 +1185,99 @@ body:has(#overlay:not(:empty)) .pads {
   font-size: 1.36cqw;
   letter-spacing: 0;
 }
+
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55cqw;
+  margin: 0.9cqw 0;
+}
+.shelves.bar {
+  grid-template-columns: repeat(5, 1fr);
+}
+.hall:has(.shelves) .artisan {
+  width: 14cqw;
+  height: 14cqw;
+}
+.hall .shelves button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.14cqw;
+  white-space: normal;
+  font-size: 1.15cqw;
+  line-height: 1.2;
+  padding: 0.35cqw;
+  background: linear-gradient(#382947, #1c1931);
+  border: 1px solid #956347;
+}
+.shelves i {
+  width: 5.1cqw;
+  height: 5.1cqw;
+  background: url('/assets/friends13.png') no-repeat;
+  background-size: 500%;
+  image-rendering: pixelated;
+}
+.shelves.bar i {
+  width: 7cqw;
+  height: 7cqw;
+}
+.shelves strong {
+  color: #ffce67;
+}
+.shelves small {
+  color: #bad7ee;
+  font-size: 1.02cqw;
+}
+.hall .shelves button:disabled {
+  opacity: 0.78;
+}
+.hall .shelves button:hover {
+  background: #594067;
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1cqw;
+  margin: 2cqw 0;
+}
+.looks button {
+  display: grid;
+  justify-items: center;
+  gap: 1cqw;
+  padding: 1cqw;
+  font-size: 1.5cqw;
+}
+.looks i {
+  image-rendering: pixelated;
+}
+.folio button {
+  font-size: 1.19cqw;
+  padding: 0.5cqw 0.7cqw;
+}
+.idol {
+  margin: auto;
+  width: 14cqw;
+  height: 14cqw;
+  background: url('/assets/finery13.png') 60% 100%/600%;
+  image-rendering: pixelated;
+}
+
+.journal .planShelf {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.journal .planShelf button {
+  font-size: 0.98cqw;
+}
+html:lang(en) .folio button {
+  font-size: 1.05cqw;
+  padding: 0.45cqw;
+}
+html:lang(en) .planShelf button {
+  font-size: 0.9cqw;
+  line-height: 1.05;
+}
+html:lang(en) .planShelf .sprite {
+  width: 2.35cqw !important;
+  height: 2.35cqw !important;
+}

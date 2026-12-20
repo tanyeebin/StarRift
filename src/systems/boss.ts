@@ -1,3 +1,4 @@
+import { ruler, reign } from './greed'
 import { ascend, perimeter } from './ascent'
 import { breathBoss, jawPoint } from './choreography'
 import { moveSet } from '../data/rivals'
@@ -31,6 +32,7 @@ function summon(a: Arena, e: Enemy, n: number, crystal = false) {
   }
 }
 export function bossAI(a: Arena, e: Enemy, dt: number) {
+  if (e.name === ruler) return reign(a, e, dt)
   const p = a.p,
     moves = moveSet(a.theme, e.variant),
     angle = dir(e, p)

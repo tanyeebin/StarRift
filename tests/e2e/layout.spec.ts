@@ -50,7 +50,7 @@ test('多分辨率、设置存储和请求检查', async ({ page, browser }) => 
     await check()
     await click('返回')
     await click('星港图鉴')
-    for (const title of ['普通武器', '珍贵武器', '传说武器', '消耗品', '融合配方']) {
+    for (const title of ['普通武器', '珍贵武器', '传说武器', '消耗品', '融合配方', '武器蓝图']) {
       await click(title)
       await page.locator('.shelf button').last().click()
       await check()

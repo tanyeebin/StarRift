@@ -1,18 +1,10 @@
+import { design } from '../data/heirlooms'
+import { bossName } from '../data/rivals'
+import { menu, zoo } from '../data/inn'
 import { heroes } from '../data/heroes'
-import { arms } from '../data/weapons'
+import { plans, arms } from '../data/weapons'
 import { items } from '../data/items'
-import {
-  counters,
-  sites,
-  mod,
-  cost,
-  stones,
-  slots,
-  drinks,
-  elixirs,
-  pets,
-  transact,
-} from '../systems/guild'
+import { counters, sites, mod, cost, stones, slots, elixirs, transact } from '../systems/guild'
 import { store } from '../systems/save'
 import { button, modal, toast } from './menu'
 import { icon } from '../art/atlas'
@@ -20,11 +12,12 @@ import { home } from './hub'
 const btn = (id: string, label: string, hot = false, off = false) => button('guild:' + id, label, hot, off)
 export function hall(action: string, seated: boolean) {
   let [, op = '', id = '', k = '', value = ''] = action.split(':')
-  if (['skin', 'build', 'up', 'look', 'set', 'bar', 'den', 'lab'].includes(op)) {
+  if (['craft', 'order', 'skin', 'build', 'up', 'look', 'set', 'bar', 'den', 'lab'].includes(op)) {
     const ok = store.change((s) => transact(s, op, id, k, value))
     if (!ok) toast(store.error || '交易未生效')
     else home(seated)
-    if (op === 'skin') op = ''
+    if (op === 'craft' || op === 'order') op = 'plans'
+    else if (op === 'skin') op = ''
     else if (op === 'build') op = ok ? (id === 'forge' ? id : 'visit' + id) : ''
     else if (['up', 'look', 'set'].includes(op)) op = 'detail'
     else op = 'visit' + op
@@ -69,11 +62,58 @@ export function hall(action: string, seated: boolean) {
     }
     op = id === 'forge' ? 'forge' : 'visit' + id
   }
+  if (op === 'plans') {
+    const order = [...plans].sort((a, b) => Number(g.plans.includes(b)) - Number(g.plans.includes(a)))
+    const pages = Math.ceil(order.length / 3)
+    const page = Number.isInteger(+id) ? +id : Math.floor(order.indexOf(id) / 3)
+    return show(
+      '蓝图锻造 · 融合级',
+      '<p>首领战后拾取并带回 · 锻造永久解锁，每局可携带一件</p><div class="services">' +
+        order
+          .slice(page * 3, page * 3 + 3)
+          .map((k) => {
+            const made = g.built.includes(k),
+              found = g.plans.includes(k),
+              { index, fee } = design[k]
+            return btn(
+              (made ? 'order:' : 'craft:') + k,
+              icon(k) +
+                arms[k].name +
+                ' · ' +
+                (k === 'crown' ? '米达斯' : bossName(Math.floor(index / 3), index % 3)) +
+                ' · ' +
+                (made
+                  ? s.order === k
+                    ? '已装备 · 卸下'
+                    : '携带'
+                  : (found ? '研究 ' : '未收集 · ') + fee + ' 金') +
+                '<br><small>' +
+                arms[k].info +
+                '</small>',
+              s.order === k,
+              !found || (!made && gold < fee),
+            )
+          })
+          .join('') +
+        '</div>' +
+        btn('plans:' + ((page + pages - 1) % pages), '◀') +
+        ' ' +
+        (page + 1) +
+        ' / ' +
+        pages +
+        ' ' +
+        btn('plans:' + ((page + 1) % pages), '▶') +
+        btn('forge', '武器强化') +
+        button('close', '返回大厅'),
+      0,
+    )
+  }
   if (op === 'forge' || op === 'list') {
     const page = op === 'list' ? Number(id) : 0
     show(
       sites.forge[0],
-      '<div class="catalogue">' +
+      btn('plans', '蓝图锻造') +
+        '<div class="catalogue">' +
         ids
           .slice(page * 12, page * 12 + 12)
           .map((i) => btn('detail:' + i, icon(i, 2.6) + arms[i].name + ' +' + (g.forge[i]?.level ?? 0)))
@@ -138,35 +178,63 @@ export function hall(action: string, seated: boolean) {
     const key = op.slice(5),
       bar = key === 'bar',
       lab = key === 'lab'
-    const list = bar
-      ? drinks
-      : lab
-        ? Object.fromEntries(elixirs.map((i) => [i, icon(i, 2.6) + items[i].name + ' · ' + items[i].info]))
-        : pets
-    show(
-      sites[key][0],
-      '<p>' +
-        (bar
-          ? '出发前限饮一杯 · 本局生效'
-          : lab
-            ? '出发前限调一瓶 · 自动装入背包'
-            : '永久领养 · 同时出战一只') +
-        '</p><div class="services">' +
-        Object.entries(list)
-          .map(([i, label]) => {
-            const picked = bar ? s.drink === i : lab ? s.flask === i : g.pet === i,
-              fee = bar ? 3 : lab ? 2 : g.pets.includes(i) ? 0 : 8
-            return btn(
-              key + ':' + i,
-              label + '　' + (picked ? (bar || lab ? '已备好' : '休息') : fee ? fee + ' 金' : '出战'),
-              picked,
-              !!(bar ? s.drink : lab ? s.flask : false) || gold < fee,
-            )
-          })
+    if (!lab) {
+      const catalog = bar ? menu : zoo
+      return show(
+        sites[key][0],
+        '<div class="shelves ' +
+          key +
+          '">' +
+          Object.entries(catalog)
+            .map(([i, [name, price, info]], j) => {
+              const active = bar ? s.drink === i : g.pet === i,
+                fee = !bar && g.pets.includes(i) ? 0 : price,
+                n = j + (bar ? 15 : 3)
+              return btn(
+                key + ':' + i,
+                '<i style="background-position:' +
+                  (n % 5) * 25 +
+                  '% ' +
+                  Math.floor(n / 5) * 25 +
+                  '%"></i><b>' +
+                  name +
+                  '</b><small>' +
+                  info +
+                  '</small><strong>' +
+                  (active ? (bar ? '已备好' : '休息') : fee ? fee + ' 金' : '出战') +
+                  '</strong>',
+                active,
+                !!(bar && s.drink) || gold < fee,
+              )
+            })
+            .join('') +
+          '</div>' +
+          (!bar && g.pets.includes('cat')
+            ? btn('den:cat', g.pet === 'cat' ? '雪靴猫 · 休息' : '雪靴猫 · 出战')
+            : '') +
+          done,
+        bar ? 1 : -1,
+      )
+    }
+    return show(
+      sites.lab[0],
+      '<p>出发前限调一瓶 · 自动装入背包</p><div class="services">' +
+        elixirs
+          .map((i) =>
+            btn(
+              'lab:' + i,
+              icon(i, 2.6) +
+                items[i].name +
+                ' · ' +
+                items[i].info +
+                (s.flask === i ? ' 已备好' : ' · 2 金'),
+              s.flask === i,
+              !!s.flask || gold < 2,
+            ),
+          )
           .join('') +
         '</div>' +
         done,
-      bar ? 1 : -1,
     )
   } else
     show(

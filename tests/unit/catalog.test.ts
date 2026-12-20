@@ -1,3 +1,4 @@
+import { newDesigns } from '../../src/data/heirlooms'
 import { it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { heroes } from '../../src/data/heroes'
@@ -15,7 +16,11 @@ it('图集索引与运行时一致，武器参数、角色引用与配方均合�
     ['weapons/gear', arms],
     ['items/supplies', items],
   ] as const)
-    expect(atlas[k].keys).toEqual(Object.keys(data))
+    expect(
+      k === 'weapons/gear'
+        ? [...atlas[k].keys, 'sunforge', 'comet', 'typhoon', 'crown', ...newDesigns.map((d) => d.id)]
+        : atlas[k].keys,
+    ).toEqual(Object.keys(data))
   expect(atlas['bosses/lords'].keys).toHaveLength(9)
   expect(atlas['enemies/foes'].keys).toHaveLength(27)
   expect(new Set(biomes.flatMap((b) => b.cast.map((entry) => entry[0]))).size).toBe(33)
@@ -36,7 +41,10 @@ it('图集索引与运行时一致，武器参数、角色引用与配方均合�
       true,
     )
     expect(w.dmg).toBeLessThanOrEqual(w.max)
-    expect(!w.price).toBe(Object.hasOwn(recipes, id))
+    expect(!w.price).toBe(
+      Object.hasOwn(recipes, id) ||
+        ['sunforge', 'comet', 'typhoon', 'crown', ...newDesigns.map((d) => d.id)].includes(id),
+    )
   }
   for (const ids of Object.values(recipes)) {
     expect(new Set(ids).size).toBe(ids.length)

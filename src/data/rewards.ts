@@ -89,7 +89,18 @@ up('rapid', '攻击间隔 ×0.9', (a) => {
 up('recover', '回复 2 生命和 1 法术', (a) => a.heal(2, 1))
 for (const [i, name] of ['普通道具', '珍贵道具', '2 金武器'].entries())
   upgrades['gift' + i] = { name: '随机' + name, apply: (a, r) => a.insert(instance(draw(r, [3, 4, 1][i]))) }
+export const wealth = {
+  goldbody: '黄金之躯 · 每 5 金 +1 盾，上限 4',
+  wealth: '富可敌国 · 每金增伤 1%，上限 20%',
+  stake: '一掷千金 · 有余金时伤害技能耗 1 金翻倍',
+  poor: '穷途末路 · 余额为零增伤 25%',
+  miser: '守财奴 · 连清三房不消费 +2 金',
+  credit: '金钱至上 · 缺蓝时按 1 金抵 1 蓝',
+  huntergold: '赏金猎人 · 击败精英 +3 金',
+  luxury: '奢侈主义 · 消费后 8 秒攻速 +25%',
+}
 const talents: Record<string, string> = {
+  ...wealth,
   ember_oath: '火誓 · 每 5 杀回复 1 生命',
   moon_well: '月井 · 每 4 杀回复 1 法术',
   feather: '轻羽 · 闪避冷却缩短 20%',

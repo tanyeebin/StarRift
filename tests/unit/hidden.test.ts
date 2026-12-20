@@ -16,6 +16,7 @@ function third(seed: number, elapsed: number) {
   a.time += elapsed
   a.hit(a.enemies[0], 99999)
   a.step(controls(), 1 / 60)
+  if (a.finalLoot) a.finishLoot()
   return a
 }
 it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档兼容', () => {
@@ -36,6 +37,7 @@ it('第三层速杀边界、拒绝或接受唯一结算、隐藏层与旧存档�
     a.enter(a.rooms.find((r) => r.kind === 'boss')!.id, 2)
     defeat(a, a.enemies[0])
     a.step(controls(), 1 / 60)
+    if (a.finalLoot) a.finishLoot()
     expect(a.victory).toBe(true)
     const s = fresh()
     s.runInProgress = 'id'

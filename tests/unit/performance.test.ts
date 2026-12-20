@@ -25,7 +25,7 @@ it('全部职业和攻击类型有独立的关节序列，动作结束后停止'
         w.stroke = 0
         expect(playerFrame(hero, w)).toBeUndefined()
       }
-  expect(set.size).toBe(1122)
+  expect(set.size).toBe(1210 + 30 * 2 * 11)
 })
 it('每名首领的三招均有独立的前摇、释放及收招序列', () => {
   const set = new Set()

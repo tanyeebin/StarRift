@@ -1,3 +1,4 @@
+import { designs, newDesigns, effects } from './heirlooms'
 export type WeaponDef = {
   id: string
   name: string
@@ -400,3 +401,76 @@ export const recipes: Record<string, string[]> = {
 export const auto = (id: string) => ['sun_bow', 'law_bow', 'moon_sword'].includes(id)
 export const charge = (w: Gear, hero: string, alt = false) =>
   Math.max(0.15, (alt ? 1.5 : arms[w.id].charge) - (hero === 'elf' ? 0.5 : 0))
+
+export const plans = designs.map((d) => d.id)
+weapon(
+  'sunforge',
+  '日冕裁决',
+  0,
+  'sword',
+  14,
+  0.39,
+  0,
+  0,
+  14,
+  '日冕斩 · 近身爆发 36 伤害并灼烧，获得 2 盾',
+  2,
+  5,
+)
+weapon('comet', '彗星轨炮', 0, 'gun', 7, 0.21, 490, 0, 7, '双轨速射 · 瞄准点连续三次陨击，各 19 伤害', 2, 6)
+weapon(
+  'typhoon',
+  '极夜风暴',
+  0,
+  'staff',
+  7,
+  0.38,
+  310,
+  0,
+  7,
+  '三重风刃 · 全场冰封，造成 28 伤害并消除敌弹',
+  3,
+  7,
+)
+weapon(
+  'crown',
+  '金权',
+  0,
+  'staff',
+  8,
+  0.35,
+  288,
+  0,
+  8,
+  '米达斯专属 · 金潮造成 25 伤害，每 5 金追加 3，至多追加 15',
+  2,
+  6,
+)
+
+for (const { id, name, kind, power, index } of newDesigns) {
+  const [damage, cd, speed] = (
+    {
+      sword: [14, 0.4, 0],
+      hammer: [24, 0.69, 0],
+      fist: [7, 0.2, 0],
+      staff: [10, 0.32, 318],
+      gun: [6, 0.19, 440],
+      bow: [13, 0.39, 380],
+    } as Record<string, number[]>
+  )[kind]
+  const dmg = damage + Math.floor(index / 12)
+  weapon(
+    id,
+    name,
+    0,
+    kind,
+    dmg,
+    cd,
+    speed,
+    kind === 'bow' ? 0.65 : 0,
+    kind === 'bow' ? dmg * 2 : dmg,
+    effects[power][0],
+    2,
+    5 + (index % 3),
+  )
+}

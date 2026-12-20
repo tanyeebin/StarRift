@@ -129,6 +129,7 @@ export function use(a: Arena, i: number) {
       break
   }
   if (active && d.seconds) b[id] = d.policy === 'time' ? (b[id] || 0) + d.seconds : b[id] || d.seconds
+  a.feats.items++
   if (!--w.count) a.put(i, null)
   return true
 }

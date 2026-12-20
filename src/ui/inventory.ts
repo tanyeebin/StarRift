@@ -1,3 +1,4 @@
+import { wardrobe, suit } from '../data/finery'
 import { icon } from '../art/atlas'
 import type { Run } from '../systems/run'
 import { items, describeItem } from '../data/items'
@@ -36,6 +37,7 @@ export function roster(id: string) {
       '</h3><p>' +
       h.passive +
       '</p><div class="row">' +
+      button('dress:' + id, '角色衣橱', false, !unlocked) +
       button(
         'join:' + id,
         s.selectedCharacterId === id ? '已出战' : unlocked ? '出战' : '解锁并出战',
@@ -67,7 +69,13 @@ export function pack(a: Run, i = a.active) {
     '</div><div class="pockets">' +
     cells.slice(2).join('') +
     '</div>'
-  if (w && 'item' in w) {
+  if (w && 'item' in w && w.item.startsWith('plan_'))
+    html +=
+      '<p>融合级武器蓝图 · ' +
+      arms[w.item.slice(5)].name +
+      '<br>结算时带回铁匠铺。丢弃后不会解锁。</p>' +
+      button('drop:' + i, '丢弃', false, a.locked)
+  else if (w && 'item' in w) {
     const item = items[w.item]
     html +=
       '<p class="money">' +
@@ -125,5 +133,43 @@ export function confirmFusion(a: Run, i: number, j: number, id: string) {
       button('fuse:' + i + ':' + j + ':' + id, '确认融合', true) +
       button('close', '暂不融合') +
       '</div>',
+  )
+}
+
+export function dress(id: string) {
+  const s = store.data,
+    g = s.guild
+  modal(
+    heroes[id].name + ' · 角色衣橱　' + s.metaGold + ' 金',
+    '<div class="looks">' +
+      [id, ...Object.keys(wardrobe).filter((k) => wardrobe[k].id === id)]
+        .map((k) => {
+          const style = wardrobe[k],
+            price = style?.price ?? 12,
+            on = g.worn.includes(k),
+            own = g.skins.includes(k)
+          return button(
+            'wear:' + id + ':' + k,
+            (style
+              ? suit(style.i, 12)
+              : '<i class="sprite" style="width:12cqw;height:12cqw;background-image:url(' +
+                import.meta.env.BASE_URL +
+                'assets/chibi.png);background-size:200%;background-position:100% ' +
+                Object.keys(heroes).indexOf(id) * 10 +
+                '%"></i>') +
+              '<b>' +
+              (style?.name ?? '星霜礼装') +
+              '</b><small>' +
+              (on ? '穿戴中 · 换回原装' : own ? '穿戴' : price + ' 金 · 解锁') +
+              '</small>',
+            on,
+            !own && s.metaGold < price,
+          )
+        })
+        .join('') +
+      '</div>' +
+      button('view:' + id, '返回角色台') +
+      button('close', '返回大厅'),
+    82,
   )
 }

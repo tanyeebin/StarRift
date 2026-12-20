@@ -1,3 +1,4 @@
+import { ledger, orders, goals } from './quests'
 import { guildData, guildValid } from './guild'
 import { Random } from '../core/random'
 import { biomes } from '../data/biomes'
@@ -31,6 +32,7 @@ export function visit(seed = randomSeed()) {
     buffPurchased: false,
     prepWeaponId: '',
     prepBuffId: '',
+    order: '',
     drink: '',
     flask: '',
   }
@@ -40,6 +42,7 @@ export function fresh() {
     schemaVersion: 1,
     difficulty: 0,
     guild: guildData(),
+    tasks: ledger(),
     metaGold: 5,
     unlockedCharacterIds: ['knight'],
     selectedCharacterId: 'knight',
@@ -62,6 +65,14 @@ export function valid(s: Save) {
     return (
       s.schemaVersion === 1 &&
       guildValid(s) &&
+      Array.isArray(s.tasks.active) &&
+      s.tasks.active.every((i) => nat(i) && orders[i]) &&
+      new Set(s.tasks.active).size === s.tasks.active.length &&
+      s.tasks.progress.length === orders.length &&
+      s.tasks.progress.every((n, i) => nat(n) && n <= goals[i]) &&
+      nat(s.tasks.claimed) &&
+      Array.isArray(s.tasks.heroes) &&
+      Array.isArray(s.tasks.lords) &&
       nat(s.metaGold) &&
       nat(s.difficulty) &&
       s.difficulty <= 10 &&
@@ -181,9 +192,13 @@ export class Storage {
         const s = JSON.parse(this.raw)
         if (s.schemaVersion === 1 && s.settings) {
           s.difficulty ??= 0
+          s.tasks ??= ledger()
           s.guild ??= guildData()
           s.guild.skins ??= []
           s.guild.worn ??= []
+          s.guild.plans ??= []
+          s.guild.built ??= []
+          s.order ??= ''
           s.drink ??= ''
           s.flask ??= ''
           s.settings.language ??= 'zh'

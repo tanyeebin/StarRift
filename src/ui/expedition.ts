@@ -1,3 +1,4 @@
+import { idol } from '../art/guild'
 import { drawVenue } from '../art/venues'
 import { lootSprite, icon } from '../art/atlas'
 import { heroes } from '../data/heroes'
@@ -28,7 +29,7 @@ export function mapView(a: Run, mini = false) {
         if (edge >= 0)
           html += `<i style="left:${x}cqw;top:${y}cqw;width:${u}cqw;transform:rotate(${(i - 1) * 90}deg)"></i>`
       })
-    html += `<span style="left:${x}cqw;top:${y}cqw;${r === a.room ? 'background:#ecb651;color:#1c1832' : r.cleared && r.visited ? 'color:#89ffe0' : ''}">${r.visited ? (mini ? localize(labels[r.kind])[0] : labels[r.kind]) : '?'}</span>`
+    html += `<span style="left:${x}cqw;top:${y}cqw;${r === a.room ? 'background:#ecb651;color:#1c1832' : r.cleared && r.visited ? 'color:#89ffe0' : ''}">${r.visited || a.companion === 'owl' ? (mini ? localize(labels[r.kind])[0] : labels[r.kind]) : '?'}</span>`
   }
   return `<div class="map ${mini ? 'mini' : ''}" style="width:${w * u}cqw;height:${h * u}cqw;font-size:${u * 0.26}cqw">${html}</div>`
 }
@@ -73,9 +74,9 @@ export function reward(a: Run) {
             '<div class="row">' +
             button(
               'take:' + k,
-              shop ? catalog[k].price + ' 金购入' : '拾取',
+              shop ? (catalog[k].price || 3) + ' 金购入' : '拾取',
               true,
-              shop && a.gold < catalog[k].price,
+              shop && a.gold < (catalog[k].price || 3),
             ) +
             '</div></article>',
         )
@@ -92,6 +93,33 @@ export function prop(p: Pen, a: Run, reveal = 0) {
 
   if ((r.kind === 'portal' || r.kind === 'boss') && r.cleared) portal(p, 240, 133, a.time)
   drawVenue(p, r, a.time, reveal)
+  if (a.shrineGold) {
+    p.oval(322, 136, 31, 9, '#532f22')
+    p.oval(322, 134, 30, 8, '#ffc544')
+    p.oval(322, 133, 28, 7, '#892f28')
+    for (const side of [-1, 1])
+      for (let j = 0; j < 5; j++) {
+        const x = 322 + side * (19 + 4 * j)
+        for (let l = 0; l < ((j * 5) % 7) + 2; l++) {
+          p.oval(x, 137 - l * 2, 4, 2, '#a74611')
+          p.oval(x, 136 - l * 2, 3, 1, '#ffdd59')
+        }
+        p.star(x, 126 - j, 2, j % 2 ? '#fe648b' : '#41eaff')
+      }
+  }
+  if (a.shrineGold || (a.usurper && a.enemies[0]?.appear > 0)) {
+    p.glow(322, 119, 42, '#ffad3377')
+    const f = a.usurper ? a.enemies[0].appear / 1.2 : 1
+    for (let i = 0; i < 49; i++) {
+      const x = 322 + Math.cos(i * 3.73) * f * 32,
+        y = 139 - Math.abs(Math.sin(i * 5.22)) * 8
+      p.oval(x, y, 3, 2, '#ac5418')
+      p.r(x - 2, y - 1, 4, 1, '#ffe959')
+    }
+    p.g.drawImage(idol, 144, 240, 48, 48, 293, 78, 58, 58)
+    if (a.usurper) p.r(320, 95, 7, 2, 'red')
+    else p.star(323 + Math.cos(a.time) * 27, 104 + Math.sin(a.time * 2) * 12, 3, '#fff2ac')
+  }
 }
 export function result(a: Run) {
   const name = (id: string) => arms[id].name

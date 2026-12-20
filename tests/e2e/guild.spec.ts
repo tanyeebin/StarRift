@@ -21,10 +21,11 @@ test('建设公会、永久强化、附魔和出战', async ({ page }) => {
   for (const site of ['bar', 'lab', 'den', 'forge']) {
     await click('guild:build:' + site)
     if (site === 'forge') break
+    await page.screenshot({ path: 'artifacts/inn-' + site + '.png' })
     if (site === 'bar') await page.screenshot({ path: 'artifacts/tavern.png' })
     await click(
       'guild:' +
-        ({ bar: 'bar:berry', lab: 'lab:mana_potion', den: 'den:fox' } as Record<string, string>)[site],
+        ({ bar: 'bar:beer', lab: 'lab:mana_potion', den: 'den:fox' } as Record<string, string>)[site],
     )
     await click('guild:')
   }
@@ -59,7 +60,7 @@ test('建设公会、永久强化、附魔和出战', async ({ page }) => {
         a.bag[0]?.item,
       ]
     }),
-  ).toEqual(['fox', 5, 'giant', 7, 'mana_potion'])
+  ).toEqual(['fox', 5, 'giant', 6, 'mana_potion'])
   await page.getByText('选择 1', { exact: true }).click()
   await expect(page.locator('.region').first()).toContainText('1-1')
   expect(errors).toEqual([])

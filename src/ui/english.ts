@@ -1,3 +1,8 @@
+import { effects, designs } from '../data/heirlooms'
+import { styles } from '../data/finery'
+import { biomes } from '../data/biomes'
+import { flying, sentries, roaming } from '../data/rivals'
+import { menu, zoo } from '../data/inn'
 import { rivals } from '../data/rivals'
 import { arms } from '../data/weapons'
 import { items } from '../data/items'
@@ -9,7 +14,133 @@ for (const table of [arms, items, heroes])
       .split('_')
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join(' ')
-const phrases = `铁匠铺=Forge
+const phrases = `万金之主 · 米达斯=Midas, Lord of Gold
+米达斯=Midas
+金权=Gold Scepter
+主伤翻倍=Double basic damage
+蓝图=Blueprint
+蓝图在房心=Blueprint at room center
+普通道具=Common item
+珍贵道具=Rare item
+献祭失败=Offering failed
+贪婪之神=God of Greed
+献尽所有 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点=Offer all · +1 attack and shield per 4 gold, rounded up (max 6)
+道具 · 3 金=Item · 3 G
+珍贵或传说武器 · 10 金=Rare or legendary weapon · 10 G
+全部献上=Offer all
+偷取 8 金 · 挑战米达斯=Steal 8 G · Fight Midas
+离开=Leave
+秒内击败首领，隐藏通道已开启。=s clear. Hidden passage open.
+房心 · 结算前拾取蓝图 / 离开=Center · Take blueprint or leave
+护晶=Ward crystal
+鹿角猎卫=Antler Hunter
+潮汐祭司=Tide Priest
+金砂刀客=Dune Duelist
+辉晶术士=Prism Mage
+雾蛾女爵=Moth Duchess
+巡轨督军=Rail Marshal
+烬炉骑士=Ash Knight
+霜羽弓手=Frost Archer
+雷冠裁决者=Thunder Judge
+神像震怒 · 夺得 8 金=Statue enraged · Stole 8 G
+金铸神恩 · 攻击与护盾 +=Gilded boon · Attack and shield +
+恩赐已落在房间中央=Gift at room center
+攻速下降=Slower attacks
+移速下降=Slower movement
+神恩 · 五次免伤=Grace · Block 5 hits
+神恩=Grace
+弓类击败 30 敌=Defeat 30 foes with bows
+击败森林首领=Defeat a forest boss
+完成三次融合=Fuse weapons 3 times
+闪避 20 次来袭=Dodge 20 shots
+击败熔炉战神=Defeat the Forge Warlord
+30 秒内击败首领=Defeat a boss in 30s
+单层不用消耗品=Clear a floor without items
+普通武器终结第三层首领=Finish floor 3 boss with a common weapon
+全程无伤通关=Win without losing HP
+单武器通关=Win with one weapon
+不购买商品通关=Win without shopping
+11 位角色各通关一次=Win with all 11 heroes
+击败全部 33 名首领=Beat all 33 bosses
+通关难度 Lv.10=Win at Lv.10
+通关第四层=Clear floor 4
+领主= Lord
+米达斯陨落 · 12 金 · 王冠遗物（清房 +1 金） · 金权已落在神像前=Midas fell · 12 G · Crown (+1 G per clear) · Scepter at statue
+房间中央掉落蓝图 · 靠近按 E 拾取=Blueprint at room center · E to collect
+攻击=Attack
+技能=Skill
+互动=Interact
+蓝图锻造 · 融合级=Blueprints · Fusion tier
+首领战后拾取并带回 · 锻造永久解锁，每局可携带一件=Collect after battle. Research permanently. Bring one per run.
+已装备 · 卸下=Unequip
+携带=Equip
+研究=Research
+未收集=Missing
+替换=Replace
+雪靴猫 · 休息=Rest Snowshoe
+雪靴猫 · 出战=Take Snowshoe
+星港=Starport
+进入=Enter
+星港战绩 · 最快通关=Fastest victories
+本期三份=Available
+已接取=Active
+本期尚无进行中的委托=No active quests
+悬赏=Bounty
+传奇=Legend
+已领取=Claimed
+领取奖励=Claim
+进行中=Active
+接取=Accept
+潮核讨伐令 · 独立演练，不计任务与排名=Tidecore practice · No quests or ranking
+灵狐分身=Fox clone
+月兔加速=Rabbit haste
+融合级武器蓝图=Fusion blueprint
+结算时带回铁匠铺。丢弃后不会解锁。=Return it to the forge at settlement. Dropped plans are lost.
+穿戴中 · 换回原装=Restore default
+穿戴=Wear
+解锁=Unlock
+敌人=Enemies
+金币增益=Gold perks
+击败米达斯，拾取专属武器=Defeat Midas and collect his scepter
+拾取首领蓝图后，在铁匠铺锻造=Collect blueprint and research at forge
+基础生命=Base HP
+特殊守卫=Sentinel
+游荡者=Roamer
+精英统领=Captain
+飞行统领=Wing captain
+第 2 小关雕像房 · 偷取金币召唤=Stage 2 shrine · Steal gold to summon
+仅本局金币=Run gold only
+出发与整备。前三层第二小关有黑市，第三小关有复活祭坛。=Floors 1–3 have a black market in stage 2 and a revival altar in stage 3.
+消灭全部波次后开门=Defeat all waves to open doors
+击败统领与随从=Defeat the captain and minions
+宝箱分五档，靠近按 E 开启=Five chest tiers. Press E to open.
+可用本局金币购买或刷新=Spend run gold to buy or reroll
+靠近雕像按 E 互动=Press E near the statue
+击败守关者，挑战下一层=Defeat the guardian to advance
+每层前两关通过传送进入下一关=Teleport from stages 1 and 2 to advance
+成员=Hero
+主题=Theme
+房间=Room
+金币=Gold
+设置=Settings
+日冕斩 · 近身爆发 36 伤害并灼烧，获得 2 盾=Solar blast deals 36 and burns. Gain 2 shield
+双轨速射 · 瞄准点连续三次陨击，各 19 伤害=Twin shots. Triple meteor impact for 19 each
+三重风刃 · 全场冰封，造成 28 伤害并消除敌弹=Triple blades. Freeze all for 28 and clear shots
+米达斯专属 · 金潮造成 25 伤害，每 5 金追加 3，至多追加 15=Midas wave deals 25 plus 3 per 5 gold up to 15 bonus
+黄金之躯 · 每 5 金 +1 盾，上限 4=Gold body · 1 shield per 5 gold up to 4
+富可敌国 · 每金增伤 1%，上限 20%=Fortune · 1% damage per gold up to 20%
+一掷千金 · 有余金时伤害技能耗 1 金翻倍=High stakes · Spend 1 gold to double offensive skills
+穷途末路 · 余额为零增伤 25%=Broke · 25% damage at zero gold
+守财奴 · 连清三房不消费 +2 金=Miser · Clear three rooms without spending for 2 gold
+金钱至上 · 缺蓝时按 1 金抵 1 蓝=Credit · Pay gold for missing MP
+赏金猎人 · 击败精英 +3 金=Bounty · Elites grant 3 gold
+奢侈主义 · 消费后 8 秒攻速 +25%=Luxury · Spending gives 25% haste for 8s
+角色衣橱=Wardrobe
+公会委托=Guild quests
+蓝图锻造=Blueprints
+地图主题=Biomes
+房间类型=Rooms
+铁匠铺=Forge
 酒馆=Tavern
 永久强化武器、镶嵌附魔，满级可切换外观。=Temper and enchant weapons permanently. Switch styles at +5.
 出发前调配一瓶药剂，自动放入背包。=Prepare a potion for your bag before departure.
@@ -39,6 +170,11 @@ const phrases = `铁匠铺=Forge
 穿上星霜礼装=Wear frost regalia
 返回大厅=Back to guild
 武器目录=Weapons
+武器强化=Upgrade weapons
+武器蓝图=Blueprints
+金 · 解锁=G · Unlock
+击败全部=Defeat all
+携带一件=Bring one
 换上强化外观=Enhanced look
 恢复原本外观=Original look
 附魔=Enchant
@@ -484,6 +620,10 @@ for (const line of phrases.split('\n')) {
 }
 if (import.meta.env.DEV)
   Object.assign(dict, {
+    隔离演练台: 'Practice lab',
+    '仅本次演练生效。创建场景会重建本局并清空行囊。': 'Practice only. Creating a scene resets your run and bag.',
+    创建场景: 'Create scene',
+    '承受 1 点攻击': 'Take 1 damage',
     森林演练: 'Practice',
     演练失败: 'Practice over',
     演练提供: 'Practice grants',
@@ -518,6 +658,63 @@ rivals.forEach(([a, b], i) => {
   dict[a] = names[2 * i]
   dict[b] = names[2 * i + 1]
 })
+function namesFor(entries: string[], names: string) {
+  const labels = names.split('|')
+  if (entries.length !== labels.length) throw Error('Missing translations')
+  entries.forEach((name, i) => (dict[name] = labels[i]))
+}
+namesFor(
+  designs.map((d) => d.name),
+  'World Tree Staff|Rose Lash|Jade Dragon Bow|Tidecore Maul|Depth Lance|Moonfin|Dune Fist|Sun Verdict|Golden Fang|Crystal Heart|Violet Scythe|Prism Cannon|Mire Maul|Witchfire|Venom Bow|Clockwork Fists|Rift Slash|Comet Railgun|Magma Cannon|Infernal Axe|Ember Bow|Polar Storm|Frostmoon|Permafrost|Judgment|Stormchaser|Tempest Fang|Fallen Blade|Dawn Verdict|Daystar|Abyss Claw|Prison Maul|Doom Breath|Gold Scepter',
+)
+for (const [cn, en] of Object.values(effects)) dict[cn] = en
+namesFor(
+  styles,
+  'Obsidian Knight|Royal Paladin|Sunset General|Cherry Maiden|Forest Queen|Moon Ranger|Fallen Angel|Seraph|Star Saint|Succubus Queen|Abyss Princess|Blood Moon|Astral Witch|Silver Sage|Valedictorian|Blood Duke|Gothic Rose|Scarlet Bride|Cowboy|Night Stalker|Steam Gunner|Northern Titan|Lava Axe|Wild King|Royal Guard|Iron Wall|Drake Guard|Snow Wolf|Darkmoon Wolf|Flame Wolf|Sword Saint|Ronin|Blade General',
+)
+namesFor(
+  biomes.flatMap((b) => b.cast.map((c) => c[0])),
+  'Mossling|Briar Imp|Vineback|Bubble Crab|Coral Guard|Whirl Eel|Sand Grub|Cactus Archer|Dune Scorpion|Stone Bat|Gem Idol|Mine Worm|Mud Hopper|Spore Priest|Bog Archer|Cog Bee|Turret|Rail Guard|Lava Spawn|Core Mage|Basalt Giant|Frost Fang|Ice Archer|Snow Guard|Wind Sprite|Volt Finch|Cyclone Beast|Star Apostle|Light Judge|Gate Guard|Flaming Skull|Blood Mage|Abyss Reaper',
+)
+namesFor(
+  roaming,
+  'Leaf Wisp|Mist Ray|Dune Falcon|Prism Eye|Blight Eye|Hunter Drone|Ember Spirit|Snow Owl|Cloud Wisp',
+)
+namesFor(flying, 'Greenwing|Mirror|Eclipse|Prism|Blight|Steelwing|Flame|Icewing|Thunder')
+namesFor(
+  sentries,
+  'Cap Imp|Tide Mage|Sun Scarab|Gem Spider|Bog Slug|Cog Hound|Blaze Newt|Frost Fox|Volt Ram|Halo Eye|Pit Imp',
+)
+namesFor(
+  Object.values(menu).map((v) => v[0]),
+  'Malt Ale|Elven Wine|Blue Moon|Dragon Blood|Lucky Gin|Vampire Wine|Giant Vodka|Mad Shroom Soup|Lethe Water|Divine Brew',
+)
+namesFor(
+  Object.values(menu).map((v) => v[2]),
+  'Max HP +1|Speed +12%|Max MP +2|Damage +20%, max HP −1|40% chest upgrade|Heal 1 every 3 clears|Reach +25%, speed −10%|2 buffs and 1 curse|Reroll starting weapon|Random blessing',
+)
+namesFor(
+  Object.values(zoo).map((v) => v[0]),
+  'Ginger Cat|Shiba|Night Owl|Fire Drake|Nine Tails|Blood Bat|Ghost|Moon Rabbit|Gargoyle|Frost Drake|Abyss Eye|Phoenix',
+)
+namesFor(
+  Object.values(zoo).map((v) => v[2]),
+  'Fetches nearby coins|Pounce every 4s|Scout, MP per 8 kills|Fireball every 3s|Clone, heal per 12 kills|Drain every 8s|Phase through walls|Haste after dodge|Block a shot every 7s|May freeze mobs|Mark for +25% damage|Fatal shield per floor',
+)
+for (const [k, v] of Object.entries(dict)) {
+  const [a, b] = k.split(' · '),
+    [x, y] = v.split(' · ')
+  if (
+    b &&
+    y &&
+    ['黄金之躯', '富可敌国', '一掷千金', '穷途末路', '守财奴', '金钱至上', '赏金猎人', '奢侈主义'].includes(
+      a,
+    )
+  ) {
+    dict[a] = x
+    dict[b] = y
+  }
+}
 const matcher = new RegExp(
   Object.keys(dict)
     .sort((a, b) => b.length - a.length)

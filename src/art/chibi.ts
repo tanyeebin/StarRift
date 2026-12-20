@@ -11,6 +11,15 @@ export async function loadChibi() {
   const img = new Image()
   img.src = import.meta.env.BASE_URL + 'assets/chibi.png'
   await img.decode()
+  const other = new Image()
+  other.src = import.meta.env.BASE_URL + 'assets/finery13.png'
+  await other.decode()
+  const extra = layer(288, 288)
+  extra.drawImage(other, 0, 0)
+  for (let i = 0; i < 33; i++)
+    cels[22 + i] = new Uint32Array(
+      extra.getImageData((i % 6) * 48, Math.floor(i / 6) * 48, 48, 48).data.buffer,
+    )
   const g = layer(96, 528)
   g.drawImage(img, 0, 0)
   for (let i = 0; i < 22; i++)
@@ -26,10 +35,21 @@ export function chibi(
   walk: number,
   t: number,
   acting: boolean,
+  style?: number,
 ) {
   const index = id + (frost ? 11 : 0),
-    pixels = cels[index],
-    cloth = fabric[index]
+    pixels = cels[style === undefined ? index : 22 + style],
+    cloth =
+      style === undefined
+        ? fabric[index]
+        : dye(
+            [
+              0x663d9e, 0xc8dcff, 0xda3527, 0xf07095, 0x369344, 0x32408b, 0x351b55, 0xffb436, 0x859aea,
+              0x842981, 0x303092, 0xc32c37, 0x5533ae, 0x8b9ac8, 0x994432, 0xb52f42, 0x513549, 0xda3053,
+              0x9d4325, 0x1d2f58, 0xb07835, 0x3b577e, 0xda4221, 0x537539, 0x3146b3, 0x948da6, 0x297eac,
+              0x8f84ad, 0x4c3068, 0xd02712, 0x4b54b5, 0xab2828, 0xc43c29,
+            ][style],
+          )
   const run = Math.sin(walk * 14),
     lift = Math.round(Math.min(6, s.rise * 0.64) + Math.abs(run) * 1.5)
   const lean = Math.round(Math.max(-7, Math.min(7, s.lean * 0.38)))
@@ -72,7 +92,7 @@ export function chibi(
   }
   if (wing && boots)
     for (const d of [-1, 1]) {
-      const feathers = id === 3 ? (frost ? fabric[14] : fabric[3]) : cloth
+      const feathers = style !== undefined ? cloth : id === 3 ? (frost ? fabric[14] : fabric[3]) : cloth
       for (let j = 0; j < 3; j++) {
         const high = y + wave * 2 + 5 * j - wind - 3
         ink.tuft(

@@ -1,3 +1,4 @@
+import { offers, orders, goals, tier, bounty } from '../systems/quests'
 import { counters } from '../systems/guild'
 import { icon } from '../art/atlas'
 import { heroes } from '../data/heroes'
@@ -14,17 +15,22 @@ export function home(seated = false) {
       tag(426, 14, '余款　' + s.metaGold + ' 金') +
       counters
         .map(({ x, key, label }) =>
-          tag(x, 77, button('guild:site:' + key, label, s.guild.sites.includes(key))),
+          tag(x, 90, button('guild:site:' + key, label, s.guild.sites.includes(key))),
         )
         .join('') +
-      tag(240, 86, button('go', '进入裂隙', true)) +
-      tag(240, 151, button('guild', '公会建设')) +
-      tag(124, 151, button('weapon', '工匠商店')) +
-      tag(350, 151, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
-      tag(125, 216, button('seat', seated ? '起身' : '入座')) +
-      tag(350, 210, button('board', '战绩布告栏')) +
+      tag(240, 90, button('go', '进入裂隙', true)) +
+      tag(240, 158, button('guild', '公会建设')) +
+      tag(64, 164, button('weapon', '工匠商店')) +
+      tag(417, 160, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
+      tag(63, 225, button('seat', seated ? '起身' : '入座')) +
+      tag(416, 228, button('board', '战绩布告栏')) +
+      tag(416, 184, button('jobs', '公会委托')) +
       '<div class="prep">' +
-      [s.prepWeaponId ? arms[s.prepWeaponId].name : '', s.prepBuffId ? buffs[s.prepBuffId].name : '']
+      [
+        s.order ? arms[s.order].name : '',
+        s.prepWeaponId ? arms[s.prepWeaponId].name : '',
+        s.prepBuffId ? buffs[s.prepBuffId].name : '',
+      ]
         .filter(Boolean)
         .join('　·　') +
       '</div><div class="hubnav">' +
@@ -37,16 +43,13 @@ export function home(seated = false) {
 }
 export function board() {
   modal(
-    '公会委托　·　最快通关',
-    '<div class="notice"><strong>潮核讨伐令</strong><br>种子 92　·　从 1-3 挑战潮核巨蟹（不计排名）　' +
-      button('contract', '接受并出发', true) +
-      '</div>' +
-      (store.data.topRuns
-        .map(
-          (r, i) =>
-            `<p>第 ${i + 1} 名　${clock(r.elapsedMs / 1000)}　${heroes[r.characterId].name}　${new Date(r.timestamp).toLocaleDateString()}　种子 ${r.seed}<br>终局　${r.weaponsAtEnd.map((k) => arms[k].name).join(' / ')}　·　使用　${r.usedWeaponIds.map((k) => arms[k].name).join('、')}</p>`,
-        )
-        .join('') || '<p>还没有通关记录</p>'),
+    '星港战绩 · 最快通关',
+    store.data.topRuns
+      .map(
+        (r, i) =>
+          `<p>第 ${i + 1} 名　${clock(r.elapsedMs / 1000)}　${heroes[r.characterId].name}　${new Date(r.timestamp).toLocaleDateString()}　种子 ${r.seed}<br>终局　${r.weaponsAtEnd.map((k) => arms[k].name).join(' / ')}　·　使用　${r.usedWeaponIds.map((k) => arms[k].name).join('、')}</p>`,
+      )
+      .join('') || '<p>还没有通关记录</p>',
     74,
   )
   document.querySelector('.panel')!.insertAdjacentHTML('beforeend', localize(button('close', '返回')))
@@ -91,4 +94,48 @@ export function backup() {
   el.download = 'star-rift.json'
   el.click()
   setTimeout(() => URL.revokeObjectURL(url), 500)
+}
+
+export function jobs(active = false) {
+  const s = store.data,
+    q = s.tasks
+  modal(
+    '公会委托 · ' + s.metaGold + ' 金',
+    button('jobs', '本期三份', !active) +
+      button('active', '已接取 · ' + q.active.length, active) +
+      '<div class="cards" style="overflow-y:auto;max-height:26cqw">' +
+      (active && q.active.length === 0 ? '<p>本期尚无进行中的委托</p>' : '') +
+      (active ? q.active : offers(s.hubVisitId))
+        .map((i) => {
+          const has = q.active.includes(i),
+            done = q.progress[i] >= goals[i],
+            paid = q.claimed & (1 << i)
+          return (
+            '<article><strong style="font-size:1.94cqw">' +
+            ['普通', '悬赏', '传奇'][tier(i)] +
+            ' · ' +
+            bounty(i) +
+            ' 金</strong><h3>' +
+            orders[i] +
+            '</h3><p>' +
+            q.progress[i] +
+            ' / ' +
+            goals[i] +
+            '</p>' +
+            button(
+              'task:' + i,
+              paid ? '已领取' : done ? '领取奖励' : has ? '进行中' : '接取',
+              done || !has,
+              !!paid || (has && !done),
+            ) +
+            '</article>'
+          )
+        })
+        .join('') +
+      '</div><div class="notice">潮核讨伐令 · 独立演练，不计任务与排名 ' +
+      button('contract', '接受并出发') +
+      '</div>' +
+      button('close', '返回'),
+    80,
+  )
 }

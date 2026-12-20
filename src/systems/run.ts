@@ -7,7 +7,7 @@ import { difference, type Snapshot } from './statistics'
 import { layout, spawnSites } from '../world/layout'
 import { biomes, biomeFor } from '../data/biomes'
 import { initialize } from './passives'
-import { gear, arms } from '../data/weapons'
+import { plans, gear, arms } from '../data/weapons'
 import { draw, shrineOrder, catalog, instance, stockRoom, marketPool } from '../data/loot'
 import { buffs, cards, grant, upgrades, useful } from '../data/rewards'
 import { trialGraph, type Room, sector, graph, destination, opposite, entrance, exits } from '../world/map'
@@ -17,6 +17,30 @@ import type { Save, Score } from './save'
 import { dist, center } from '../core/math'
 export class Run extends Arena {
   trial?: { rooms: Room[]; parent: Room; x: number; y: number }
+  purchases = 0
+  offerFloor = 0
+  usurper = false
+  get shrineGold() {
+    return !this.trial && this.room.kind === 'event' && this.stage === 2 && this.floor !== this.offerFloor
+  }
+  get atGreed() {
+    return this.shrineGold && !this.locked && dist(this.p, { x: 322, y: 135 }) < 33
+  }
+  researched: string[] = []
+  known: string[] = []
+  finalLoot = false
+  fastExit = false
+  get carried() {
+    return this.bag.flatMap((v) =>
+      v && 'item' in v && v.item.startsWith('plan_') ? [v.item.slice(5)] : [],
+    )
+  }
+  finishLoot() {
+    if (!this.finalLoot) return
+    this.finalLoot = false
+    if (this.fastExit) this.hiddenOffer = true
+    else this.victory = true
+  }
   trials = 0
   hiddenOffer = false
   bossStarted = 0
@@ -28,6 +52,7 @@ export class Run extends Arena {
       return true
     }
     this.checkpoints.push(this.snapshot())
+    this.feats.items = 0
     this.floor = 4
     this.theme = biomeFor(this.seed, 4)
     this.themes.push(biomes[this.theme].name)
@@ -42,7 +67,7 @@ export class Run extends Arena {
   rooms = graph(0, 1)
   room = this.rooms[0]
   themes: string[] = []
-  spent = 0
+
   clearedCount = 0
   choice = true
   victory = false
@@ -56,6 +81,8 @@ export class Run extends Arena {
     s: Save,
   ) {
     super(seed)
+    this.researched = [...s.guild.built]
+    this.known = [...s.guild.plans]
     this.difficulty = s.difficulty
     initialize(this, s.selectedCharacterId, s.prepWeaponId)
     if (s.prepBuffId) buffs[s.prepBuffId].apply(this)
@@ -100,6 +127,7 @@ export class Run extends Arena {
     }
     this.checkpoints.push(before)
     this.choice = false
+    this.feats.items = 0
     this.floor++
     this.theme = biomeFor(this.seed, this.floor)
     this.themes.push(biomes[this.theme].name)
@@ -112,11 +140,14 @@ export class Run extends Arena {
     this.arrival = this.time
     this.rooms = sector(this.seed, this.floor, stage)
     const shrine = shrineOrder(this.seed, this.floor)[stage - 1]
-    for (const r of this.rooms) stockRoom(r, Math.min(this.floor, 3), shrine)
+    for (const r of this.rooms)
+      stockRoom(r, Math.min(this.floor, 3), shrine, this.drink === 'luck', this.researched)
     this.enter(0, -1)
     return true
   }
   enter(id: number, door: number) {
+    this.coins = []
+    this.mark = undefined
     this.freshDrops.clear()
     this.leave()
     this.enemies = []
@@ -132,6 +163,13 @@ export class Run extends Arena {
     this.waves = 1
     const template = layout(r, this.theme)
     this.boxes = template.boxes
+    if (this.sideSite) {
+      // Keep the north-west props clear of the canopy, halo and approach.
+      this.boxes[0].x = 94
+      this.boxes[4].x = 209
+      this.boxes.push({ x: 143, y: 116, w: 51, h: 22 })
+    }
+    if (this.shrineGold) this.boxes.push({ x: 306, y: 124, w: 32, h: 15 })
     if (door < 0 && ['shop', 'event', 'chest'].includes(r.kind)) {
       this.p.y = 157
       if (this.pet) this.pet.y = 157
@@ -227,18 +265,57 @@ export class Run extends Arena {
     // A trial returns to a different scene. Let the defeated boss disperse before leaving.
     if (this.trial && this.fallen.some((e) => e.boss)) return
     this.room.cleared = true
+    if (this.usurper) {
+      this.usurper = this.locked = false
+      this.bullets = []
+      this.gold += 12
+      this.talents.add('midas')
+      const loot = gear('crown')
+      this.spots.set(loot, { x: 320, y: 157 })
+      this.room.ground.push(loot)
+      const drop = !this.known.includes('crown') && !this.carried.includes('crown')
+      if (drop) this.room.ground.push({ item: 'plan_crown', count: 1 })
+      this.message =
+        '米达斯陨落 · 12 金 · 王冠遗物（清房 +1 金） · 金权已落在神像前' + (drop ? ' · 蓝图在房心' : '')
+      return
+    }
     if (this.talents.has('bastion')) this.shield(1)
     if (this.talents.has('tide')) for (const w of this.equipped) w.skill = Math.max(0, w.skill - 3)
     this.clearedCount++
+    if (this.drink === 'wine' && this.clearedCount % 3 === 0) this.heal(1)
     this.dangers = []
     this.bullets = []
     this.locked = false
     const boss = this.room.kind === 'boss',
-      amount = (boss ? 3 : this.room.kind === 'elite' ? 2 : 1) + Number(this.talents.has('gilded'))
+      amount =
+        (boss ? 3 : this.room.kind === 'elite' ? 2 : 1) +
+        Number(this.talents.has('gilded')) +
+        Number(this.talents.has('midas'))
     if (!boss) this.heal(0, 0.5)
     this.cues.add('coin')
-    this.gold += amount
-    this.message = '肃清　+' + amount + ' 金'
+    const interest = this.talents.has('miser') && ++this.thrift === 3 ? 2 : 0
+    if (interest) this.thrift = 0
+    this.gold += amount + interest
+    this.changeBand()
+    this.message = '肃清　+' + (amount + interest) + ' 金'
+    if (boss && !this.trial && !this.contract && this.fallen.some((e) => e.boss)) {
+      const r = new Random(this.room.seed).fork('plans'),
+        plan = plans[this.theme * 3 + this.fallen.find((e) => e.boss)!.variant]
+      if (
+        plan &&
+        !this.known.includes(plan) &&
+        !this.carried.includes(plan) &&
+        r.next() < 0.22 + 0.06 * this.floor
+      ) {
+        this.room.ground.push({ item: 'plan_' + plan, count: 1 })
+        this.message = '房间中央掉落蓝图 · 靠近按 E 拾取'
+        if (this.floor >= 3) {
+          this.fastExit = this.floor === 3 && this.time - this.bossStarted <= this.limit + 1e-6
+          this.finalLoot = true
+          return
+        }
+      }
+    }
     if (boss && this.trial) {
       const { rooms, parent, x, y } = this.trial
       this.trial = undefined
@@ -270,7 +347,15 @@ export class Run extends Arena {
     super.step(c, dt)
     for (const v of this.freshDrops) if (dist(this.p, this.spot(v)) >= 14) this.freshDrops.delete(v)
     const d = destination(this.p, this.room)
-    if (this.p.hp && !this.hiddenOffer && !this.victory && d >= 0 && !this.locked && this.gate <= 0)
+    if (
+      !this.finalLoot &&
+      this.p.hp &&
+      !this.hiddenOffer &&
+      !this.victory &&
+      d >= 0 &&
+      !this.locked &&
+      this.gate <= 0
+    )
       this.enter(this.room.edges[d], opposite(d))
   }
 
@@ -280,7 +365,7 @@ export class Run extends Arena {
     return this.stage === 2 ? 'night' : 'altar'
   }
   get atSite() {
-    return !!this.sideSite && !this.locked && dist(this.p, { x: 180, y: 135 }) < 24
+    return !!this.sideSite && !this.locked && dist(this.p, { x: 169, y: 131 }) < 39
   }
   get contraband() {
     return draw(new Random(this.room.seed).fork('night'), 2)
@@ -298,8 +383,8 @@ export class Run extends Arena {
       this.oath = true
     }
     this.purchasedRelic = true
-    this.gold -= this.fee
-    this.spent += this.fee
+    this.purchases++
+    this.pay(this.fee)
     return true
   }
   get near() {
@@ -308,6 +393,7 @@ export class Run extends Arena {
   get facility() {
     const r = this.room
     return (
+      this.finalLoot ||
       r.kind === 'portal' ||
       (r.kind === 'boss' && this.floor < 3) ||
       (r.kind === 'event' && !r.opened) ||
@@ -412,12 +498,12 @@ export class Run extends Arena {
     )
       return false
     const rng = new Random(r.seed).fork('market:' + r.refreshes)
-    let next = marketPool(rng, Math.min(this.floor, 3))
-    while (next.every((id, i) => id === r.stock[i])) next = marketPool(rng, Math.min(this.floor, 3))
+    let next = marketPool(rng, Math.min(this.floor, 3), this.researched)
+    while (next.every((id, i) => id === r.stock[i]))
+      next = marketPool(rng, Math.min(this.floor, 3), this.researched)
     r.stock = next
     r.refreshes++
-    this.gold--
-    this.spent++
+    this.pay(1)
     return true
   }
   take(id: string, slot = -1) {
@@ -425,8 +511,14 @@ export class Run extends Arena {
       isShop = r.kind === 'shop',
       stock = isShop ? r.stock : r.loot
     const i = stock.indexOf(id),
-      cost = isShop ? catalog[id]?.price : 0
-    if (!this.near || (!isShop && !r.opened) || i < 0 || this.gold < cost || !catalog[id]?.price)
+      cost = isShop ? (this.researched.includes(id) ? 3 : catalog[id]?.price) : 0
+    if (
+      !this.near ||
+      (!isShop && !r.opened) ||
+      i < 0 ||
+      this.gold < cost ||
+      (!catalog[id]?.price && !this.researched.includes(id))
+    )
       return false
     if (slot < 0) {
       if (!this.insert(instance(id))) return false
@@ -436,8 +528,10 @@ export class Run extends Arena {
       this.discard(old)
       r.ground.push(old)
     }
-    this.spent += cost
-    this.gold -= cost
+    if (cost) {
+      this.purchases++
+      this.pay(cost)
+    }
     stock.splice(i, 1)
     return true
   }
