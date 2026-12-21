@@ -85,7 +85,7 @@ it('黑市与复活契约限购、距离和复活优先级', () => {
   expect(a.bargain()).toBe(false)
   a.p.x = 180
   expect(a.bargain()).toBe(true)
-  expect(a.owns(a.contraband)).toBe(true)
+  expect(a.keysHeld).toBe(1)
   expect(a.bargain()).toBe(false)
   a.beginStage(3)
   a.p.x = 180

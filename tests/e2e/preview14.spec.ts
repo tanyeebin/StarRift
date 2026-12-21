@@ -63,7 +63,7 @@ test('购买全部旅伴并在地牢移动，检查跟随距离、黑市与祭�
         await page.waitForTimeout(300)
         await page.screenshot({ path: 'artifacts/site14-' + i + '.png' })
         await page.keyboard.press('e')
-        await expect(page.locator('[data-action="bargain"]')).toBeVisible()
+        await expect(page.locator('[data-action="bargain"],[data-action="night:0"]')).toBeVisible()
         await page.screenshot({ path: 'artifacts/deal14-' + i + '.png' })
         await page.keyboard.press('Escape')
       }

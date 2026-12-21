@@ -1,4 +1,5 @@
 import { playerFrame } from './performance'
+import { design } from '../data/heirlooms'
 import { arms, type Gear } from '../data/weapons'
 import { at, dir, solid, dist } from '../core/math'
 import type { Arena } from './arena'
@@ -20,13 +21,15 @@ export function weaponPose(a: Arena, w: Gear, contact = false) {
   const flip = Math.cos(aim) < 0 ? -1 : 1
   const frame = contact ? undefined : playerFrame(p.hero, w)
   const swing = frame?.twist ?? 0
-  const diagonal = ['sword', 'hammer', 'staff', 'global', 'meteor'].includes(d.kind)
+  const diagonal = !!design[w.id] || ['sword', 'hammer', 'staff', 'global', 'meteor'].includes(d.kind)
   const turn = diagonal ? Math.PI / 4 : 0
   const rotation = aim + flip * swing
   const center = at(hand, rotation, 12 + (frame?.reach ?? 0))
   const long = ['sniper', 'rocket_launcher', 'gatling', 'stellar_cannon', 'laser_gun'].includes(w.id)
   const tip = diagonal
-    ? [16, 7]
+    ? design[w.id]
+      ? [21, 3]
+      : [16, 7]
     : d.kind === 'bow'
       ? [22, 11.5]
       : [long ? 22 : 20, w.id === 'laser_gun' ? 10.5 : 11]

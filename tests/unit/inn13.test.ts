@@ -119,7 +119,7 @@ it('局内钱袋、护盾及技能代付不会重复扣费', () => {
   a.talents = new Set(['goldbody', 'credit', 'stake', 'luxury'])
   a.changeBand()
   expect(a.p.shield).toBe(4)
-  const e = mob(0, a.p.x, a.p.y, 100)
+  const e = mob(0, a.p.x, a.p.y, 200)
   a.enemies = [e]
   a.p.mp = 0
   const w = gear('typhoon')
@@ -128,6 +128,6 @@ it('局内钱袋、护盾及技能代付不会重复扣费', () => {
   expect(a.spent).toBe(4)
   expect(a.p.shield).toBe(3)
   expect(a.buffs.luxury).toBe(8)
-  expect(e.hp).toBe(44)
+  expect(e.hp).toBe(200 - 63 * 2)
   expect(a.pay(17)).toBe(false)
 })

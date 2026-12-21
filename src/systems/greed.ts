@@ -8,6 +8,7 @@ import { ascend } from './ascent'
 import { mark } from './hazards'
 import { shoot } from './attack'
 export const ruler = '万金之主 · 米达斯'
+export const tributeCost = (gold: number) => Math.min(24, gold)
 export function offer(a: Run, k: string) {
   if (!a.atGreed || !a.p.hp || a.choice) return false
   const r = new Random(a.room.seed).fork('greed')
@@ -31,7 +32,7 @@ export function offer(a: Run, k: string) {
     a.usurper = true
     a.message = '神像震怒 · 夺得 8 金'
   } else {
-    const fee = k === 'all' ? a.gold : Number(k)
+    const fee = k === 'all' ? tributeCost(a.gold) : Number(k)
     if (!['3', '6', '10', 'all'].includes(k) || !fee || a.gold < fee) return false
     if (k === 'all') {
       const bonus = Math.min(6, Math.ceil(fee / 4))

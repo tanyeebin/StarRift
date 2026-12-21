@@ -1,3 +1,4 @@
+export let vault: HTMLImageElement, stair: HTMLImageElement
 import { decode } from './progress'
 import type { Pen } from './pixel'
 export let king: HTMLImageElement, idol: HTMLImageElement, inn: HTMLImageElement, friends: HTMLImageElement
@@ -22,6 +23,10 @@ export async function loadGuild() {
   king.src = import.meta.env.BASE_URL + 'assets/midas13.png'
   idol.src = import.meta.env.BASE_URL + 'assets/finery13.png'
 
+  vault = new Image()
+  stair = new Image()
+  vault.src = import.meta.env.BASE_URL + 'assets/vault18.png'
+  stair.src = import.meta.env.BASE_URL + 'assets/stair18.png'
   inn = new Image()
   friends = new Image()
   guild = new Image()
@@ -36,6 +41,8 @@ export async function loadGuild() {
     decode(pets),
     decode(king),
     decode(idol),
+    decode(vault),
+    decode(stair),
     decode(inn),
     decode(friends),
     decode(guild),

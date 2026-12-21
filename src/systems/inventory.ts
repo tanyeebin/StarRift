@@ -24,7 +24,8 @@ export class Inventory {
     }
   }
   put(i: number, e: Entry) {
-    if (!Number.isInteger(i) || i < 0 || i >= 8 || (i < 2 && e && 'item' in e)) return false
+    if (!Number.isInteger(i) || i < 0 || i >= this.bag.length + 2 || (i < 2 && e && 'item' in e))
+      return false
     if (i < 2) this.slots[i] = e as Gear | null
     else this.bag[i - 2] = e
     if (!this.slots[this.active]) this.active = this.slots[0] ? 0 : 1

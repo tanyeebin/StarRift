@@ -116,7 +116,10 @@ test('恶魔在商店丢弃、离开落点、返回拾取及支线设施', async
     await page.waitForTimeout(1800)
     await page.screenshot({ path: 'artifacts/wayside' + stage + '.png' })
     await page.keyboard.press('e')
-    await click('bargain')
+    if (stage === 2) {
+      await click('night:0')
+      await click('bargain:0:gold')
+    } else await click('bargain')
   }
   expect(await page.evaluate(() => (window as any).riftLab.oath)).toBe(true)
   expect(errors).toEqual([])

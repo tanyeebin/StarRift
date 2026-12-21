@@ -93,15 +93,16 @@ export function actor(
   g.drawImage(sheet.canvas, -columns.length / 2, 22 - rowsToDraw.indexOf(54))
 }
 export function opponent(p: Pen, a: Arena, e: Enemy) {
+  const realm = e.native >= 0 ? e.native : a.theme
   const captain = e.mode === 'captain'
   const id = captain
-    ? a.theme >= 7
-      ? 156 + a.theme - 7
-      : 45 + a.theme
+    ? realm >= 7
+      ? 156 + realm - 7
+      : 45 + realm
     : e.variant === 2
-      ? 96 + a.theme
-      : 52 + a.theme * 4 + (e.variant === 3 ? 3 : e.type)
-  const motion = hostileFrame(e, a.theme)
+      ? 96 + realm
+      : 52 + realm * 4 + (e.variant === 3 ? 3 : e.type)
+  const motion = hostileFrame(e, realm)
   const s = motion ?? walking(e.moving ? e.walk : 0)
   const g = p.g
   const fall = Math.min(1, e.death / 0.27)

@@ -90,7 +90,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
   if (spec && spec.power !== 'legacy') {
     const { power, index, tint } = spec,
       color = '#' + tint,
-      damage = (32 + (index % 5) * 2) * double
+      damage = Math.ceil((32 + (index % 5) * 2) * spec.scale) * double
     if (['rift', 'slow', 'freeze'].includes(power)) a.bullets = a.bullets.filter((v) => !v.source)
     if (power === 'tide' || power === 'quake') a.shield(2)
     if (power === 'root') a.heal(1)
@@ -121,7 +121,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
   }
   switch (id) {
     case 'sunforge':
-      a.blast(p, 78, 36 * double, w)
+      a.blast(p, 78, 44 * double, w)
       for (const e of a.enemies) if (dist(p, e) < 78) status(e, 'burn', 4)
       a.shield(2)
       break
@@ -133,7 +133,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
           kind: 'meteor',
           life: 0.26 + j * 0.23,
           r: 46,
-          damage: 19 * double,
+          damage: 32 * double,
           gun: w,
         })
       break
@@ -144,7 +144,7 @@ export function special(a: Arena, w: Gear, c: Controls, dt: number) {
       for (const e of a.enemies) {
         a.effect(e, 'burst', ice ? '#95edff' : '#ffcd43', 22, 0.44)
         if (ice) status(e, 'freeze', 2)
-        a.hit(e, (ice ? 28 : 25 + 3 * Math.min(5, Math.floor(a.gold / 5))) * double, w, false)
+        a.hit(e, (ice ? 63 : 57 + 3 * Math.min(5, Math.floor(a.gold / 5))) * double, w, false)
       }
       break
     }

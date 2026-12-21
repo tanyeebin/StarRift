@@ -1100,6 +1100,20 @@ body:has(#overlay:not(:empty)) .pads {
   aspect-ratio: 1;
   background: radial-gradient(ellipse, #231735ed 12%, #181124b0 49%, transparent 71%);
 }
+.sovereign.east {
+  left: auto;
+  right: 0.2%;
+}
+@media (pointer: coarse) {
+  .sovereign {
+    top: 26%;
+    width: 11%;
+    left: 2%;
+  }
+  .sovereign.east {
+    right: 2%;
+  }
+}
 .sovereign:before {
   content: '';
   position: absolute;
@@ -1383,4 +1397,51 @@ html:lang(en) .planShelf .sprite {
   background: url('/assets/friends13.png') no-repeat;
   background-size: 500%;
   image-rendering: pixelated;
+}
+
+.night {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6cqw;
+  margin: 1cqw;
+}
+.night button {
+  white-space: normal;
+  line-height: 1.35;
+  padding: 0.65cqw;
+}
+.night small {
+  color: #d4c6f5;
+  font-size: 1.1cqw;
+}
+
+.rites {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4cqw;
+}
+.rites > div {
+  background: #171832ad;
+  padding: 0.45cqw;
+  border: 1px solid #78556a;
+}
+.rites > div:only-child {
+  grid-column: 1/-1;
+}
+.rites p {
+  font-size: 1.04cqw;
+  margin: 0.22cqw;
+}
+.rites.targets {
+  grid-template-columns: repeat(4, 1fr);
+}
+.rites button {
+  font-size: 1.15cqw;
+  padding: 0.38cqw;
+}
+
+.rites button:hover:enabled,
+.rites button:focus-visible,
+.night button:hover:enabled {
+  transform: none;
 }

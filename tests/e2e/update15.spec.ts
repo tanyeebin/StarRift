@@ -15,7 +15,7 @@ test('真实资源解码进度，失败重试和加载提示', async ({ page }) 
   await page.screenshot({ path: 'artifacts/load15.png' })
   await expect(page.locator('#voyage')).toHaveCount(0)
   expect(errors).toEqual([])
-  await expect(page.locator('.version')).toHaveText('v0.17.0')
+  await expect(page.locator('.version')).toHaveText('v0.18.0')
 })
 test('第三层真掉落，两个出口，取消离开、捡取图纸并带回', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)

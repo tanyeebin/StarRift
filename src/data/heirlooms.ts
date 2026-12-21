@@ -35,7 +35,18 @@ doomsday 末日龙息 80 staff ff3631 burn
 crown 金权 70 staff ffcc41 legacy`
 export const designs = rows.split('\n').map((row, index) => {
   const [id, name, fee, kind, tint, power] = row.split(' ')
-  return { id, name, fee: Number(fee), kind, tint, power, index }
+  const floor = index === 33 ? 3 : 1 + Math.floor(index / 9)
+  return {
+    floor,
+    scale: [1.2, 1.65, 2.25, 4][floor - 1],
+    id,
+    name,
+    fee: Number(fee),
+    kind,
+    tint,
+    power,
+    index,
+  }
 })
 export const design = Object.fromEntries(designs.map((d) => [d.id, d]))
 export const newDesigns = designs.filter((d) => d.power !== 'legacy')

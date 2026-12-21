@@ -1,3 +1,4 @@
+import { modes, milestones } from '../data/fate'
 import { ledger, orders, goals } from './quests'
 import { guildData, guildValid } from './guild'
 import { Random } from '../core/random'
@@ -49,6 +50,8 @@ export function fresh() {
     ...visit(),
     settings: { language: 'zh', muted: false, music: 40, sound: 50, reduce: false, zoom: 0, numbers: true },
     topRuns: [] as Score[],
+    records: {} as Record<string, number[]>,
+    lastSeed: null as number | null,
     runInProgress: '',
     lastSettledRunId: '',
   }
@@ -64,6 +67,12 @@ export function valid(s: Save) {
     const h = s.hubStock
     return (
       s.schemaVersion === 1 &&
+      !!s.records &&
+      typeof s.records === 'object' &&
+      !Array.isArray(s.records) &&
+      Object.keys(s.records).every((k) => modes.includes(k)) &&
+      Object.values(s.records).every((v) => Array.isArray(v) && v.length <= 3 && v.every(nat)) &&
+      (s.lastSeed === null || (nat(s.lastSeed) && s.lastSeed <= 4294967295)) &&
       guildValid(s) &&
       Array.isArray(s.tasks.active) &&
       s.tasks.active.every((i) => nat(i) && orders[i]) &&
@@ -167,10 +176,18 @@ export function reroll(s: Save, tab: 'weapon' | 'buff') {
   else s.metaGold--
   return true
 }
-export function settle(s: Save, score: Score, gold: number, win: boolean, rank = true, floor = 3) {
+export function settle(
+  s: Save,
+  score: Score,
+  gold: number,
+  win: boolean,
+  rank = true,
+  floor = 3,
+  story = true,
+) {
   if (!nat(gold) || !score.runId || s.runInProgress !== score.runId || score.runId === s.lastSettledRunId)
     return false
-  if (win) s.difficulty = Math.min(10, s.difficulty + (floor === 4 ? 2 : 1))
+  if (win && story) s.difficulty = Math.min(10, s.difficulty + (floor === 4 ? 2 : 1))
   s.metaGold += win ? gold : Math.floor(gold / 2)
   if (win && rank)
     s.topRuns = [...s.topRuns, score]
@@ -180,6 +197,16 @@ export function settle(s: Save, score: Score, gold: number, win: boolean, rank =
   s.runInProgress = ''
   Object.assign(s, visit())
   return true
+}
+export function recordChallenge(s: Save, key: string, score: number) {
+  if (!modes.includes(key) || !nat(score) || !score) return ''
+  s.records[key] = [...(s.records[key] || []), score]
+    .sort((x, y) => (key === 'mirror' ? x - y : y - x))
+    .slice(0, 3)
+  const [goal, look] = milestones[key]
+  if (score < goal || s.guild.skins.includes(look)) return ''
+  s.guild.skins.push(look)
+  return look
 }
 export class Storage {
   data = fresh()
@@ -191,6 +218,8 @@ export class Storage {
       if (this.raw) {
         const s = JSON.parse(this.raw)
         if (s.schemaVersion === 1 && s.settings) {
+          s.records ??= {}
+          s.lastSeed ??= null
           s.difficulty ??= 0
           s.tasks ??= ledger()
           s.guild ??= guildData()

@@ -250,7 +250,7 @@ function perkBook(selected: string, tabs: string) {
     'coins',
     '金铸神恩',
     '每献上 4 金，攻击与护盾各加 1，向上取整，最多加 6。',
-    '贪婪之神 · 献上全部金币',
+    '贪婪之神 · 献祭至多 24 金',
   )
   const scroll = selected.endsWith('-card') ? (document.querySelector('.perks .shelf')?.scrollTop ?? 0) : 0
   const [g, k] = selected.split('-').map(Number),

@@ -36,6 +36,7 @@ export function mob(
   name = ['苔团', '芽刺怪', '藤甲兽'][type],
 ) {
   return {
+    native: -1,
     death: 0,
     appear: 0,
     awakened: -1,
@@ -258,6 +259,7 @@ export class Arena extends Inventory {
 
   boxes: Box[] = forest
   fallen: Enemy[] = []
+  reflection?: Arena
   enemies: Enemy[] = []
   bullets: Bullet[] = []
   spareShots: Bullet[] = []
@@ -382,7 +384,16 @@ export class Arena extends Inventory {
     )
       d = e.hp
     this.cues.add('hit')
-    e.hp = Math.max(0, round(e.hp - d))
+    if (e.mode === 'mirror' && this.reflection) {
+      const b = this.reflection
+      b.locked = true
+      b.hurt(d)
+      b.locked = false
+      const remaining = round(b.p.hp + b.p.shield + b.earth)
+      if (remaining >= e.hp) return
+      d = e.hp - remaining
+      e.hp = remaining
+    } else e.hp = Math.max(0, round(e.hp - d))
     e.flash = e.boss ? 0.18 : 0.11
     this.effect(e, 'hit', '#ffe7a1', 8, 0.35, dir(this.p, e), String(round(d)), w?.id)
     if (!e.hp) {
@@ -555,7 +566,7 @@ export class Arena extends Inventory {
             y = e.y,
             warning = e.warn,
             burst = e.burst
-          ai(this, e, dt)
+          if (e.mode !== 'mirror') ai(this, e, dt)
           if (!e.boss) {
             e.moving = e.x !== x || e.y !== y
             e.release = (warning > 0 && e.warn <= 0) || e.burst < burst ? 0.42 : Math.max(0, e.release - dt)
@@ -564,7 +575,7 @@ export class Arena extends Inventory {
         }
       }
       tickBullets(this, dt)
-      if (this.enemies.some((e) => e.boss && e.hp <= 0)) {
+      if (!this.enemies.some((e) => e.boss && e.hp > 0) && this.enemies.some((e) => e.boss && e.hp <= 0)) {
         this.enemies = []
         this.dangers = []
         this.ice = []

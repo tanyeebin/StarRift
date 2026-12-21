@@ -17,11 +17,12 @@ export async function loadCourt() {
     }),
   )
 }
-export function medallion(k: number, v: number, phase: number) {
+export function medallion(k: number, v: number, phase: number, slot = 0) {
   const id = k * 3 + v
   return (
     '<aside class="sovereign phase' +
     phase +
+    (slot === 1 ? ' east' : '') +
     '" aria-hidden="true"><div style="background-position:' +
     (id % 6) * 20 +
     '% ' +

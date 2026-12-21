@@ -22,6 +22,7 @@ export function home(seated = false) {
       tag(240, 158, button('guild', '公会建设')) +
       tag(64, 164, button('weapon', '工匠商店')) +
       tag(417, 160, button('roster', heroes[s.selectedCharacterId].name + ' · 角色台')) +
+      tag(131, 225, button('below', s.settings.language === 'en' ? 'B1' : '地下层')) +
       tag(63, 225, button('seat', seated ? '起身' : '入座')) +
       tag(416, 228, button('board', '战绩布告栏')) +
       tag(416, 184, button('jobs', '公会委托')) +

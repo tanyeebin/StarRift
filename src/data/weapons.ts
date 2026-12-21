@@ -413,11 +413,11 @@ weapon(
   0,
   0,
   14,
-  '日冕斩 · 近身爆发 36 伤害并灼烧，获得 2 盾',
+  '日冕斩 · 近身爆发 44 伤害并灼烧，获得 2 盾',
   2,
   5,
 )
-weapon('comet', '彗星轨炮', 0, 'gun', 7, 0.21, 490, 0, 7, '双轨速射 · 瞄准点连续三次陨击，各 19 伤害', 2, 6)
+weapon('comet', '彗星轨炮', 0, 'gun', 7, 0.21, 490, 0, 7, '双轨速射 · 瞄准点连续三次陨击，各 32 伤害', 2, 6)
 weapon(
   'typhoon',
   '极夜风暴',
@@ -428,7 +428,7 @@ weapon(
   310,
   0,
   7,
-  '三重风刃 · 全场冰封，造成 28 伤害并消除敌弹',
+  '三重风刃 · 全场冰封，造成 63 伤害并消除敌弹',
   3,
   7,
 )
@@ -442,7 +442,7 @@ weapon(
   288,
   0,
   8,
-  '米达斯专属 · 金潮造成 25 伤害，每 5 金追加 3，至多追加 15',
+  '米达斯专属 · 金潮造成 57 伤害，每 5 金追加 3，至多追加 15',
   2,
   6,
 )
@@ -473,4 +473,13 @@ for (const { id, name, kind, power, index } of newDesigns) {
     2,
     5 + (index % 3),
   )
+}
+
+for (const { id, scale, floor } of designs) {
+  const d = arms[id]
+  // Minimum sustained base damage, including a full draw for bows.
+  const target = [40, 58, 90, 170][floor - 1]
+  d.max = Math.max(Math.ceil(d.max * scale), Math.ceil(target * (d.cd + d.charge)))
+  d.dmg = d.charge ? Math.ceil(d.max / 2) : d.max
+  d.wait = Math.max(3, d.wait - (floor - 1) * 0.5)
 }

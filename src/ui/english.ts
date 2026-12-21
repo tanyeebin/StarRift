@@ -44,7 +44,7 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 珍贵道具=Rare item
 献祭失败=Offering failed
 贪婪之神=God of Greed
-献尽所有 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点=Offer all · +1 attack and shield per 4 gold, rounded up (max 6)
+最多扣 24 金 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点=Pay up to 24 gold · +1 attack and shield per 4 gold, rounded up (max 6)
 道具 · 3 金=Item · 3 G
 珍贵或传说武器 · 10 金=Rare or legendary weapon · 10 G
 全部献上=Offer all
@@ -140,7 +140,7 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 王冠遗物=Crown relic
 金铸神恩=Gilded boon
 每献上 4 金，攻击与护盾各加 1，向上取整，最多加 6。=Gain 1 attack and 1 shield per 4 gold offered. Round up, maximum 6.
-献上全部金币=Offer all gold
+献祭至多 24 金=Offer up to 24 gold
 有图纸？让我瞧瞧！=A blueprint? Let me see!
 好钢还得配好石！=Fine steel deserves a fine gem!
 炉火正旺，来一锤？=The forge is hot. Ready?
@@ -172,10 +172,10 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 房间=Room
 金币=Gold
 设置=Settings
-日冕斩 · 近身爆发 36 伤害并灼烧，获得 2 盾=Solar blast deals 36 and burns. Gain 2 shield
-双轨速射 · 瞄准点连续三次陨击，各 19 伤害=Twin shots. Triple meteor impact for 19 each
-三重风刃 · 全场冰封，造成 28 伤害并消除敌弹=Triple blades. Freeze all for 28 and clear shots
-米达斯专属 · 金潮造成 25 伤害，每 5 金追加 3，至多追加 15=Midas wave deals 25 plus 3 per 5 gold up to 15 bonus
+日冕斩 · 近身爆发 44 伤害并灼烧，获得 2 盾=Solar blast deals 44 and burns. Gain 2 shield
+双轨速射 · 瞄准点连续三次陨击，各 32 伤害=Twin shots. Triple meteor impact for 32 each
+三重风刃 · 全场冰封，造成 63 伤害并消除敌弹=Triple blades. Freeze all for 63 and clear shots
+米达斯专属 · 金潮造成 57 伤害，每 5 金追加 3，至多追加 15=Midas wave deals 57 plus 3 per 5 gold up to 15 bonus
 黄金之躯 · 每 5 金 +1 盾，上限 4=Gold body · 1 shield per 5 gold up to 4
 富可敌国 · 每金增伤 1%，上限 20%=Fortune · 1% damage per gold up to 20%
 一掷千金 · 有余金时伤害技能耗 1 金翻倍=High stakes · Spend 1 gold to double offensive skills
@@ -236,6 +236,8 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 永久领养 · 同时出战一只=Adopt forever · One active companion
 已备好=Ready
 休息=Rest
+命运怀表=Fate watch
+起点发现隐藏宝库=Secret vault revealed at the entrance
 神秘黑市=Night market
 复活祭坛=Rebirth altar
 复活契约已生效=Rebirth pact active
@@ -339,6 +341,9 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 战绩布告栏=Guild board
 星港图鉴=Codex
 指定种子=Set seed
+本次随机种子=Next random seed
+上局种子=Last seed
+种子是地图编号。相同版本和规则下可以重走同一地图，不会恢复上一局的装备或进度。暂停或结算时可查看编号。=Replay a map with the same version and rules. Gear and progress reset. Find the seed on pause or results.
 公会委托=Guild quests
 潮核讨伐令=Tideclaw bounty
 挑战潮核巨蟹=Defeat Tideclaw

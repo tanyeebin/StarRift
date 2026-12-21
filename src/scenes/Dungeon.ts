@@ -1,4 +1,8 @@
-import { offer, ruler } from '../systems/greed'
+import { recordChallenge } from '../systems/save'
+import { wardrobe } from '../data/finery'
+import { rites } from '../data/fate'
+import { goods } from '../systems/night'
+import { tributeCost, offer, ruler } from '../systems/greed'
 import { record } from '../systems/quests'
 import { wayside } from '../art/guild'
 import { medallion } from '../art/court'
@@ -61,6 +65,7 @@ export class Dungeon extends PixelScene {
       this.bg = woodland(this.a.boxes)
     } else {
       this.a = this.run = new Run(data.seed, data.runId, store.data)
+      this.run.rule = data.rule || ''
       this.run.contract = !!data.contract
       this.run.select(data.active ?? 0)
       options(this.run)
@@ -95,7 +100,8 @@ export class Dungeon extends PixelScene {
     this.stop()
     modal(
       '暂停',
-      help +
+      (this.run ? '<p>种子 ' + this.run.seed + '</p>' : '') +
+        help +
         '<div class="row">' +
         button('continue', '继续战斗', true) +
         button('options', '游戏设置') +
@@ -109,10 +115,24 @@ export class Dungeon extends PixelScene {
     const a = this.run!
     this.stop()
     if (this.done) return
+    let prize = ''
     if (
       !store.change((s) => {
-        if (!settle(s, a.score(), a.gold, a.victory, !training && !a.contract, a.floor)) return false
-        record(s, a)
+        if (
+          !settle(
+            s,
+            a.score(),
+            a.gold,
+            a.victory,
+            !training && !a.contract && !a.rule,
+            a.floor,
+            !a.challenge,
+          )
+        )
+          return false
+        if (a.challenge) {
+          prize = recordChallenge(s, a.rule, a.points)
+        } else record(s, a)
         s.guild.plans = [...new Set([...s.guild.plans, ...a.carried])]
         return true
       })
@@ -124,8 +144,13 @@ export class Dungeon extends PixelScene {
     toast('')
     void music(a.victory ? 'win' : 'loss')
     modal(
-      a.victory ? '星核复燃　·　胜利　Lv.' + a.difficulty + ' → Lv.' + store.data.difficulty : '旅程结束',
-      result(a) +
+      a.challenge
+        ? rites[a.rule][store.data.settings.language === 'en' ? 3 : 1] + ' · ' + a.points
+        : a.victory
+          ? '星核复燃　·　胜利　Lv.' + a.difficulty + ' → Lv.' + store.data.difficulty
+          : '旅程结束',
+      (prize ? '<p class="money">★ ' + wardrobe[prize].name + ' ✓</p>' : '') +
+        result(a) +
         '<div class="row">' +
         button('copy', '复制种子') +
         button('back', '回到星港', true) +
@@ -152,12 +177,39 @@ export class Dungeon extends PixelScene {
       }
       return
     }
-    if (id === 'bargain') {
-      if (a.bargain()) {
+    if (id === 'rewind' && a.rerollSpark()) return options(a)
+    if (cmd === 'night') {
+      const row = goods[+k],
+        en = store.data.settings.language === 'en'
+      if (!row || !a.atSite) return
+      modal(
+        en ? row[3] : row[0],
+        '<p>' +
+          (en ? row[4] : row[1]) +
+          '</p><div class="row">' +
+          button('bargain:' + k + ':gold', row[2] + ' 金', true, a.gold < row[2]) +
+          button('bargain:' + k + ':hp', '−2 HP', false, a.p.hp <= 2) +
+          button('bargain:' + k + ':mp', en ? '−2 max MP' : '−2 法术上限', false, a.p.cap <= 2) +
+          button('close', '取消') +
+          '</div>',
+      )
+      return
+    }
+    if (cmd === 'bargain') {
+      if (a.bargain(k === undefined ? 0 : +k, i)) {
         close()
         void play('coin')
-        toast(a.oath && a.sideSite === 'altar' ? '复活契约已生效' : '已收入行囊')
-      } else toast('金币不足或背包已满')
+        toast(
+          a.oath && a.sideSite === 'altar'
+            ? '复活契约已生效'
+            : goods[+k][store.data.settings.language === 'en' ? 3 : 0] + ' ✓',
+        )
+      } else
+        toast(
+          store.data.settings.language === 'en'
+            ? 'Check the cost, free slots and equipped weapons'
+            : '请检查支付条件、背包空位及装备要求',
+        )
       return
     }
     if (id === 'restock') {
@@ -286,8 +338,14 @@ export class Dungeon extends PixelScene {
       this.stop()
       modal(
         '贪婪之神 · ' + a.gold + ' 金',
-        '<div class="idol"></div><p>献尽所有 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点</p><div class="row">' +
-          ['道具 · 3 金', '增益 · 6 金', '珍贵或传说武器 · 10 金', '全部献上', '偷取 8 金 · 挑战米达斯']
+        '<div class="idol"></div><p>最多扣 24 金 · 每 4 金增加 1 攻击和护盾，向上取整，最多 6 点</p><div class="row">' +
+          [
+            '道具 · 3 金',
+            '增益 · 6 金',
+            '珍贵或传说武器 · 10 金',
+            '金铸神恩 · ' + tributeCost(a.gold) + ' 金',
+            '偷取 8 金 · 挑战米达斯',
+          ]
             .map((v, i) =>
               button(
                 'tribute:' + ['3', '6', '10', 'all', 'steal'][i],
@@ -306,12 +364,37 @@ export class Dungeon extends PixelScene {
     if (a.atSite) {
       this.stop()
       const night = a.sideSite === 'night'
+      if (night) {
+        const en = store.data.settings.language === 'en'
+        modal(
+          '神秘黑市 · ' + a.gold + ' 金',
+          '<div class="night">' +
+            goods
+              .map(([name, text, price, n, d], j) =>
+                button(
+                  'night:' + j,
+                  '<b>' +
+                    (en ? n : name) +
+                    ' · ' +
+                    price +
+                    ' 金</b><br><small>' +
+                    (a.bought.has(j) ? '已成交' : en ? d : text) +
+                    '</small>',
+                  false,
+                  a.bought.has(j),
+                ),
+              )
+              .join('') +
+            '</div>' +
+            button('close', '返回'),
+          78,
+        )
+        return
+      }
       modal(
-        (night ? '神秘黑市' : '复活祭坛') + '　·　' + a.gold + ' 金',
+        '复活祭坛' + '　·　' + a.gold + ' 金',
         '<p>' +
-          (night
-            ? arms[a.contraband].name + '　' + arms[a.contraband].info
-            : '本局抵御一次致命伤，回满生命。优先消耗自身复活能力。') +
+          '本局抵御一次致命伤，回满生命。优先消耗自身复活能力。' +
           '</p>' +
           button(
             'bargain',
@@ -555,12 +638,22 @@ export class Dungeon extends PixelScene {
       extra += mapView(r, true)
       if (r.locked && r.pairs().length) extra += hint + '可融合 · 清场后确认</div>'
       const boss = r.enemies.find((e) => e.boss)
-      if (boss && !r.usurper && r.floor === 3 && !r.trial && r.time - r.bossStarted < r.limit)
+      if (
+        boss &&
+        !r.challenge &&
+        !r.usurper &&
+        r.floor === 3 &&
+        !r.trial &&
+        r.time - r.bossStarted < r.limit
+      )
         extra += '<div class="timerift">✦ 4　' + Math.ceil(r.limit - r.time + r.bossStarted) + ' s</div>'
-      if (boss)
+      const rulers = r.enemies.filter((e) => e.boss)
+      for (const [slot, boss] of rulers.entries())
         extra +=
-          (boss.name === ruler ? '' : medallion(r.theme, boss.variant, boss.phase)) +
-          '<div class="boss">' +
+          (boss.name === ruler ? '' : medallion(r.theme, boss.variant, boss.phase, slot)) +
+          '<div class="boss" style="left:' +
+          (rulers.length > 1 ? (slot ? 66 : 34) : 50) +
+          '%">' +
           boss.name +
           (secondLife(r.theme, boss.variant, r.difficulty)
             ? boss.rebirth > 0
@@ -591,7 +684,7 @@ export class Dungeon extends PixelScene {
       const age = r.time - r.arrival
       g.save()
       g.globalAlpha = Math.min(1, (1.6 - age) * 2.8, age * 6)
-      const n = r.floor + '-' + r.stage
+      const n = r.challenge ? '◆ ' + r.depth : r.floor + '-' + r.stage
       this.pen.r(184, 81, 112, 34, '#0e1136ca')
       for (const s of [-1, 1]) {
         const x = 240 + s * 49
@@ -617,12 +710,11 @@ export class Dungeon extends PixelScene {
       hud(
         a,
         r
-          ? '第 ' +
-              r.floor +
-              ' 层 · ' +
-              r.floor +
-              '-' +
-              r.stage +
+          ? (r.challenge
+              ? rites[r.rule][store.data.settings.language === 'en' ? 3 : 1] +
+                ' ' +
+                (r.rule === 'horde' ? r.waveIndex : r.depth)
+              : '第 ' + r.floor + ' 层 · ' + r.floor + '-' + r.stage) +
               ' · ' +
               r.themes.at(-1) +
               (r.trial ? ' · 试炼' : '') +

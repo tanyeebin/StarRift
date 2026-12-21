@@ -1,3 +1,6 @@
+import { lower, depthPanel, sites } from '../ui/depths'
+import { modes, price } from '../data/fate'
+import { stair, vault } from '../art/guild'
 import { task } from '../systems/quests'
 import { hall } from '../ui/guild'
 import { prepare, counters, transact } from '../systems/guild'
@@ -29,7 +32,9 @@ export class Hub extends PixelScene {
   loadout = ''
   seated = false
   busy = false
+  below = false
   enter() {
+    this.below = false
     void music('harbor')
     this.practiceSeed = randomSeed()
     this.loadout = ''
@@ -46,15 +51,20 @@ export class Hub extends PixelScene {
           this.practice.select(k === 'KeyQ' ? 1 - this.practice.active : k === 'Digit1' ? 0 : 1)
         if (k === 'Escape' && !store.error) this.click('close')
         if (k === 'KeyE' && !overlay.childElementCount) {
-          const target = [
-            { x: 240, y: 126, id: 'guild' },
-            ...counters.map((v) => ({ x: v.x, y: 84, id: 'guild:site:' + v.key })),
-            { x: 89, y: 201, id: 'seat' },
-            { x: 240, y: 84, id: 'go' },
-            { x: 92, y: 136, id: 'weapon' },
-            { x: 387, y: 135, id: 'roster' },
-            { x: 388, y: 196, id: 'board' },
-          ]
+          const target = (
+            this.below
+              ? sites
+              : [
+                  { x: 131, y: 199, id: 'below' },
+                  { x: 240, y: 126, id: 'guild' },
+                  ...counters.map((v) => ({ x: v.x, y: 84, id: 'guild:site:' + v.key })),
+                  { x: 89, y: 201, id: 'seat' },
+                  { x: 240, y: 84, id: 'go' },
+                  { x: 92, y: 136, id: 'weapon' },
+                  { x: 387, y: 135, id: 'roster' },
+                  { x: 388, y: 196, id: 'board' },
+                ]
+          )
             .sort((a, b) => dist(this.pos, a) - dist(this.pos, b))
             .find((v) => dist(this.pos, v) < 43)
           if (target) this.click(target.id)
@@ -79,6 +89,26 @@ export class Hub extends PixelScene {
   click(id: string) {
     if (this.busy) return
     this.io.clear()
+    if (this.below && id === 'close' && !overlay.childElementCount) id = 'up'
+    if (id === 'below' || id === 'up') {
+      this.below = id === 'below'
+      this.seated = false
+      this.loadout = ''
+      this.pos = this.below ? { x: 108, y: 184 } : { x: 162, y: 194 }
+      close()
+      return this.below ? lower() : home()
+    }
+    if (this.below && (['stars', 'infinite', 'arena'].includes(id) || id.startsWith('rite:')))
+      return depthPanel(id)
+    if (this.below && id === 'close') {
+      close()
+      return lower()
+    }
+    const rule = this.below && id.startsWith('depart:') ? id.slice(7) : ''
+    if (rule) {
+      if (!price(rule)) return
+      id = 'go'
+    }
     if (id === 'seat') {
       this.seated = !this.seated
       this.pos = this.seated ? { x: 63, y: 213 } : { x: 110, y: 204 }
@@ -146,7 +176,13 @@ export class Hub extends PixelScene {
     if (id === 'seed')
       modal(
         '挑战种子',
-        '<p>输入 0 至 4294967295 的整数</p><input aria-label="种子" type="number" min="0" max="4294967295"><div class="row">' +
+        '<p>种子是地图编号。相同版本和规则下可以重走同一地图，不会恢复上一局的装备或进度。暂停或结算时可查看编号。</p><p>本次随机种子 ' +
+          this.practiceSeed +
+          '</p>' +
+          (store.data.lastSeed === null ? '' : '<p>上局种子 ' + store.data.lastSeed + '</p>') +
+          '<p>输入 0 至 4294967295 的整数</p><input value="' +
+          (store.data.lastSeed ?? this.practiceSeed) +
+          '" aria-label="种子" type="number" min="0" max="4294967295"><div class="row">' +
           button('launch', '出发', true) +
           button('close', '取消') +
           '</div>',
@@ -167,6 +203,11 @@ export class Hub extends PixelScene {
       if (
         !store.change((s) => {
           if (s.runInProgress) return false
+          if (rule) {
+            if ((modes.includes(rule) && !s.difficulty) || s.metaGold < price(rule)) return false
+            s.metaGold -= price(rule)
+          }
+          s.lastSeed = seed
           s.runInProgress = runId
           return true
         })
@@ -178,6 +219,7 @@ export class Hub extends PixelScene {
       this.busy = true
       this.scene.start('Dungeon', {
         runId,
+        rule,
         seed,
         active: this.practice?.active,
         contract: id === 'contract',
@@ -203,14 +245,21 @@ export class Hub extends PixelScene {
       initialize(a, s.selectedCharacterId, s.prepWeaponId)
       if (s.prepBuffId) buffs[s.prepBuffId].apply(a)
       prepare(a, s)
-      a.boxes = [
-        { x: 0, y: 0, w: 480, h: 79 },
-        { x: 0, y: 94, w: 98, h: 62 },
-        { x: 0, y: 178, w: 90, h: 40 },
-        { x: 382, y: 95, w: 98, h: 61 },
-        { x: 382, y: 171, w: 98, h: 55 },
-        { x: 0, y: 235, w: 480, h: 35 },
-      ]
+      a.boxes = this.below
+        ? [
+            { x: 0, y: 0, w: 480, h: 100 },
+            { x: 0, y: 176, w: 75, h: 60 },
+            { x: 0, y: 238, w: 480, h: 32 },
+          ]
+        : [
+            { x: 113, y: 187, w: 32, h: 18 },
+            { x: 0, y: 0, w: 480, h: 79 },
+            { x: 0, y: 94, w: 98, h: 62 },
+            { x: 0, y: 178, w: 90, h: 40 },
+            { x: 382, y: 95, w: 98, h: 61 },
+            { x: 382, y: 171, w: 98, h: 55 },
+            { x: 0, y: 235, w: 480, h: 35 },
+          ]
       if (s.prepWeaponId && a.p.hero !== 'weapon_master') a.select(1)
     }
     const a = this.practice
@@ -238,13 +287,16 @@ export class Hub extends PixelScene {
     }
     const g = this.pen.g
     g.imageSmoothingEnabled = true
-    g.drawImage(this.bg, 0, 0, 480, 270)
+    g.drawImage(this.below ? vault : this.bg, 0, 0, 480, 270)
     g.imageSmoothingEnabled = false
     if (this.seated) {
       a.p.angle = -1.57
       a.p.walk = 0
     }
-    workshops(this.pen, t / 1000)
+    if (!this.below) {
+      workshops(this.pen, t / 1000)
+      g.drawImage(stair, 105, 167, 52, 52)
+    } else for (const { x, y } of sites) this.pen.glow(x, y, 19 + Math.sin(t / 330 + x) * 4, '#ffc46a44')
     drawArena(this.pen, a)
   }
 }

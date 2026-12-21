@@ -24,7 +24,7 @@ export function drawArena(p: Pen, a: Arena) {
   p.g.clip()
   hazards(p, a)
   p.g.restore()
-  for (const e of a.fallen) foe(p, a, e)
+  for (const e of a.fallen) if (e.mode !== 'mirror') foe(p, a, e)
   for (const z of a.zones)
     if (z.r) {
       if (z.kind === 'meteor') comet(p, z, z.life)
@@ -103,7 +103,12 @@ export function drawArena(p: Pen, a: Arena) {
       }
       p.g.restore()
     }
-    foe(p, a, e)
+    if (e.mode === 'mirror' && a.reflection) {
+      p.oval(e.x, e.y + 6, 14, 5, '#ee3366')
+      drawPlayer(p, a.reflection)
+      drawShots(p, a.reflection)
+      p.r(e.x - 12, e.y - 22, (24 * e.hp) / e.max, 2, '#ff5473')
+    } else foe(p, a, e)
   }
   if (!['eye', 'ice', 'bat'].includes(a.companion)) petMagic(p, a)
   drawShots(p, a)

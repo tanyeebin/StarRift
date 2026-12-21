@@ -1,5 +1,5 @@
 import { decode } from './progress'
-import { newDesigns } from '../data/heirlooms'
+import { designs } from '../data/heirlooms'
 import { king } from './guild'
 import { costume, suit } from '../data/finery'
 import { loadGuild } from './guild'
@@ -22,7 +22,7 @@ const refs = [
   'items/supplies',
   'ui/symbols',
 ]
-const relics = ['sunforge', 'comet', 'typhoon', 'crown', 'plan', ...newDesigns.map((d) => d.id)]
+const relics = [...designs.map((d) => d.id), 'plan']
 let tools: HTMLImageElement
 const rowOf = (id: string) => relics.indexOf(id.startsWith('plan_') ? 'plan' : id)
 const keys = [
@@ -55,7 +55,7 @@ const url = (i: number) => import.meta.env.BASE_URL + 'assets/sprites/' + refs[i
 const sprites: HTMLImageElement[] = []
 export async function atlases() {
   tools = new Image()
-  tools.src = import.meta.env.BASE_URL + 'assets/heirlooms.png'
+  tools.src = import.meta.env.BASE_URL + 'assets/forge18.png'
   await Promise.all([decode(tools), loadCourt(), loadGuild()])
   await Promise.all(
     refs.map(async (_, i) => {
@@ -68,7 +68,7 @@ export async function atlases() {
 }
 export function icon(id: string, size = 3) {
   if (rowOf(id) >= 0)
-    return `<i class="sprite" style="width:${size}cqw;height:${size}cqw;background:url('${import.meta.env.BASE_URL}assets/heirlooms.png') 0 ${(rowOf(id) * 100) / (relics.length - 1)}% / 100% auto"></i>`
+    return `<i class="sprite" style="width:${size}cqw;height:${size}cqw;background:url('${import.meta.env.BASE_URL}assets/forge18.png') 0 ${(rowOf(id) * 100) / (relics.length - 1)}% / 100% auto"></i>`
   const i = heroes[id] ? 0 : arms[id] ? 3 : items[id] ? 4 : 5
   const alias: Record<string, string> = {
     midas: 'coins',
@@ -237,7 +237,7 @@ export function lifeBar(p: Pen, e: Enemy) {
 }
 export function lootSprite(p: Pen, id: string, x: number, y: number) {
   if (rowOf(id) >= 0) {
-    p.g.drawImage(tools, 0, rowOf(id) * 24, 24, 24, x - 10, y - 10, 20, 20)
+    p.g.drawImage(tools, 0, rowOf(id) * 48, 48, 48, x - 10, y - 10, 20, 20)
     return
   }
   const i = arms[id] ? 3 : 4,
@@ -249,7 +249,7 @@ export function lootSprite(p: Pen, id: string, x: number, y: number) {
 }
 export function held(p: Pen, id: string) {
   if (rowOf(id) >= 0) {
-    p.g.drawImage(tools, 0, rowOf(id) * 24, 24, 24, -10, -10, 20, 20)
+    p.g.drawImage(tools, 0, rowOf(id) * 48, 48, 48, -10, -10, 20, 20)
     return
   }
   p.g.drawImage(sprites[3], 0, keys[3].indexOf(id) * 24, 24, 24, -10, -10, 20, 20)
