@@ -1,11 +1,14 @@
 import { decode } from './progress'
 import type { Pen } from './pixel'
 export let king: HTMLImageElement, idol: HTMLImageElement, inn: HTMLImageElement, friends: HTMLImageElement
+export let gates: HTMLImageElement
 export let landscapes: HTMLImageElement
 export let interiors: HTMLImageElement
 export let pets: HTMLImageElement
 let site: HTMLImageElement, guild: HTMLImageElement
 export async function loadGuild() {
+  gates = new Image()
+  gates.src = import.meta.env.BASE_URL + 'assets/gates17.png'
   landscapes = new Image()
   landscapes.src = import.meta.env.BASE_URL + 'assets/lands16.png'
   interiors = new Image()
@@ -26,6 +29,7 @@ export async function loadGuild() {
   inn.src = import.meta.env.BASE_URL + 'assets/hall13.png'
   friends.src = import.meta.env.BASE_URL + 'assets/friends13.png'
   await Promise.all([
+    decode(gates),
     decode(landscapes),
     decode(interiors),
     decode(site),

@@ -3,7 +3,7 @@ let completed = 0
 export function advance() {
   const box = document.getElementById('voyage')
   if (!box) return
-  const value = Math.min(100, Math.floor((++completed * 100) / 25))
+  const value = Math.min(100, Math.floor((++completed * 100) / 26))
   box.querySelector('i')!.style.width = value + '%'
   box.querySelector('aside')!.setAttribute('aria-valuenow', String(value))
   box.querySelector('#percent')!.textContent = value + '%'

@@ -309,6 +309,15 @@ input[type='range'] {
   background: #0b1229dc;
   padding: 0.3cqw 0.8cqw;
 }
+.hint.besideGate {
+  left: 57%;
+  transform: none;
+  max-width: 40%;
+  width: max-content;
+  white-space: normal;
+  line-height: 1.2;
+  text-wrap: balance;
+}
 .cards {
   display: flex;
   justify-content: center;

@@ -18,7 +18,8 @@ import { input } from '../systems/input'
 import { hud, num } from '../ui/hud'
 import { ui, overlay, close, button, modal, help, toast } from '../ui/menu'
 import { floorLoot, mapView, options, reward, prop, result } from '../ui/expedition'
-import { woodland, drawArena, door } from '../art/room'
+import { door } from '../art/doors'
+import { woodland, drawArena } from '../art/room'
 import { labels, exits } from '../world/map'
 import { dist } from '../core/math'
 import { use } from '../data/items'
@@ -490,15 +491,18 @@ export class Dungeon extends PixelScene {
     if (!store.data.settings.reduce) weather(this.pen, a.theme, a.time)
     let extra = ''
     if (r) {
+      const hint =
+        r.room.edges[2] >= 0 && !r.finalLoot ? '<div class="hint besideGate">' : '<div class="hint">'
       r.room.edges.forEach((id, i) => {
         if (id < 0) return
         const kind = r.rooms[id].kind,
           danger = ['elite', 'boss'].includes(kind)
         if (r.finalLoot) return
-        door(this.pen, i, r.locked, danger)
+        door(this.pen, i, r.locked, danger, r.theme, venue(r.room), store.data.settings.reduce ? 0 : a.time)
         if (!r.locked && dist(r.p, exits[i]) < 39)
           extra =
-            '<div class="hint">前往　' +
+            hint +
+            '前往　' +
             (danger ? '警告 · ' + labels[kind] : r.rooms[id].visited ? labels[kind] : '未知房间') +
             '</div>'
       })
@@ -537,7 +541,7 @@ export class Dungeon extends PixelScene {
                               : ''
         if (help)
           extra =
-            '<div class="hint">' +
+            hint +
             (r.localLoot ||
             r.exitGate ||
             r.atGreed ||
@@ -549,7 +553,7 @@ export class Dungeon extends PixelScene {
             '</div>'
       }
       extra += mapView(r, true)
-      if (r.locked && r.pairs().length) extra += '<div class="hint">可融合 · 清场后确认</div>'
+      if (r.locked && r.pairs().length) extra += hint + '可融合 · 清场后确认</div>'
       const boss = r.enemies.find((e) => e.boss)
       if (boss && !r.usurper && r.floor === 3 && !r.trial && r.time - r.bossStarted < r.limit)
         extra += '<div class="timerift">✦ 4　' + Math.ceil(r.limit - r.time + r.bossStarted) + ' s</div>'

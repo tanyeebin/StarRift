@@ -14,38 +14,7 @@ import { at } from '../core/math'
 import type { Arena } from '../systems/arena'
 import { arms, charge } from '../data/weapons'
 export { exits } from '../world/map'
-import { exits } from '../world/map'
 export { sanctuary as woodland } from './sanctuary'
-export function door(p: Pen, i: number, locked: boolean, danger = false) {
-  const { x, y } = exits[i],
-    g = p.g
-  g.save()
-  g.translate(x, y)
-  g.rotate((i * Math.PI) / 2)
-  p.r(-17, -21, 34, 21, '#0b1924')
-  for (const s of [-18, 13]) {
-    p.r(s, -21, 5, 22, '#957155')
-    p.r(s + 3, -17, 2, 16, '#523547')
-    for (const y of [-21, -6]) {
-      p.r(s - 1, y, 7, 6, '#57364b')
-      p.r(s - 1, y, 7, 4, '#e9b557')
-      p.r(s, y, 4, 1, '#fff5bb')
-    }
-    p.r(s + 1, -14, 3, 6, '#392641')
-    p.r(s + 2, -13, 1, 4, locked || danger ? '#ff7755' : '#88ffed')
-  }
-  if (locked) {
-    for (let j = -12; j < 14; j += 6) p.r(j, -20, 2, 20, '#ba795a')
-    p.line(-8, -16, 7, -4, '#ff6652', 2)
-    p.line(7, -16, -8, -4, '#ff6652', 2)
-  } else {
-    const co = danger ? '#ff6246' : '#83ffe0'
-    p.glow(0, -7, 23, co + '88')
-    p.line(-6, -6, 0, -12, co, 2)
-    p.line(0, -12, 6, -6, co, 2)
-  }
-  g.restore()
-}
 export function drawArena(p: Pen, a: Arena) {
   const q = a.p,
     t = a.time
