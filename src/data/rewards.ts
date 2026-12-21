@@ -99,7 +99,7 @@ export const wealth = {
   huntergold: '赏金猎人 · 击败精英 +3 金',
   luxury: '奢侈主义 · 消费后 8 秒攻速 +25%',
 }
-const talents: Record<string, string> = {
+export const talents: Record<string, string> = {
   ...wealth,
   ember_oath: '火誓 · 每 5 杀回复 1 生命',
   moon_well: '月井 · 每 4 杀回复 1 法术',

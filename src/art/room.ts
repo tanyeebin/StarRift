@@ -1,5 +1,5 @@
 import { costume } from '../data/finery'
-import { companion } from './guild'
+import { petMagic, petActor } from './petMagic'
 import { leading } from '../systems/performance'
 import { weaponPose } from '../systems/pose'
 import { comet, beam } from './surge'
@@ -76,16 +76,15 @@ export function drawArena(p: Pen, a: Arena) {
     p.oval(c.x, c.y, 3, 4, '#ffab12')
     p.r(c.x - 1, c.y - 2, 1, 4, '#fffad1')
   }
-  if (a.mark && a.mark.hp > 0) p.oval(a.mark.x, a.mark.y - a.mark.r - 8, 3, 3, '#ff75bc')
-  if (a.companion)
-    companion(p, a.companion, a.friend.x, a.friend.y, t, a.petWalk, a.time - a.petAction, a.petFacing)
+  if (['eye', 'ice', 'bat'].includes(a.companion)) petMagic(p, a)
   if (a.buffs.double) {
     p.g.save()
     p.g.globalAlpha = 0.5
-    p.g.translate(a.friend.x - q.x, a.friend.y - q.y)
+    p.g.translate(a.friend.x - q.x, a.friend.y - q.y - 15)
     drawPlayer(p, a)
     p.g.restore()
   }
+  if (a.companion) petActor(p, a)
   if (a.pet) {
     const { x, y } = a.pet
     p.oval(x, y - 3, 5, 5, '#ffcc4d')
@@ -129,13 +128,15 @@ export function drawArena(p: Pen, a: Arena) {
       p.g.clip()
       const end = at(e, e.angle, e.type === 1 ? 180 : 110)
       if (e.type === 0) p.oval(e.x, e.y, 20, 20, '#fb4f4144')
-      else p.line(e.x, e.y, end.x, end.y, '#ff755699', 2)
-      p.r(e.x - 1, e.y - 25, 3, 5, '#ffcb52')
-      p.r(e.x - 1, e.y - 19, 3, 2, '#ffcb52')
+      else {
+        p.line(e.x, e.y, end.x, end.y, '#2b0c26b8', 3)
+        p.line(e.x, e.y, end.x, end.y, '#ff825c', 1)
+      }
       p.g.restore()
     }
     foe(p, a, e)
   }
+  if (!['eye', 'ice', 'bat'].includes(a.companion)) petMagic(p, a)
   drawShots(p, a)
 }
 export function drawPlayer(p: Pen, a: Arena) {
@@ -260,7 +261,23 @@ function drawShots(p: Pen, a: Arena) {
       missile(p, b, b.gun.id, a.time)
       continue
     }
-    const color = a.companion === 'fire' ? '#ff7224' : '#43fffb',
+    const flame = b.petShot === 'fire',
+      fox = b.petShot === 'fox'
+    if (flame || fox) {
+      for (let i = 11; i > 0; i--) {
+        const t = at(b, b.dir, -i * 1.5)
+        t.y += Math.sin(i * 0.53 - a.time * 24) * i * 0.24
+        p.oval(
+          t.x,
+          t.y,
+          Math.ceil((12 - i) * 0.32),
+          Math.ceil((12 - i) * 0.32),
+          flame ? '#ff501b' : '#b545f7',
+        )
+        p.r(t.x, t.y, 2, 2, flame ? '#ffd635' : '#ffbdfc')
+      }
+    }
+    const color = flame ? '#ffad24' : fox ? '#ff8cff' : '#43fffb',
       tail = at(b, b.dir, -6)
     p.line(tail.x, tail.y, b.x, b.y, color + '90', 2)
     p.glow(b.x, b.y, 8, color + '88')

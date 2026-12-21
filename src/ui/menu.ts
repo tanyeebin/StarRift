@@ -28,7 +28,6 @@ let chatter = 0
 function silence() {
   window.clearInterval(painting)
   window.clearInterval(chatter)
-  overlay.onpointermove = null
 }
 export function modal(
   title: string,
@@ -39,56 +38,70 @@ export function modal(
 ) {
   silence()
   const shop = venue === 8
-  const theme = shop
-    ? 'market'
-    : venue >= 5
-      ? 'oracle'
-      : venue >= 0
-        ? 'vault'
-        : title.includes('选择星火')
-          ? 'spark'
-          : title.includes('设置')
-            ? 'settings'
-            : content.includes('pockets')
-              ? 'bag'
-              : title.includes('最快通关')
-                ? 'board'
-                : title.includes('旅团成员')
-                  ? 'tank'
-                  : 'default'
-  const badge = venue < 0 ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
-  const hero = shop ? 'dealer' : subject
+  const host = venue === 9 || venue === 10
+  const theme = host
+    ? venue === 9
+      ? 'smithy'
+      : 'tavern'
+    : shop
+      ? 'market'
+      : venue >= 5
+        ? 'oracle'
+        : venue >= 0
+          ? 'vault'
+          : title.includes('选择星火')
+            ? 'spark'
+            : title.includes('设置')
+              ? 'settings'
+              : content.includes('pockets')
+                ? 'bag'
+                : title.includes('最快通关')
+                  ? 'board'
+                  : title.includes('旅团成员')
+                    ? 'tank'
+                    : 'default'
+  const badge = venue < 0 || shop || host ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
   const art =
     '<img src="' +
-    figure(hero) +
+    figure(subject) +
     '" alt=""><canvas class="detail" width="168" height="384" aria-hidden="true"></canvas>'
-  const guide = shop
-    ? '<aside class="dealer"><span>欢迎光临！</span><div class="seeker">' +
-      art +
-      '<i><b></b></i><i><b></b></i></div></aside>'
-    : ['spark', 'oracle', 'vault', 'tank'].includes(theme)
-      ? '<div class="adventurer">' + art + '</div>'
-      : ''
+  const lines =
+    venue === 9
+      ? [
+          title.includes('蓝图')
+            ? '有图纸？让我瞧瞧！'
+            : content.includes('socket:')
+              ? '好钢还得配好石！'
+              : '炉火正旺，来一锤？',
+          '握稳了，试试手感！',
+          '火星烫，往后站点！',
+        ]
+      : venue === 10
+        ? [
+            store.data.drink ? '你的那杯备好啦。' : '坐吧，喝点什么？',
+            '果酒里有森林的香气。',
+            '路上小心，等你回来。',
+          ]
+        : ['欢迎光临！', '请尽情购买！', '祝你一路顺风。', '想看看我的珍藏吗？']
+  const guide = host
+    ? '<aside class="keeper"><span>' + lines[0] + '</span><div class="artisan"></div></aside>'
+    : shop
+      ? '<aside class="dealer"><span>欢迎光临！</span><img class="veil" alt="" src="' +
+        import.meta.env.BASE_URL +
+        'assets/veil16.png"></aside>'
+      : ['spark', 'oracle', 'vault', 'tank'].includes(theme)
+        ? '<div class="adventurer">' + art + '</div>'
+        : ''
   ui.inert = true
   overlay.innerHTML = localize(
-    `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${shop ? '' : badge}${content}</section></div>`,
+    `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${badge}${content}</section></div>`,
   )
   const detail = overlay.querySelector<HTMLCanvasElement>('.detail')
-  if (detail && !store.data.settings.reduce) painting = animateFigure(detail, hero)
-  if (shop) {
-    const guide = overlay.querySelector<HTMLElement>('.dealer')!,
+  if (detail && !store.data.settings.reduce) painting = animateFigure(detail, subject)
+  if (shop || host) {
+    const guide = overlay.querySelector<HTMLElement>('.dealer,.keeper')!,
       bubble = guide.querySelector('span')!
     let index = 0
-    const lines = ['欢迎光临！', '请尽情购买！', '祝你一路顺风。', '想看看我的珍藏吗？']
-    overlay.onpointermove = (e) => {
-      const box = overlay.getBoundingClientRect()
-      const face = guide.querySelector('.seeker')!.getBoundingClientRect()
-      const dx = e.clientX - face.left - face.width * 0.52,
-        dy = e.clientY - face.top - face.height * 0.17
-      const len = Math.max(Math.hypot(dx, dy), box.width * 0.05)
-      guide.style.setProperty('--lookX', (dx / len) * 38 + '%')
-      guide.style.setProperty('--lookY', (dy / len) * 27 + '%')
-    }
     chatter = window.setInterval(() => {
       if (!guide.isConnected) {
         silence()

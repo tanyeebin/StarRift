@@ -671,6 +671,7 @@ button.gold:focus-visible {
     transform: translateY(0.5cqw);
   }
 }
+.keeper span,
 .dealer span {
   background: #fff3d6;
   color: #372044;
@@ -682,6 +683,7 @@ button.gold:focus-visible {
   font-weight: bold;
   position: relative;
 }
+.keeper span:after,
 .dealer span:after {
   content: '';
   position: absolute;
@@ -1028,37 +1030,12 @@ body:has(#overlay:not(:empty)) .pads {
   width: 19cqw;
   max-width: none;
 }
-.seeker {
-  width: 100%;
-  position: relative;
-}
-.seeker img,
+.dealer .veil,
 .adventurer img {
   display: block;
   image-rendering: pixelated;
   width: 100%;
   filter: drop-shadow(0 0 1.2cqw #a67cff4a);
-}
-.seeker i {
-  position: absolute;
-  top: 14.9%;
-  left: 49%;
-  width: 6%;
-  height: 2.5%;
-  background: #b5fff8;
-  box-shadow: 0 0 0.7cqw #53fffa;
-  transform: skewY(13deg);
-}
-.seeker i:last-child {
-  left: 60%;
-  transform: skewY(-13deg);
-}
-.seeker i b {
-  content: '';
-  position: absolute;
-  inset: 4% 24%;
-  background: #221334;
-  transform: translate(var(--lookX, 0%), var(--lookY, 0%));
 }
 .market .panel {
   margin-left: 18.5cqw;
@@ -1098,7 +1075,6 @@ body:has(#overlay:not(:empty)) .pads {
 .shade .dealer {
   top: 51%;
 }
-.seeker,
 .adventurer {
   aspect-ratio: 168/384;
 }
@@ -1144,13 +1120,80 @@ body:has(#overlay:not(:empty)) .pads {
   gap: 1.2cqw;
   font-size: 1.35cqw;
 }
+.keeper {
+  position: absolute;
+  left: 0;
+  width: 30cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  pointer-events: none;
+}
 .artisan {
-  width: 25cqw;
-  height: 25cqw;
-  background-size: 300% 200%;
+  width: 30cqw;
+  height: 30cqw;
+  margin: 1cqw auto 0;
+  background: url('/assets/guild.png') 0 0/300% 200%;
   image-rendering: pixelated;
   filter: drop-shadow(0 0.6cqw 0.5cqw #080718);
 }
+.smithy .artisan {
+  transform: translateX(-1cqw);
+}
+.tavern .artisan {
+  background-position: 50% 0;
+  width: 38cqw;
+  height: 38cqw;
+  margin-left: -4cqw;
+}
+.tavern .keeper {
+  overflow: hidden;
+}
+.smithy {
+  --trim: #ffcc81;
+  --tint: #532e38;
+  --deep: #1f1427;
+}
+.tavern {
+  --trim: #ffdf9c;
+  --tint: #25473f;
+  --deep: #0e1e29;
+}
+.smithy .panel,
+.tavern .panel {
+  margin-left: 29cqw;
+  line-height: 1.35;
+  padding: 1.45cqw;
+}
+.keeper span {
+  max-width: 25cqw;
+  line-height: 1.35;
+}
+.tavern .keeper {
+  padding-top: 0.5cqw;
+}
+.tavern .hall .shelves button {
+  background: linear-gradient(#254444, #162433);
+  border-color: #af9666;
+}
+.tavern .hall .shelves button:hover,
+.tavern .hall .shelves button.gold {
+  background: #445f51;
+}
+.dealer span {
+  position: absolute;
+  bottom: 98%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 18cqw;
+  line-height: 1.2;
+}
+.shade.market .dealer {
+  width: 20cqw;
+  top: 54%;
+}
+
 .catalogue,
 .services {
   display: grid;
@@ -1195,10 +1238,7 @@ body:has(#overlay:not(:empty)) .pads {
 .shelves.bar {
   grid-template-columns: repeat(5, 1fr);
 }
-.hall:has(.shelves) .artisan {
-  width: 14cqw;
-  height: 14cqw;
-}
+
 .hall .shelves button {
   display: grid;
   justify-items: center;
@@ -1287,5 +1327,51 @@ html:lang(en) .planShelf .sprite {
   height: 9cqw;
   margin: auto;
   background: url('/assets/friends13.png') 0 0/500%;
+  image-rendering: pixelated;
+}
+
+.perkTabs {
+  gap: 0.5cqw;
+  margin-top: 0.65cqw;
+}
+.perkTabs button {
+  font-size: 1.1cqw;
+  padding: 0.4cqw 0.85cqw;
+  letter-spacing: 0;
+}
+.perks {
+  margin: 0.8cqw 0;
+}
+.perks .reading {
+  min-height: 24cqw;
+  gap: 0.55cqw;
+  background: radial-gradient(ellipse at 50% 30%, #223952, #0e182b 72%);
+}
+.perks .reading small {
+  color: #b7d5eb;
+}
+.perks .shelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  max-height: 25cqw;
+}
+.perks .shelf button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 3.65cqw;
+  padding: 0.25cqw 0.45cqw;
+  gap: 0.4cqw;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+}
+.perks .shelf i {
+  flex-shrink: 0;
+}
+.brew {
+  display: inline-block;
+  background: url('/assets/friends13.png') no-repeat;
+  background-size: 500%;
   image-rendering: pixelated;
 }

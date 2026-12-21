@@ -264,6 +264,7 @@ export class Run extends Arena {
     // A trial returns to a different scene. Let the defeated boss disperse before leaving.
     if (this.trial && this.fallen.some((e) => e.boss)) return
     this.room.cleared = true
+    this.cheerPet()
     if (this.usurper) {
       this.usurper = this.locked = false
       this.bullets = []

@@ -223,14 +223,16 @@ export function lifeBar(p: Pen, e: Enemy) {
   const x = Math.round(e.x),
     y = Math.round(e.y)
   if (!e.boss && e.hp > 0) {
-    p.r(x - 8, y - (e.elite ? 34 : 19), 16, 2, '#23162a')
-    p.r(
-      x - 8,
-      y - (e.elite ? 34 : 19),
-      Math.max(1, (16 * e.hp) / e.max),
-      2,
-      e.elite ? '#ffba44' : '#ed4853',
-    )
+    const top = Math.max(33, y - (e.elite ? 34 : 19))
+    if (e.warn > 0) {
+      const sign = top < 44 ? x + 12 : x
+      const sy = top < 44 ? top - 4 : top - 12
+      p.r(sign - 2, sy, 5, 10, '#241029')
+      p.r(sign - 1, sy + 1, 3, 5, '#ffda63')
+      p.r(sign - 1, sy + 7, 3, 2, '#ffda63')
+    }
+    p.r(x - 9, top - 1, 18, 4, '#23162a')
+    p.r(x - 8, top, Math.max(1, (16 * e.hp) / e.max), 2, e.elite ? '#ffba44' : '#ed4853')
   }
 }
 export function lootSprite(p: Pen, id: string, x: number, y: number) {

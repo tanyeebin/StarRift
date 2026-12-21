@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-test('公会入座、商人眼神跟随、英文设置与存档', async ({ page }) => {
+test('公会入座、商人固定立绘、英文设置与存档', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
@@ -21,12 +21,11 @@ test('公会入座、商人眼神跟随、英文设置与存档', async ({ page 
   await page.mouse.move(350, 55)
   await page.waitForTimeout(480)
   const y = (await merchant.boundingBox())!.y
-  const pupil = merchant.locator('i b').first()
-  const eyeY = (await pupil.boundingBox())!.y
+  await expect(merchant.locator('img.veil')).toHaveJSProperty('naturalWidth', 200)
+  await expect(merchant.locator('i b,.seeker')).toHaveCount(0)
   await page.mouse.move(750, 650)
   await page.waitForTimeout(480)
   expect((await merchant.boundingBox())!.y).toBeCloseTo(y, 1)
-  expect((await pupil.boundingBox())!.y).toBeGreaterThan(eyeY)
   await expect(merchant).not.toContainText('Welcome', { timeout: 6500 })
   await page.screenshot({ path: 'artifacts/merchant.png' })
   await click('Back')
@@ -69,8 +68,13 @@ test('三神殿、五级宝箱与地下商店', async ({ page }) => {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThan(3)
+    if (k === 8) await expect(page.locator('.dealer img.veil')).toHaveJSProperty('naturalWidth', 200)
     await page.screenshot({ path: 'artifacts/venues/dialog' + k + '.png' })
     await page.keyboard.press('Escape')
+    if (k < 5) {
+      await page.waitForTimeout(250)
+      await page.screenshot({ path: 'artifacts/venues/open' + k + '.png' })
+    }
   }
   expect(errors).toEqual([])
 })

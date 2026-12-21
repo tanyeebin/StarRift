@@ -13,7 +13,6 @@ const details: Record<string, [number, number[], number[], number[], string]> = 
   werewolf: [200, [237, 113], [170, 359], [115, 158], '#c6c9ee'],
   vampire: [560, [605, 137, 630, 145], [701, 182], [466, 251], '#e8d4ff'],
   weapon_master: [960, [1006, 148, 1028, 157], [977, 259], [809, 257], '#20cdd9'],
-  dealer: [1336, [], [1478, 184], [1210, 351], '#ba74ff'],
 }
 export function animateFigure(canvas: HTMLCanvasElement, id: string) {
   const [cx, eyes, star, strand, color] = details[id],

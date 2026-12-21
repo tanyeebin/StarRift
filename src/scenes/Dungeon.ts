@@ -479,7 +479,7 @@ export class Dungeon extends PixelScene {
       this.bg =
         venue(r.room) >= 0
           ? venueMap(r)
-          : woodland(r.sideSite ? r.boxes.slice(0, -1) : r.boxes, r.room.seed, r.theme)
+          : woodland(r.sideSite ? r.boxes.slice(0, -1) : r.boxes, r.theme, r.room.kind)
     }
     g.save()
     if (!store.data.settings.reduce && a.p.iframe > 0.34 && a.p.iframe <= 0.45)

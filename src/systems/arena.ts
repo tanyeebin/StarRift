@@ -92,6 +92,7 @@ export type Bullet = Point & {
   gun?: Gear
   life: number
   hits: Set<Enemy>
+  petShot?: string
   aux: boolean
   proc: { heal: number }
 }
@@ -145,7 +146,14 @@ export class Arena extends Inventory {
   petAction = -10
   petWalk = 0
   petFacing = 1
-  animatePet(x = this.p.x) {
+  petRest = 0
+  petJoy = -10
+  petTarget: Point = { x: 0, y: 0 }
+  petOrigin: Point = { x: 0, y: 0 }
+  animatePet(x = this.p.x, y = this.p.y) {
+    this.petOrigin = { ...this.friend }
+    this.petTarget = { x, y }
+    this.petRest = 0
     this.petAction = this.time
     this.petFacing = x < this.friend.x ? -1 : 1
   }
@@ -209,7 +217,8 @@ export class Arena extends Inventory {
     delete this.buffs.stellar_cannon
     this.rageUsed = false
     this.firstBlock = this.p.hero === 'knight'
-    this.petAction = -10
+    this.petAction = this.petJoy = -10
+    this.petRest = 0
     this.petWalk = 0
   }
 
@@ -433,7 +442,14 @@ export class Arena extends Inventory {
     }
     if (w && primary) hitTraits(this, e, w, d, proc)
   }
+  cheerPet() {
+    if (this.companion) {
+      this.petJoy = Math.max(this.time, this.petAction + 0.8)
+      this.petRest = 0
+    }
+  }
   cleared() {
+    this.cheerPet()
     this.locked = false
     this.bullets = []
     this.gold++

@@ -121,6 +121,35 @@ const phrases = `每战斗房格挡一次不超过 4 点的敌伤=Block one enem
 解锁=Unlock
 敌人=Enemies
 金币增益=Gold perks
+所有增益=All perks
+全部=All
+出发整备=Preparation
+关卡奖励=Stage rewards
+特殊天赋=Talents
+酒馆饮品=Drinks
+神恩与遗物=Blessings
+出发时生效，每次整备限购一项。=Active at departure. Buy one per visit.
+攻击间隔最低为初始值的 75%。=Attack interval cannot drop below 75% of base.
+移速加成上限 15%。=Movement bonus capped at 15%.
+需要背包或武器栏有空位。=Requires space in the bag or weapon slots.
+同时回复等量生命或法术。=Also restores the same amount of HP or MP.
+选择后立即生效。=Takes effect immediately.
+神恩 · 攻击 +2=Grace · +2 attack
+神恩 · 生命 +4=Grace · +4 max HP
+抵挡五次伤害。=Blocks five hits.
+王冠遗物=Crown relic
+金铸神恩=Gilded boon
+每献上 4 金，攻击与护盾各加 1，向上取整，最多加 6。=Gain 1 attack and 1 shield per 4 gold offered. Round up, maximum 6.
+献上全部金币=Offer all gold
+有图纸？让我瞧瞧！=A blueprint? Let me see!
+好钢还得配好石！=Fine steel deserves a fine gem!
+炉火正旺，来一锤？=The forge is hot. Ready?
+握稳了，试试手感！=Give it a swing!
+火星烫，往后站点！=Mind the sparks!
+你的那杯备好啦。=Your drink is ready.
+坐吧，喝点什么？=Have a seat. What’ll it be?
+果酒里有森林的香气。=A sip of wine, a hint of forest.
+路上小心，等你回来。=Safe travels. See you soon!
 击败米达斯，拾取专属武器=Defeat Midas and collect his scepter
 拾取首领蓝图后，在铁匠铺锻造=Collect blueprint and research at forge
 基础生命=Base HP
@@ -724,13 +753,30 @@ namesFor(
 )
 for (const [k, v] of Object.entries(dict)) {
   const [a, b] = k.split(' · '),
-    [x, y] = v.split(' · ')
+    [x, y] = v.split(/ · |: /)
   if (
     b &&
     y &&
-    ['黄金之躯', '富可敌国', '一掷千金', '穷途末路', '守财奴', '金钱至上', '赏金猎人', '奢侈主义'].includes(
-      a,
-    )
+    [
+      '火誓',
+      '月井',
+      '轻羽',
+      '堡垒',
+      '镀金',
+      '脉冲',
+      '琉璃',
+      '反攻',
+      '海潮',
+      '先知',
+      '黄金之躯',
+      '富可敌国',
+      '一掷千金',
+      '穷途末路',
+      '守财奴',
+      '金钱至上',
+      '赏金猎人',
+      '奢侈主义',
+    ].includes(a)
   ) {
     dict[a] = x
     dict[b] = y

@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test'
 test('真实资源解码进度，失败重试和加载提示', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
-  await page.route('**/assets/pets15.png', (r) => r.abort(), { times: 1 })
+  await page.route('**/assets/pets16.png', (r) => r.abort(), { times: 1 })
   await page.goto('/')
   await expect(page.locator('#voyage button')).toBeVisible()
-  await page.route('**/assets/pets15.png', async (r) => {
+  await page.route('**/assets/pets16.png', async (r) => {
     await new Promise((resolve) => setTimeout(resolve, 1600))
     await r.continue()
   })
@@ -15,7 +15,7 @@ test('真实资源解码进度，失败重试和加载提示', async ({ page }) 
   await page.screenshot({ path: 'artifacts/load15.png' })
   await expect(page.locator('#voyage')).toHaveCount(0)
   expect(errors).toEqual([])
-  await expect(page.locator('.version')).toHaveText('v0.15.0')
+  await expect(page.locator('.version')).toHaveText('v0.16.0')
 })
 test('第三层真掉落，两个出口，取消离开、捡取图纸并带回', async ({ page }) => {
   test.skip(!!process.env.PREVIEW)

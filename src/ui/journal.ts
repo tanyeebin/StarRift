@@ -1,5 +1,6 @@
 import { design, designs } from '../data/heirlooms'
-import { wealth } from '../data/rewards'
+import { menu } from '../data/inn'
+import { buffs, upgrades, talents, wealth } from '../data/rewards'
 import { biomes } from '../data/biomes'
 import { bossName, sentries, roaming, flying } from '../data/rivals'
 import { captains } from '../systems/captains'
@@ -21,12 +22,13 @@ const sections = [
   '首领',
   '地图主题',
   '房间类型',
-  '金币增益',
+  '所有增益',
   '武器蓝图',
 ]
 export function journal(section = 0, selected = '') {
   const tabs = sections.map((name, i) => button('book:' + i, name, i === section)).join('')
-  if (section >= 5 && section < 10) return bestiary(section, Number(selected) || 0, tabs)
+  if (section === 9) return perkBook(selected, tabs)
+  if (section >= 5 && section < 9) return bestiary(section, Number(selected) || 0, tabs)
   const list =
     section === 10
       ? designs.map((d) => d.id)
@@ -116,7 +118,7 @@ function bestiary(section: number, index: number, tabs: string) {
           art: plate(3 * k + j),
         })
     if (section === 7) {
-      const url = sanctuary([], 17, k).toDataURL()
+      const url = sanctuary([], k, 'boss').toDataURL()
       cards.push({
         name: b.name,
         info: '第 ' + (1 + Math.floor(k / 3)) + ' 层 · ' + [0, 1, 2].map((j) => bossName(k, j)).join(' / '),
@@ -136,11 +138,6 @@ function bestiary(section: number, index: number, tabs: string) {
         'cqw;background:url(' +
         import.meta.env.BASE_URL +
         'assets/midas13.png) 0 0/400%"></div>',
-    })
-  if (section === 9)
-    Object.entries(wealth).forEach(([id, label]) => {
-      const [name, info] = label.split(' · ')
-      cards.push({ name, info: info + '（仅本局金币）', art: (s) => icon(id, s) })
     })
   if (section === 8)
     Object.values(labels).forEach((name, i) =>
@@ -181,4 +178,123 @@ function bestiary(section: number, index: number, tabs: string) {
       button('close', '返回'),
     88,
   )
+}
+
+function perkBook(selected: string, tabs: string) {
+  const groups = ['全部', '出发整备', '关卡奖励', '特殊天赋', '金币增益', '酒馆饮品', '神恩与遗物']
+  const cards: {
+    group: number
+    name: string
+    effect: string
+    source: string
+    art: (size: number) => string
+  }[] = []
+  function add(
+    group: number,
+    id: string,
+    name: string,
+    effect: string,
+    source: string,
+    art = (size: number) => icon(id, size),
+  ) {
+    cards.push({ group, name, effect, source, art })
+  }
+  for (const [id, entry] of Object.entries(buffs))
+    add(1, id, entry.name, '出发时生效，每次整备限购一项。', '工匠商店 · ' + entry.price + ' 金')
+  for (const [id, entry] of Object.entries(upgrades)) {
+    const [name, info] = entry.name.split(' · ')
+    const note =
+      id === 'rapid'
+        ? '攻击间隔最低为初始值的 75%。'
+        : id === 'speed'
+          ? '移速加成上限 15%。'
+          : id.startsWith('gift')
+            ? '需要背包或武器栏有空位。'
+            : id.startsWith('life') || id.startsWith('mana')
+              ? '同时回复等量生命或法术。'
+              : '选择后立即生效。'
+    add(
+      id in wealth ? 4 : id in talents ? 3 : 2,
+      id,
+      name,
+      (info || note) + (id in wealth ? '（仅本局金币）' : ''),
+      '选择星火 · 女神祝福 · 贪婪之神',
+    )
+  }
+  Object.entries(menu).forEach(([id, [name, price, info]], j) => {
+    const n = j + 15
+    add(
+      5,
+      id,
+      name,
+      info,
+      '月桂酒馆 · ' + price + ' 金',
+      (size) =>
+        '<i class="brew" style="width:' +
+        size +
+        'cqw;height:' +
+        size +
+        'cqw;background-position:' +
+        (n % 5) * 25 +
+        '% ' +
+        Math.floor(n / 5) * 25 +
+        '%"></i>',
+    )
+  })
+  add(6, 'def', '神恩 · 五次免伤', '抵挡五次伤害。', '神明之酿')
+  add(6, 'attack', '神恩 · 攻击 +2', '主伤害 +2', '神明之酿')
+  add(6, 'life', '神恩 · 生命 +4', '生命上限 +4', '神明之酿')
+  add(6, 'midas', '王冠遗物', '每次清房多得 1 金', '万金之主 · 米达斯')
+  add(
+    6,
+    'coins',
+    '金铸神恩',
+    '每献上 4 金，攻击与护盾各加 1，向上取整，最多加 6。',
+    '贪婪之神 · 献上全部金币',
+  )
+  const scroll = selected.endsWith('-card') ? (document.querySelector('.perks .shelf')?.scrollTop ?? 0) : 0
+  const [g, k] = selected.split('-').map(Number),
+    group = groups[g] ? g : 0
+  const list = cards.filter((v) => !group || v.group === group)
+  const active = list[k] ? k : 0,
+    c = list[active]
+  modal(
+    '星港图鉴',
+    '<div class="row folio">' +
+      tabs +
+      '</div><div class="row perkTabs">' +
+      groups.map((v, i) => button('book:9:' + i + '-0', v, i === group)).join('') +
+      '</div><div class="journal perks"><div class="shelf">' +
+      list
+        .map((v, i) =>
+          button(
+            'book:9:' + group + '-' + i + '-card',
+            v.art(2.5) + '<span>' + v.name + '</span>',
+            i === active,
+          ),
+        )
+        .join('') +
+      '</div><div class="reading"><div class="money">' +
+      groups[c.group] +
+      '　·　' +
+      (active + 1) +
+      ' / ' +
+      list.length +
+      '</div>' +
+      c.art(7) +
+      '<h3>' +
+      c.name +
+      '</h3><p>' +
+      c.effect +
+      '</p><small>' +
+      c.source +
+      '</small></div></div>' +
+      button('close', '返回'),
+    88,
+  )
+  const shelf = document.querySelector<HTMLElement>('.perks .shelf')!
+  const current = shelf.querySelector<HTMLElement>('.gold')!
+  shelf.scrollTop = scroll
+  if (current.offsetTop < scroll || current.offsetTop + current.offsetHeight > scroll + shelf.clientHeight)
+    shelf.scrollTop = current.offsetTop - shelf.clientHeight / 2
 }

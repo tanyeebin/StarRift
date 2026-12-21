@@ -1,13 +1,19 @@
 import { decode } from './progress'
 import type { Pen } from './pixel'
 export let king: HTMLImageElement, idol: HTMLImageElement, inn: HTMLImageElement, friends: HTMLImageElement
+export let landscapes: HTMLImageElement
+export let interiors: HTMLImageElement
 export let pets: HTMLImageElement
 let site: HTMLImageElement, guild: HTMLImageElement
 export async function loadGuild() {
+  landscapes = new Image()
+  landscapes.src = import.meta.env.BASE_URL + 'assets/lands16.png'
+  interiors = new Image()
+  interiors.src = import.meta.env.BASE_URL + 'assets/interiors16.png'
   site = new Image()
   site.src = import.meta.env.BASE_URL + 'assets/wayside.png'
   pets = new Image()
-  pets.src = import.meta.env.BASE_URL + 'assets/pets15.png'
+  pets.src = import.meta.env.BASE_URL + 'assets/pets16.png'
   king = new Image()
   idol = new Image()
   king.src = import.meta.env.BASE_URL + 'assets/midas13.png'
@@ -20,6 +26,8 @@ export async function loadGuild() {
   inn.src = import.meta.env.BASE_URL + 'assets/hall13.png'
   friends.src = import.meta.env.BASE_URL + 'assets/friends13.png'
   await Promise.all([
+    decode(landscapes),
+    decode(interiors),
     decode(site),
     decode(pets),
     decode(king),
@@ -78,7 +86,7 @@ export function shrine(p: Pen, k: number, t: number, lit: boolean) {
   }
   tile(p, k + 3, 240, 143, 72)
 }
-function sprite(p: Pen, i: number, x: number, y: number, size: number) {
+export function sprite(p: Pen, i: number, x: number, y: number, size: number) {
   p.g.drawImage(
     friends,
     (i % 5) * 64,
@@ -98,24 +106,15 @@ export function workshops(p: Pen, t: number) {
     [2, 400, 75],
   ])
     sprite(p, i, x, y + Math.sin(t * 3 + i), 32)
-  companion(p, 'ginger', 327, 79, t)
+  companion(p, 'ginger', 327, 79, 20 + (Math.floor(t * 6) % 8))
   for (let i = 0; i < 20; i++) {
     const f = (t * 0.55 + i * 0.317) % 1
     p.r(83 + Math.sin(i * 37 + t) * 12, 63 - f * 29, 1, 1, '#ffda72')
     p.r(240 + Math.sin(t + i) * 24, 47 + Math.cos(t + i) * 24, 1, 1, '#a0ecff')
   }
 }
-export function companion(
-  p: Pen,
-  id: string,
-  x: number,
-  y: number,
-  t: number,
-  walk = 0,
-  elapsed = 10,
-  facing = 1,
-) {
-  const i = [
+export function companion(p: Pen, id: string, x: number, y: number, frame: number, facing = 1) {
+  const row = [
     'ginger',
     'shiba',
     'owl',
@@ -129,21 +128,12 @@ export function companion(
     'eye',
     'phoenix',
   ].indexOf(id === 'cat' ? 'ginger' : id)
-  if (i < 0) return
-  const flying = [2, 3, 5, 6, 9, 10, 11].includes(i)
-  const active = elapsed >= 0 && elapsed < 0.44
-  const frame = active
-    ? 4 + Math.floor(elapsed / 0.11)
-    : walk
-      ? Math.floor(walk * 11) % 4
-      : flying
-        ? Math.floor(t * 6) % 4
-        : 0
+  if (row < 0) return
   p.g.save()
-  p.g.translate(Math.round(x), Math.round(y + (flying ? Math.sin(t * 5) * 2 : 0)))
+  p.g.translate(Math.round(x), Math.round(y))
   p.g.scale(facing, 1)
-  if (active) p.glow(0, -10, 14, '#ffdd8744')
-  p.g.drawImage(pets, frame * 32, i * 32, 32, 32, -12, -24, 24, 24)
+  p.oval(0, 0, 8, 2, '#100d2d66')
+  p.g.drawImage(pets, frame * 40, row * 40, 40, 40, -15, -27, 30, 30)
   p.g.restore()
 }
 export function wayside(p: Pen, night: boolean, t: number, used: boolean) {

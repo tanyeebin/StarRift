@@ -21,13 +21,17 @@ export function hazards(p: Pen, a: Arena) {
       g.translate(h.x, h.y)
       g.rotate(h.angle)
       p.r(0, -h.r, h.length, h.r * 2, c + (h.wait > 0 ? '50' : 'bf'))
-      for (const s of [-1, 1]) p.r(0, h.r * s, h.length, 1, c)
+      for (const s of [-1, 1]) {
+        p.r(0, h.r * s - 1, h.length, 3, '#250f29ce')
+        p.r(0, h.r * s, h.length, 1, h.wait > 0 ? '#ff9562' : c)
+      }
       g.restore()
     } else {
       p.oval(h.x, h.y, h.r, h.r, c + (h.wait > 0 ? '50' : 'c0'))
       for (let j = 0; j < 30; j++) {
         const q = at(h, t + j * 0.21, h.r)
-        p.r(q.x, q.y, 2, 2, c)
+        p.r(q.x - 1, q.y - 1, 4, 4, '#270d28cd')
+        p.r(q.x, q.y, 2, 2, j % 3 === 0 ? '#ffebae' : c)
       }
       if (h.wait > 0) p.star(h.x, h.y, 3, '#ffdb9a')
     }

@@ -52,18 +52,11 @@ export function hall(action: string, seated: boolean) {
     gold = s.metaGold
   const done = btn('', '公会建设') + button('close', '返回大厅')
   const show = (name: string, body: string, npc = -1) => {
-    const art =
-      npc < 0
-        ? ''
-        : '<div class="artisan" style="background-image:url(' +
-          import.meta.env.BASE_URL +
-          'assets/guild.png);background-position:' +
-          npc * 50 +
-          '% 0%"></div>'
     modal(
       name + '　✦　' + gold + ' 金',
-      '<div class="hall">' + art + '<div style="flex:1">' + body + '</div></div>',
-      84,
+      '<div class="hall"><div style="flex:1;min-width:0">' + body + '</div></div>',
+      npc < 0 ? 84 : 68,
+      npc < 0 ? -1 : 9 + npc,
     )
   }
   if (op === 'site') {

@@ -189,7 +189,9 @@ export function hostileShot(p: Pen, b: Bullet, k: number, t: number) {
   p.glow(0, 0, 9, '#ff462aaa')
   p.line(-7, 0, 0, 0, '#ff402f99', 2)
   // Red outline and white center stay consistent for all damaging enemy shots.
-  p.oval(0, 0, 4, 4, '#641632')
+  // Lava and infernal floors share the hue of enemy ammunition.
+  const fireGround = k === 6 || k === 10
+  p.oval(0, 0, 4, 4, fireGround ? '#160f32' : '#641632')
   p.oval(0, 0, 3, 3, '#ff432b')
   switch (k) {
     case 0:
@@ -218,7 +220,10 @@ export function hostileShot(p: Pen, b: Bullet, k: number, t: number) {
       p.line(-8, Math.sin(t * 30) * 2, 0, 0, c, 2)
       break
   }
-  p.oval(0, 0, 1, 1, white)
+  if (fireGround) {
+    p.oval(0, 0, 2, 2, '#ff4856')
+    p.r(-1, -1, 2, 2, '#fffefa')
+  } else p.oval(0, 0, 1, 1, white)
   g.restore()
 }
 // Extra pixels stay inside the actual telegraph, with its outline drawn separately.
