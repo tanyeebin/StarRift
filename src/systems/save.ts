@@ -184,11 +184,12 @@ export function settle(
   rank = true,
   floor = 3,
   story = true,
+  fullPayout = win,
 ) {
   if (!nat(gold) || !score.runId || s.runInProgress !== score.runId || score.runId === s.lastSettledRunId)
     return false
   if (win && story) s.difficulty = Math.min(10, s.difficulty + (floor === 4 ? 2 : 1))
-  s.metaGold += win ? gold : Math.floor(gold / 2)
+  s.metaGold += fullPayout ? gold : Math.floor(gold / 2)
   if (win && rank)
     s.topRuns = [...s.topRuns, score]
       .sort((a, b) => a.elapsedMs - b.elapsedMs || a.timestamp - b.timestamp)

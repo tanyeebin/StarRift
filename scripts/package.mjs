@@ -70,6 +70,7 @@ const files = [
 ]
 const take = (dir, pattern) => files.push(...collect(dir, (p) => pattern.test(p)).map((p) => dir + '/' + p))
 for (const dir of ['src', 'scripts', 'assets/source', 'tests']) take(dir, /\.(ts|mjs|css)$/)
+take('assets/source', /^skin[0124]\.png$/)
 take('assets/source', /^act\d+\.png$/)
 take('assets/source', /^chibi-(base|frost)\.png$/)
 take('public', /^assets\/(forge18|vault18|stair18|gates17|lands16|pets16|veil16|interiors16)\.png$/)
@@ -89,7 +90,7 @@ take('assets/source', /^court[0-4]\.png$/)
 take('public', /^assets\/motion[012]\.png$/)
 take('public', /^assets\/court(192|52|36|24)\.png$/)
 take('assets/source', /^journey[123]\.png$/)
-take('public', /^assets\/portraits\/[a-z_]+\.png$/)
+take('public', /^assets\/portraits\/[a-z0-9_]+\.png$/)
 take('public', /^(THIRD_PARTY\.txt|assets\/(manifest\.json|sprites\/.+\.png|audio\/.+\.wav))$/)
 const hashes = []
 function pack(kind, root, paths) {

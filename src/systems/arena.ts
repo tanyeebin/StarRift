@@ -397,7 +397,11 @@ export class Arena extends Inventory {
     e.flash = e.boss ? 0.18 : 0.11
     this.effect(e, 'hit', '#ffe7a1', 8, 0.35, dir(this.p, e), String(round(d)), w?.id)
     if (!e.hp) {
-      if (e.boss && !e.reborn && secondLife(this.theme, e.variant, this.difficulty)) {
+      if (
+        e.boss &&
+        !e.reborn &&
+        (('usurper' in this && this.usurper) || secondLife(this.theme, e.variant, this.difficulty))
+      ) {
         e.reborn = true
         e.rebirth = combat.rebirthTime
         e.hp = e.max = Math.ceil(e.max * combat.rebirthHealth)

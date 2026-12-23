@@ -141,7 +141,18 @@ export function foe(p: Pen, a: Arena, e: Enemy) {
     y = Math.round(e.y)
   if (e.hp > 0) p.oval(x, y + 5, e.boss ? 20 : 8, e.boss ? 7 : 3, '#09142699')
   if (e.name === '万金之主 · 米达斯') {
-    const k = e.pattern % 3,
+    const move = e.pattern % 5
+    // Channel with the raised scepter for lanes, then slam for the closing ring.
+    if ((move === 3 || move === 4) && (e.warn > 0 || e.release > 0) && e.hp > 0) {
+      const q = e.warn > 0 ? 1 - e.warn / 0.75 : 1
+      for (let j = 0; j < 8; j++) {
+        const angle = (j * Math.PI) / 4 + a.time * 2
+        const dx = move === 3 ? (j % 2 ? 1 : -1) * (32 - q * 9) : Math.cos(angle) * (38 - q * 16)
+        const dy = move === 3 ? -(j >> 1) * 10 + q * 6 : Math.sin(angle) * 12 - 24
+        p.star(x + dx, y + dy, 1 + q, '#ffdb62')
+      }
+    }
+    const k = move === 3 ? 1 : move === 4 ? 0 : move,
       f =
         e.hp <= 0
           ? 12 + Math.min(3, Math.floor((e.death * 4) / defeatDuration(true)))

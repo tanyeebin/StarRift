@@ -1,3 +1,4 @@
+import { costume } from '../data/finery'
 import { figure, animateFigure } from '../art/figure'
 import { store } from '../systems/save'
 import { english } from './english'
@@ -61,9 +62,12 @@ export function modal(
                     ? 'tank'
                     : 'default'
   const badge = venue < 0 || shop || host ? '' : '<img class="relic" src="' + portrait(venue) + '" alt="">'
+  const worn = store.data.guild.worn,
+    skin = costume(worn, subject)
+  const look = skin !== undefined ? 'look' + skin : worn.includes(subject) ? 'frost_' + subject : ''
   const art =
     '<img src="' +
-    figure(subject) +
+    figure(look || subject) +
     '" alt=""><canvas class="detail" width="168" height="384" aria-hidden="true"></canvas>'
   const lines =
     venue === 9
@@ -97,7 +101,7 @@ export function modal(
     `<div class="shade ${theme} v${venue}">${guide}<section role="dialog" aria-modal="true" class="panel" style="width:${width}cqw"><h2>${title}</h2>${badge}${content}</section></div>`,
   )
   const detail = overlay.querySelector<HTMLCanvasElement>('.detail')
-  if (detail && !store.data.settings.reduce) painting = animateFigure(detail, subject)
+  if (detail && !store.data.settings.reduce) painting = animateFigure(detail, subject, !!look)
   if (shop || host) {
     const guide = overlay.querySelector<HTMLElement>('.dealer,.keeper')!,
       bubble = guide.querySelector('span')!

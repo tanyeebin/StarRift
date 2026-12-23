@@ -22,12 +22,21 @@ test('蓝图展柜的 33 名首领、价格与图鉴逐页核对', async ({ page
       const d = designs[3 * i + j]
       const b = page.locator('[data-action="guild:craft:' + d.id + '"]')
       await expect(b).toBeDisabled()
-      await expect(b).toContainText(d.name + ' · ' + bossName(i, j) + ' · 未收集 · ' + d.fee + ' 金')
+      await expect(b).toContainText(
+        d.name +
+          ' · ' +
+          bossName(i, j) +
+          ' · ' +
+          [12, 8, 5, 3][Math.floor(i / 3)] +
+          '% · 未收集 · ' +
+          d.fee +
+          ' 金',
+      )
     }
     await page.screenshot({ path: 'artifacts/zh14-plan' + i + '.png' })
   }
   await click('guild:plans:11')
-  await expect(page.getByRole('dialog')).toContainText('金权 · 米达斯 · 未收集 · 70 金')
+  await expect(page.getByRole('dialog')).toContainText('金权 · 米达斯 · 6% · 未收集 · 70 金')
   await page.screenshot({ path: 'artifacts/zh14-plan11.png' })
   await click('close')
   await click('book:0')

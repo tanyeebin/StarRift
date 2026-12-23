@@ -1,3 +1,4 @@
+import { planChance, goldKing } from '../data/balance'
 import { design } from '../data/heirlooms'
 import { bossName } from '../data/rivals'
 import { menu, zoo } from '../data/inn'
@@ -98,6 +99,11 @@ export function hall(action: string, seated: boolean) {
                 arms[k].name +
                 ' · ' +
                 (k === 'crown' ? '米达斯' : bossName(Math.floor(index / 3), index % 3)) +
+                ' · ' +
+                Math.round(
+                  100 * (k === 'crown' ? goldKing.planChance : planChance[Math.floor(index / 9) + 1]),
+                ) +
+                '%' +
                 ' · ' +
                 (made
                   ? s.order === k

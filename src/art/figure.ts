@@ -14,7 +14,7 @@ const details: Record<string, [number, number[], number[], number[], string]> = 
   vampire: [560, [605, 137, 630, 145], [701, 182], [466, 251], '#e8d4ff'],
   weapon_master: [960, [1006, 148, 1028, 157], [977, 259], [809, 257], '#20cdd9'],
 }
-export function animateFigure(canvas: HTMLCanvasElement, id: string) {
+export function animateFigure(canvas: HTMLCanvasElement, id: string, skin = false) {
   const [cx, eyes, star, strand, color] = details[id],
     p = new Pen(canvas.getContext('2d')!)
   const x = (v: number) => Math.round((v - cx) * 0.375 + 84),
@@ -23,32 +23,34 @@ export function animateFigure(canvas: HTMLCanvasElement, id: string) {
   function frame() {
     const t = (performance.now() - start) / 1000
     p.g.clearRect(0, 0, 168, 384)
-    if (t % 3.9 > 3.72)
-      for (let j = 0; j < eyes.length; j += 2) {
-        const X = x(eyes[j]),
-          Y = y(eyes[j + 1]),
-          w = j ? 2 : 3
-        p.oval(X, Y, w, 2, id === 'werewolf' ? '#b9a5b1' : '#f4b599')
-        p.line(X - w, Y, X, Y + 1, '#451d32')
-        p.line(X, Y + 1, X + w, Y, '#451d32')
-      }
-    const sx = x(star[0]),
-      sy = y(star[1])
-    const pulse = Math.max(0, Math.cos(t * 3.2))
-    p.glow(sx, sy, 6 + pulse * 9, color + '70')
-    if (pulse > 0.42) p.star(sx, sy, Math.round(pulse * 3), '#fffbd3')
-    // Draw independent flowing strands with fixed roots and delayed tips.
-    for (let j = 0; j < 3; j++) {
-      const X = x(strand[0]) + j * 2,
-        Y = y(strand[1])
-      const long = id === 'knight' || id === 'weapon_master'
-      const len = long ? 34 : 22 + j * 6
-      for (let l = 0; l < len; l++) {
-        const u = l / len,
-          sway = Math.sin(t * 2.5 - u * 4 + j * 0.8) * u * 5
-        const ax = long ? X - l : X - 8 * Math.sin(u * 2.5) + sway,
-          ay = long ? Y + j * 2 + sway + u * 6 : Y + l
-        p.r(ax, ay, 1, long && u < 0.72 ? 2 : 1, color + (j ? 'a0' : 'dc'))
+    if (!skin) {
+      if (t % 3.9 > 3.72)
+        for (let j = 0; j < eyes.length; j += 2) {
+          const X = x(eyes[j]),
+            Y = y(eyes[j + 1]),
+            w = j ? 2 : 3
+          p.oval(X, Y, w, 2, id === 'werewolf' ? '#b9a5b1' : '#f4b599')
+          p.line(X - w, Y, X, Y + 1, '#451d32')
+          p.line(X, Y + 1, X + w, Y, '#451d32')
+        }
+      const sx = x(star[0]),
+        sy = y(star[1])
+      const pulse = Math.max(0, Math.cos(t * 3.2))
+      p.glow(sx, sy, 6 + pulse * 9, color + '70')
+      if (pulse > 0.42) p.star(sx, sy, Math.round(pulse * 3), '#fffbd3')
+      // Draw independent flowing strands with fixed roots and delayed tips.
+      for (let j = 0; j < 3; j++) {
+        const X = x(strand[0]) + j * 2,
+          Y = y(strand[1])
+        const long = id === 'knight' || id === 'weapon_master'
+        const len = long ? 34 : 22 + j * 6
+        for (let l = 0; l < len; l++) {
+          const u = l / len,
+            sway = Math.sin(t * 2.5 - u * 4 + j * 0.8) * u * 5
+          const ax = long ? X - l : X - 8 * Math.sin(u * 2.5) + sway,
+            ay = long ? Y + j * 2 + sway + u * 6 : Y + l
+          p.r(ax, ay, 1, long && u < 0.72 ? 2 : 1, color + (j ? 'a0' : 'dc'))
+        }
       }
     }
     for (let i = 0; i < 10; i++) {

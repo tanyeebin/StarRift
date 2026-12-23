@@ -21,7 +21,7 @@ for (const n of [192, 52, 36, 24]) {
 }
 console.log('33 名首领、9 名统领和 11 种普通敌人四档轮廓验证通过')
 const figures = readdirSync(root + 'portraits/')
-assert.equal(figures.length, 12)
+assert.equal(figures.length, 56)
 const silhouettes = new Set()
 for (const file of figures) {
   const image = PNG.sync.read(readFileSync(root + 'portraits/' + file))
@@ -31,8 +31,8 @@ for (const file of figures) {
   assert(mask.includes(0) && mask.includes(255), file)
   silhouettes.add(mask.toString('base64'))
 }
-assert.equal(silhouettes.size, 12)
-console.log('检查通过 12 幅独立透明立绘')
+assert.equal(silhouettes.size, 56)
+console.log('检查通过 56 幅独立透明立绘')
 const manifest = JSON.parse(readFileSync(root + 'manifest.json', 'utf8'))
 for (const [name, v] of Object.entries(manifest)) {
   if (name === 'audio') {

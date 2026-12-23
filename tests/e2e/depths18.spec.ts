@@ -168,7 +168,7 @@ test('正式包 · 老存档迁移、地下层与英文指定首领', async ({ p
     localStorage.setItem(k, JSON.stringify(s))
   })
   await page.reload()
-  await expect(page.locator('.version')).toHaveText('v0.18.0')
+  await expect(page.locator('.version')).toHaveText('v0.19.0')
   await click('start')
   await click('below')
   await page.waitForTimeout(300)

@@ -21,6 +21,7 @@ it('首领一对一蓝图，扣费、重复研究及正常商店投放', () => {
       a.enter(a.rooms.find((r) => r.kind === 'event')!.id, -1)
       Object.assign(a.p, { x: 322, y: 157 })
       expect(offer(a, 'steal')).toBe(true)
+      while (new Random(a.room.seed).fork('midasPlan').next() >= 0.06) a.room.seed++
       const king = a.enemies[0]
       king.appear = 0
       defeat(a, king)
@@ -34,7 +35,7 @@ it('首领一对一蓝图，扣费、重复研究及正常商店投放', () => {
       const room = a.rooms.find((r) => r.kind === 'boss')!
       for (let seed = 1; seed < 1000; seed++) {
         const rng = new Random(seed)
-        if (rng.fork('sovereign').int(3) === index % 3 && rng.fork('plans').next() < 0.28) {
+        if (rng.fork('sovereign').int(3) === index % 3 && rng.fork('plans').next() < 0.03) {
           room.seed = seed
           break
         }

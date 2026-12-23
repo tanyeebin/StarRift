@@ -74,6 +74,15 @@ export function reflection(a: Run) {
     scales: a.scales,
     goldBand: a.goldBand,
   })
+  b.p.max = b.p.hp = Math.max(
+    36,
+    Math.ceil(a.p.max * 6),
+    ...a.equipped.map((w) => Math.ceil(arms[w.id].max * 4)),
+  )
+  b.p.shield += 5
+  b.p.speed *= 1.18
+  b.p.rate *= 0.78
+  b.p.atk += 1
   b.p.y = 82
   const body = mob(0, 240, 82, b.p.hp + b.p.shield + b.earth, '镜像')
   body.mode = 'mirror'
@@ -103,9 +112,9 @@ export function duel(a: Run, dt: number) {
     c.x = (a.p.x - b.p.x) / d
     c.y = (a.p.y - b.p.y) / d
   }
-  const cycle = b.time % 4
-  c.fire = b.time > 0.7 && cycle < 2.6
-  c.alt = cycle > 2.8 && cycle < 3.8
+  const cycle = b.time % 3.5
+  c.fire = b.time > 0.7 && cycle < 1.76
+  c.alt = cycle > 1.8 && cycle < 3.4
   b.step(c, dt)
   b.cues.clear()
   body.hp = b.p.hp + b.p.shield + b.earth

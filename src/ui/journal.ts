@@ -1,3 +1,4 @@
+import { planChance, goldKing } from '../data/balance'
 import { design, designs } from '../data/heirlooms'
 import { menu } from '../data/inn'
 import { buffs, upgrades, talents, wealth } from '../data/rewards'
@@ -43,9 +44,11 @@ export function journal(section = 0, selected = '') {
   const source =
     (section === 3 || section === 10) && !pool
       ? id === 'crown'
-        ? '米达斯 · 蓝图在房心 · ' + design[id].fee + ' 金'
+        ? '米达斯 · ' + Math.round(goldKing.planChance * 100) + '% · 蓝图在房心 · ' + design[id].fee + ' 金'
         : bossName(Math.floor(design[id].index / 3), design[id].index % 3) +
-          ' · 拾取首领蓝图后，在铁匠铺锻造 · ' +
+          ' · ' +
+          Math.round(planChance[design[id].floor] * 100) +
+          '% · 拾取首领蓝图后，在铁匠铺锻造 · ' +
           design[id].fee +
           ' 金'
       : pool

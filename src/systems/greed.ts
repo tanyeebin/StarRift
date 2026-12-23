@@ -4,7 +4,7 @@ import { draw, instance } from '../data/loot'
 import { grant, useful, upgrades } from '../data/rewards'
 import { mob, type Arena, type Enemy } from './arena'
 import type { Run } from './run'
-import { ascend } from './ascent'
+import { goldKing } from '../data/balance'
 import { mark } from './hazards'
 import { shoot } from './attack'
 export const ruler = '万金之主 · 米达斯'
@@ -14,18 +14,18 @@ export function offer(a: Run, k: string) {
   const r = new Random(a.room.seed).fork('greed')
   if (k === 'steal') {
     a.gold += 8
-    const e = mob(2, 322, 132, 150 + a.floor * 65, ruler)
+    const e = mob(2, 322, 132, goldKing.hp, ruler)
     Object.assign(e, {
       mode: 'boss',
       boss: true,
       r: 18,
-      speed: 36,
-      damage: 1 + 0.5 * a.floor,
-      cd: 1.7,
+      speed: goldKing.speed,
+      damage: goldKing.damage,
+      cd: 1.1,
       appear: 1.2,
       pattern: -1,
     })
-    a.enemies = [ascend(e, a.difficulty)]
+    a.enemies = [e]
     a.locked = true
     a.waves = 0
     a.room.cleared = false
@@ -66,17 +66,18 @@ export function reign(a: Arena, e: Enemy, dt: number) {
     return
   }
   const hard = e.phase === 2,
-    k = e.pattern % 3
+    k = e.pattern % 5
   if (e.warn > 0) {
     e.warn -= dt
     if (e.warn > 0) return
     e.release = 0.36
-    e.cd = hard ? 0.88 : 1.4
+    e.cd = hard ? 0.54 : 0.89
     a.cues.add('hammer:1')
     if (k === 0) a.effect(e.target, 'burst', '#ffcf42', 38, 0.4)
     if (k === 1)
-      for (let i = 0, n = hard ? 18 : 12; i < n; i++)
-        shoot(a, e, e.angle + (i * Math.PI * 2) / n, 114, e.damage, undefined, e)
+      for (let i = 0, n = hard ? 24 : 16; i < n; i++)
+        shoot(a, e, e.angle + (i * Math.PI * 2) / n, 138, e.damage, undefined, e)
+    if (k === 3 || k === 4) a.effect(e, 'burst', '#ffd25f', 52, 0.5)
     if (k === 2) {
       move(e, e.angle, 96, a.walls, e.r)
       a.effect(e, 'burst', '#ffe680', 28, 0.32)
@@ -94,13 +95,37 @@ export function reign(a: Arena, e: Enemy, dt: number) {
   e.warn = 0.75
   e.angle = dir(e, a.p)
   e.target = { x: a.p.x, y: a.p.y }
-  switch (e.pattern % 3) {
+  switch (e.pattern % 5) {
     case 0:
       mark(a, e, e.target, 32, 0.75)
       if (hard) for (let j = 0; j < 4; j++) mark(a, e, at(e.target, (j * Math.PI) / 2, 63), 21, 1.15)
       break
     case 1:
       a.effect(e, 'cast', '#ffb332', 34, 0.75)
+      break
+    case 3:
+      // Sweep successive lanes from the side, always leaving an escape lane.
+      for (let j = 0; j < 7; j++) {
+        if (j === (e.pattern * 3) % 7) continue
+        const west = (j + e.pattern) % 2 === 0
+        mark(
+          a,
+          e,
+          { x: west ? 82 : 398, y: 58 + 26 * j },
+          hard ? 9 : 7,
+          0.8 + j * 0.075,
+          '',
+          0.19,
+          west ? 0 : Math.PI,
+          316,
+        )
+      }
+      break
+    case 4:
+      for (let j = 0; j < 8; j++) mark(a, e, at(e.target, (j * Math.PI) / 4, 59), 19, 0.78 + j * 0.065)
+      mark(a, e, e.target, 29, 1.32)
+      if (hard)
+        for (let j = 0; j < 12; j++) shoot(a, e, e.angle + (j * Math.PI) / 6, 85, e.damage, undefined, e)
       break
     case 2:
       mark(a, e, e, 12, 0.75, '', 0.2, e.angle, 100)

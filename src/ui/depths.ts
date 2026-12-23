@@ -40,7 +40,12 @@ export function depthPanel(id: string) {
       arc = modes.includes(k)
     return (
       '<div>' +
-      button('rite:' + k, tr(n, en) + ' · ' + fee + ' 金', false, arc && !s.difficulty) +
+      button(
+        'rite:' + k,
+        tr(n, en) + ' · ' + fee + ' 金',
+        false,
+        (arc && !s.difficulty) || s.metaGold < fee,
+      ) +
       '<p>' +
       tr(desc, info) +
       '</p>' +

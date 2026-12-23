@@ -7,7 +7,7 @@ export function defeat(a: Run, e: Enemy) {
     gold = a.gold,
     max = e.max
   a.hit(e, 99999)
-  if (secondLife(a.theme, e.variant)) {
+  if (a.usurper || secondLife(a.theme, e.variant)) {
     expect(e.rebirth).toBeGreaterThan(0)
     expect(e.hp).toBe(Math.ceil(max * 0.45))
     a.hit(e, 99999)

@@ -160,7 +160,7 @@ export function prop(p: Pen, a: Run, reveal = 0) {
 }
 export function result(a: Run) {
   const name = (id: string) => arms[id].name
-  return `<p>${heroes[a.p.hero].name}　·　${a.themes.length > 6 ? '… → ' + a.themes.slice(-6).join(' → ') : a.themes.join(' → ')}　·　${clock(a.time)}</p><p>试炼 ${a.trials}　　复活 ${a.revives}　　击败 ${a.kills}　　清房 ${a.clearedCount}　　种子 ${a.seed}</p><p>最终装备　${a.score().weaponsAtEnd.map(name).join(' / ')}</p><p>使用记录　${[...a.used].map(name).join('、') || '无'}</p><p class="money">获得 ${a.gold + a.spent}　消费 ${a.spent}　带回 ${a.victory ? a.gold : Math.floor(a.gold / 2)} 金</p>
+  return `<p>${heroes[a.p.hero].name}　·　${a.themes.length > 6 ? '… → ' + a.themes.slice(-6).join(' → ') : a.themes.join(' → ')}　·　${clock(a.time)}</p><p>试炼 ${a.trials}　　复活 ${a.revives}　　击败 ${a.kills}　　清房 ${a.clearedCount}　　种子 ${a.seed}</p><p>最终装备　${a.score().weaponsAtEnd.map(name).join(' / ')}</p><p>使用记录　${[...a.used].map(name).join('、') || '无'}</p><p class="money">获得 ${a.gold + a.spent}　消费 ${a.spent}　带回 ${a.fullPayout ? a.gold : Math.floor(a.gold / 2)} 金</p>
  <details class="breakdown"><summary>分层战报</summary>
  <p>生命统计含献祭和成长，不含护盾与复活。武器占比按主攻击次数计算。</p>
  ${a

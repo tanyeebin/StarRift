@@ -127,6 +127,7 @@ export class Dungeon extends PixelScene {
             !training && !a.contract && !a.rule,
             a.floor,
             !a.challenge,
+            a.fullPayout,
           )
         )
           return false
@@ -655,7 +656,7 @@ export class Dungeon extends PixelScene {
           (rulers.length > 1 ? (slot ? 66 : 34) : 50) +
           '%">' +
           boss.name +
-          (secondLife(r.theme, boss.variant, r.difficulty)
+          (r.usurper || secondLife(r.theme, boss.variant, r.difficulty)
             ? boss.rebirth > 0
               ? '　复苏中'
               : boss.reborn

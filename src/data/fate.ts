@@ -49,16 +49,16 @@ export const rites: Record<string, [number, string, string, string, string]> = {
   horde: [
     5,
     '百鬼夜行',
-    '四面来袭，每存活 15 秒奖励 2 金，按秒计分',
+    '四面来袭，每 15 秒奖励 2 金，阵亡全额带回',
     'Night parade',
-    'Survive the swarm. +2 gold per 15 seconds. Score in seconds.',
+    'Survive the swarm. +2 gold per 15 seconds. Keep all gold on death.',
   ],
   mirror: [
     3,
     '镜像挑战',
-    '与相同角色、武器及增益的倒影对决，用时越短越好（毫秒）',
+    '强化镜像 · 至少 6 倍生命与额外 5 盾，用时越短越好（毫秒）',
     'Mirror',
-    'Duel your own build. Fastest win in milliseconds.',
+    'Empowered copy: at least 6× HP, +5 shield. Fastest win in milliseconds.',
   ],
 }
 export const modes = ['endless', 'rush', 'horde', 'mirror']

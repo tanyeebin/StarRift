@@ -1,3 +1,4 @@
+import { planChance, goldKing } from '../data/balance'
 import { annex, round, duel, swarm, reflection } from './challenge'
 import { modes } from '../data/fate'
 import { trade } from './night'
@@ -34,6 +35,9 @@ export class Run extends Arena {
   waveIndex = 0
   nextWave = 0
   payout = 0
+  get fullPayout() {
+    return this.victory || (this.rule === 'horde' && this.p.hp <= 0)
+  }
   get challenge() {
     return modes.includes(this.rule)
   }
@@ -383,7 +387,10 @@ export class Run extends Arena {
       const loot = gear('crown')
       this.spots.set(loot, { x: 320, y: 157 })
       this.room.ground.push(loot)
-      const drop = !this.known.includes('crown') && !this.carried.includes('crown')
+      const drop =
+        new Random(this.room.seed).fork('midasPlan').next() < goldKing.planChance &&
+        !this.known.includes('crown') &&
+        !this.carried.includes('crown')
       if (drop) this.room.ground.push({ item: 'plan_crown', count: 1 })
       this.message =
         '米达斯陨落 · 12 金 · 王冠遗物（清房 +1 金） · 金权已落在神像前' + (drop ? ' · 蓝图在房心' : '')
@@ -442,7 +449,7 @@ export class Run extends Arena {
           plan &&
           !this.known.includes(plan) &&
           !this.carried.includes(plan) &&
-          r.next() < 0.22 + 0.06 * this.floor
+          r.next() < planChance[this.floor]
         ) {
           this.room.ground.push({ item: 'plan_' + plan, count: 1 })
           this.message = '房间中央掉落蓝图 · 靠近按 E 拾取'
